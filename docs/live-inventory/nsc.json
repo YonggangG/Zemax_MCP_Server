@@ -1,0 +1,65 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_nsc_add_object": {
+      "object_number": 2,
+      "type": "DetectorRectangle"
+    },
+    "zemax_nsc_clear_detectors": {
+      "object_number": 2,
+      "power_after": 0.0
+    },
+    "zemax_nsc_convert_to_nonsequential": {
+      "mode": "NonSequential"
+    },
+    "zemax_nsc_convert_to_sequential": {
+      "mode": "Sequential"
+    },
+    "zemax_nsc_detector_data": {
+      "power": 1.2500000000000002,
+      "shape": [
+        8,
+        8
+      ]
+    },
+    "zemax_nsc_detector_pixel": {
+      "pixel": 0,
+      "power": 1.2500000000000004
+    },
+    "zemax_nsc_get_object": {
+      "object_number": 2,
+      "type": "DetectorRectangle"
+    },
+    "zemax_nsc_get_object_parameter": {
+      "restored_analysis_rays": 512
+    },
+    "zemax_nsc_insert_object": {
+      "detector_after_insert": 3,
+      "inserted": 2
+    },
+    "zemax_nsc_ray_trace": {
+      "ray_limit": 256,
+      "sources": 1
+    },
+    "zemax_nsc_remove_object": {
+      "remaining": 2
+    },
+    "zemax_nsc_set_object": {
+      "material": "ABSORB",
+      "z": 10.0
+    },
+    "zemax_nsc_set_object_parameter": {
+      "source_power": 1.25,
+      "verified_parameters": 7
+    },
+    "zemax_nsc_summary": {
+      "types": [
+        "SourcePoint",
+        "NullObject",
+        "DetectorRectangle"
+      ]
+    }
+  },
+  "version": "250115"
+}

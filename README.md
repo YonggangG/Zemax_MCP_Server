@@ -4,10 +4,13 @@ A Windows-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 
 `zemax-mcp` exposes sequential, non-sequential, analysis, optimization, glass, tolerancing, configuration, and lifecycle operations to MCP clients such as Cherry Studio, Claude Desktop, Claude Code, and other clients that can launch a local stdio server.
 
-> **Project status: alpha and offline-first.** Public schemas, catalog coverage, import safety, and fake-backend behavior are tested without OpticStudio. A registered tool is not necessarily live-verified against ZOS-API; consult the capability status before relying on it in production.
+> **[v0.2.0 — Release notes and upgrade guide](docs/releases/v0.2.0.md)** · Windows · Alpha. Of 145 registered tools, 144 have recorded live scenarios on OpticStudio 2025 R1.01. `zemax_eval` remains disabled. Verification is per tool, not every option, release or connection mode.
+
+[中文：0.2 新增功能、下载、安装与升级](docs/releases/v0.2.0.zh-CN.md)
 
 ## Contents
 
+- [What changed in v0.2.0](#what-changed-in-v020)
 - [Current MCP surface](#current-mcp-surface)
 - [Prerequisites](#prerequisites)
 - [Download from GitHub](#download-from-github)
@@ -24,22 +27,43 @@ The package separates the public JSON/MCP surface from the proprietary .NET runt
 
 The public interface is maintained in the checked-in tool registry and capability manifest. Each tool has an explicit implementation and evidence status so users can distinguish live-verified behavior from offline-tested or scaffolded functionality.
 
+## What changed in v0.2.0
+
+| Capability | v0.1.0 | v0.2.0 |
+| --- | ---: | ---: |
+| Registered tools | 143 | 145 |
+| Executable handlers | 131 | 144 |
+| Tools with recorded live scenarios | 34 | 144 |
+| Reserved / scaffolded tools | 11 | 0 |
+
+- **New:** native `.ZAR` creation and standalone restoration with `zemax_create_zar` and `zemax_restore_zar`; `.ZPRJ` archiving is not supported.
+- **Implemented:** the 11 previously reserved session-info, operand-help/search, merit-wizard, Forbes merit-function, constrained-optimization and multistart tools. See the [complete list and limits](docs/releases/v0.2.0.md#changes-from-v010).
+- **Fixed:** native analysis-setting propagation, UTF-16 report decoding, primary-wavelength selection, even-asphere orders, configuration operands, and NSC source/trace/detector handling.
+- **Changed:** NumPy is now a runtime dependency; Global Search distinguishes time-limited stopping from convergence; tolerancing can save its native report. Existing `zemax_*` names and camelCase arguments remain unchanged.
+- **Still alpha:** `zemax_eval` is disabled. Recorded live evidence is limited to documented scenarios, not every option or OpticStudio version. Python bounds do not constrain native optimizers.
+
+### Upgrade safely from v0.1.0
+
+Save optical designs, finish optimization, and stop the old MCP server first. Keep the old installation and client settings for rollback. Install v0.2.0 into a **new folder/environment**, check its package SHA-256, install updated dependencies, and change the client's executable path only after validation. Do not merely copy Python files over the old environment.
+
+Use the [step-by-step Windows guide](docs/releases/v0.2.0.md#install-or-upgrade-on-windows) or [中文指南](docs/releases/v0.2.0.zh-CN.md). Expect `zemax-mcp 0.2.0` and 145 client-visible tools after reconnecting; `doctor` is an offline check, not a license test.
+
 ## Current MCP surface
 
 The source-derived catalog currently contains:
 
 | Surface or status | Count |
 | --- | ---: |
-| Registered tools | **143** |
+| Registered tools | **145** |
 | MCP resources | **3** |
 | MCP prompts | **3** |
-| Production handlers | **131** |
-| Live-verified tools | **34** |
-| Offline-implemented tools | **97** |
-| Scaffolded tools | **11** |
+| Production handlers | **144** |
+| Live-verified tools | **144** |
+| Offline-implemented tools | **0** |
+| Scaffolded tools | **0** |
 | Unsupported tools | **1** |
 
-The 131 production handlers consist of 34 tools with recorded live evidence and 97 tools implemented and tested offline. The intentionally unsupported tool is `zemax_eval`.
+The manifest tracks evidence per tool, not per option or file type. The intentionally unsupported tool is `zemax_eval`.
 
 Capability statuses mean:
 
@@ -68,6 +92,28 @@ uv run zemax-mcp report --check
 ```
 
 See [Tool coverage](docs/tool-coverage.md), [`tool-coverage.json`](tool-coverage.json), and the curated [live test report](live-test-report.md).
+
+### Merit functions and bounded optimization
+
+See the [optimization guide](docs/optimization.md) for operand lookup, the native merit wizards, Forbes OPD generation and asynchronous multistart. **Python variable bounds do not apply to native local, global or Hammer optimization.** NumPy is installed with the base package. After upgrading a local checkout, stop the old server before running `uv sync --frozen` and restarting your client.
+
+### Create and restore Zemax archives (.ZAR)
+
+Connect first. For `zemax_create_zar`, save the current non-project lens and all changes before calling the tool. Use an absolute, unused filename in an existing folder. Compression defaults to `true`.
+
+```json
+{"filePath":"C:\\Optics\\backup.zar", "useDataCompression":true}
+```
+
+For `zemax_restore_zar`, connect in **standalone mode**. Use a trusted archive and a new or empty destination with an existing parent:
+
+```json
+{"filePath":"C:\\Optics\\backup.zar", "outputFolder":"C:\\Optics\\Restored"}
+```
+
+Restore uses a temporary system, disables overwrite and extracts dependencies into a lens project rather than shared Zemax folders. The current lens remains active. To switch designs, pass the desired returned `lens_paths` entry to `zemax_open_file` as `filePath` after saving your work. Lens projects use `.zprj` for subsequent archiving, which these tools do not support.
+
+Use only trusted archives: projects can contain DLLs, and project extraction is not a security sandbox. Restore rejects unsafe member names and archives over 10,000 entries. Both tools accept `timeoutSeconds` (default 60, greater than 0 and at most 300) for asynchronous native tools only. OpticStudio 2025 R1.01 uses blocking archive calls; a client timeout does not cancel them. Check for partial files before retrying a failed operation.
 
 ## Prerequisites
 
@@ -101,9 +147,9 @@ This package does not include, grant, emulate, or bypass OpticStudio or ZOS-API 
 
 ## Download from GitHub
 
-The GitHub repository is:
+[YonggangG/Zemax_MCP_Server](https://github.com/YonggangG/Zemax_MCP_Server) · [Releases](https://github.com/YonggangG/Zemax_MCP_Server/releases) · [Report an issue](https://github.com/YonggangG/Zemax_MCP_Server/issues)
 
-<https://github.com/YonggangG/Zemax_MCP_Server>
+For the 145-tool version, use [v0.2.0](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.2.0) rather than `main`, which can change after publication.
 
 ### Option 1: Clone with Git
 
@@ -114,32 +160,34 @@ winget install --id Git.Git --exact --source winget
 winget install --id astral-sh.uv --exact --source winget
 git --version
 uv --version
-git clone https://github.com/YonggangG/Zemax_MCP_Server.git
+git clone --branch v0.2.0 https://github.com/YonggangG/Zemax_MCP_Server.git
 cd Zemax_MCP_Server
 ```
 
 If either command is still unavailable after installation, close and reopen PowerShell before continuing.
 
-To update an existing clone later:
+To move an existing clean clone to this fixed release, stop the server and back up your installation first. Preserve local edits before switching:
 
 ```powershell
-git pull --ff-only
-uv sync --frozen
+git status --short
+git fetch origin --tags
+git switch --detach v0.2.0
+uv sync --frozen --no-dev --python 3.11
 ```
+
+A release checkout is detached intentionally; do not use `git pull` there. Developers following the moving `main` branch can use `git pull --ff-only` only on a clean, non-diverged `main`. For safer upgrades and rollback, use a separate installation as described above.
 
 ### Option 2: Download the source ZIP
 
-Download the current `main` branch from:
+Download the fixed v0.2.0 source tree from:
 
-<https://github.com/YonggangG/Zemax_MCP_Server/archive/refs/heads/main.zip>
+<https://github.com/YonggangG/Zemax_MCP_Server/archive/refs/tags/v0.2.0.zip>
 
 Extract the ZIP, open PowerShell in the extracted directory, and follow the installation instructions below.
 
 ### Option 3: Use a GitHub Release
 
-Audited wheels and source archives may be attached to:
-
-<https://github.com/YonggangG/Zemax_MCP_Server/releases>
+For a fixed version instead of the moving `main` branch, use the [v0.2.0 release](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.2.0). See the [Windows installation and upgrade guide](docs/releases/v0.2.0.md) for the wheel, locked source installation, checksum verification and rollback.
 
 The repository source is the normal choice for development and for the checked-in MCP client examples. The `dist/` folder is generated build output and is **not** the GitHub source repository. Do not upload an old local `dist/` blindly; rebuild and inspect release artifacts before publishing them.
 
@@ -150,8 +198,8 @@ The repository source is the normal choice for development and for the checked-i
 From the repository root:
 
 ```powershell
-uv sync --frozen
-uv run zemax-mcp version
+uv sync --frozen --no-dev --python 3.11
+uv run --frozen --no-dev zemax-mcp version
 uv run zemax-mcp doctor
 uv run zemax-mcp report --check
 ```
@@ -266,7 +314,7 @@ Equivalent JSON-shaped configuration:
       "env": {
         "ZEMAX_MCP_CONNECTION_MODE": "standalone",
         "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2025 R1.01",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Users\\yonggang\\Documents\\Zemax\\ZOS-API\\Libraries\\ZOSAPI_NetHelper.dll"
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2025 R1.01\\ZOSAPI.dll"
       }
     }
   }
@@ -277,13 +325,7 @@ If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\path\\t
 
 > **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
 
-#### Cherry Studio settings example
-
-The screenshot below shows a connected local stdio configuration. Replace the project, OpticStudio, and ZOS-API paths with locations on your own Windows workstation.
-
-![Cherry Studio MCP server settings example](docs/cherryStudio_MCP_Setting_Example.png)
-
-Save the entry, enable it, and review the server log if the connection indicator does not become ready.
+Save and enable the entry. For v0.2.0, check that the refreshed client lists 145 tools, including `zemax_create_zar` and `zemax_restore_zar`. A connected MCP client alone does not establish a licensed OpticStudio connection.
 
 ### Claude Desktop
 
@@ -310,7 +352,7 @@ Add the server under `mcpServers`:
       "env": {
         "ZEMAX_MCP_CONNECTION_MODE": "standalone",
         "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2025 R1.01",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Users\\yonggang\\Documents\\Zemax\\ZOS-API\\Libraries\\ZOSAPI_NetHelper.dll"
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2025 R1.01\\ZOSAPI.dll"
       }
     }
   }

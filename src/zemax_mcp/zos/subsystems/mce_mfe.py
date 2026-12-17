@@ -289,6 +289,13 @@ def _mfe_operand_snapshot(operand: Any, row: int, include_value: bool) -> dict[s
     }
     for index in range(1, 7):
         result[f"data{index}"] = _json_safe(_member(operand, f"Data{index}", default=0.0))
+    if hasattr(operand, "GetCellAt"):
+        for column, key in enumerate(
+            ("int1", "int2", "data1", "data2", "data3", "data4", "data5", "data6"), 2
+        ):
+            cell = operand.GetCellAt(column)
+            if cell is not None and cell.IsActive:
+                result[key] = _cell_value(cell)
     if include_value:
         result["value"] = _json_safe(_member(operand, "Value", default=None))
     return result
@@ -392,18 +399,19 @@ def build_operation_map(
     ) -> dict[str, Any]:
         operation = "add_configuration_operand"
         editor = mce()
-        operand, row = _append_or_insert(editor, int(insert_at), operation)
         enum_namespace = _enum_namespace(api(), "MCE", "MultiConfigOperandType", operation)
-        _change_type(
-            operand,
-            resolve_enum_member(enum_namespace, operand_type, operation=operation),
-            operation,
-        )
-        _set_if_present(operand, ("Param1", "Parameter1"), param1, operation)
-        _set_if_present(operand, ("Param2", "Parameter2"), param2, operation)
-        _set_if_present(operand, ("Param3", "Parameter3"), param3, operation)
-        configurations = _count(editor, "NumberOfConfigurations", "ConfigurationCount")
-        return _mce_operand_snapshot(operand, row, configurations)
+        selected = resolve_enum_member(enum_namespace, operand_type, operation=operation)
+        operand, row = _append_or_insert(editor, int(insert_at), operation)
+        try:
+            _change_type(operand, selected, operation)
+            _set_if_present(operand, ("Param1", "Parameter1"), param1, operation)
+            _set_if_present(operand, ("Param2", "Parameter2"), param2, operation)
+            _set_if_present(operand, ("Param3", "Parameter3"), param3, operation)
+            configurations = _count(editor, "NumberOfConfigurations", "ConfigurationCount")
+            return _mce_operand_snapshot(operand, row, configurations)
+        except Exception:
+            _remove_operand(editor, row, operation)
+            raise
 
     def delete_configuration_operand(row: int) -> dict[str, Any]:
         editor = mce()
@@ -531,20 +539,34 @@ def build_operation_map(
     ) -> dict[str, Any]:
         operation = "add_operand"
         editor = mfe()
-        operand, row = _append_or_insert(editor, int(insert_at), operation)
         enum_namespace = _enum_namespace(api(), "MFE", "MeritOperandType", operation)
-        _change_type(
-            operand,
-            resolve_enum_member(enum_namespace, operand_type, operation=operation),
-            operation,
-        )
-        _set_if_present(operand, ("Target",), float(target), operation)
-        _set_if_present(operand, ("Weight",), float(weight), operation)
-        _set_if_present(operand, ("Int1",), int1, operation)
-        _set_if_present(operand, ("Int2",), int2, operation)
-        for index, data in enumerate((data1, data2, data3, data4, data5, data6), start=1):
-            _set_if_present(operand, (f"Data{index}",), data, operation)
-        return _mfe_operand_snapshot(operand, row, True)
+        selected = resolve_enum_member(enum_namespace, operand_type, operation=operation)
+        operand, row = _append_or_insert(editor, int(insert_at), operation)
+        try:
+            _change_type(operand, selected, operation)
+            _set_if_present(operand, ("Target",), float(target), operation)
+            _set_if_present(operand, ("Weight",), float(weight), operation)
+            values = (int1, int2, data1, data2, data3, data4, data5, data6)
+            for column, value in enumerate(values, 2):
+                if value is None:
+                    continue
+                if not hasattr(operand, "GetCellAt"):
+                    key = f"Int{column - 1}" if column < 4 else f"Data{column - 3}"
+                    _set_if_present(operand, (key,), value, operation)
+                    continue
+                cell = operand.GetCellAt(column)
+                if not cell.IsActive or cell.IsReadOnly:
+                    raise BackendError(operation, f"parameter {column - 1} is not writable")
+                if _enum_name(cell.DataType) == "Integer" and float(value).is_integer():
+                    cell.IntegerValue = int(value)
+                elif _enum_name(cell.DataType) == "Double":
+                    cell.DoubleValue = float(value)
+                else:
+                    raise BackendError(operation, f"invalid parameter type at {column - 1}")
+            return _mfe_operand_snapshot(operand, row, True)
+        except Exception:
+            _remove_operand(editor, row, operation)
+            raise
 
     def remove_operand(row: int) -> dict[str, Any]:
         editor = mfe()

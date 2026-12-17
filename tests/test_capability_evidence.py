@@ -49,14 +49,87 @@ EXPECTED_LIVE_CORE_TOOLS = {
 }
 
 
+OPTIMIZATION_TOOLS = {
+    "zemax_info",
+    "zemax_operand_help",
+    "zemax_search_operands",
+    "zemax_merit_wizard",
+    "zemax_optimization_wizard",
+    "zemax_forbes_merit_function",
+    "zemax_set_variable_constraints",
+    "zemax_constrained_optimize",
+    "zemax_multistart_optimize",
+    "zemax_multistart_status",
+    "zemax_multistart_stop",
+}
+
+
+CHECKLIST = json.loads((ROOT / "tests/live_checklist.json").read_text(encoding="utf-8"))
+INVENTORY_TOOLS = {"zemax_" + name for names in CHECKLIST.values() for name in names}
+
+
+def test_frozen_inventory_has_independent_measurements() -> None:
+    records = catalog_manifest()["evidence"]["records"]
+    assert len(INVENTORY_TOOLS) == sum(map(len, CHECKLIST.values())) == 97
+    for group, names in CHECKLIST.items():
+        path = f"docs/live-inventory/{group}.json"
+        (record,) = [r for r in records if r["artifactPath"] == path]
+        raw = (ROOT / path).read_text(encoding="utf-8")
+        assert ":\\\\" not in raw
+        report = json.loads(raw)
+        assert report["disconnected"] and report["temporary_files_removed"]
+        assert report["version"] == "250115"
+        tools = report["tools"]
+        assert set(tools) == set(record["tools"]) == {"zemax_" + name for name in names}
+        assert all(isinstance(v, dict) and v and "error" not in v for v in tools.values())
+        if group == "native":
+            search = tools["zemax_global_search"]
+            assert search["systems"] > 0 and search["solutions"] == 10
+            assert search["reopened_merit"] > 0
+            assert search["native_status"] == "Completed" or search["stopped_at_limit"]
+            assert len(tools["zemax_run_tolerancing"]["criterion_values"]) == 2
+        elif group == "analysis":
+            assert tools["zemax_fft_mtf"]["x_end"] == 50
+            assert tools["zemax_geometric_image_analysis"]["positive_cells"] > 0
+        elif group == "settings":
+            assert tools["zemax_set_wavelengths"]["primary"] == 2
+            assert tools["zemax_set_surface_parameter"]["alpha2"] == -3e-6
+        elif group == "editors":
+            assert (
+                tools["zemax_filter_glasses"]["matches"]
+                == tools["zemax_export_glass_catalog"]["records"]
+                > 0
+            )
+        elif group == "nsc":
+            assert abs(tools["zemax_nsc_detector_data"]["power"] - 1.25) < 1e-6
+            assert tools["zemax_nsc_clear_detectors"]["power_after"] == 0
+
+
+def test_optimization_evidence() -> None:
+    record = next(
+        r for r in catalog_manifest()["evidence"]["records"] if "zemax_info" in r["tools"]
+    )
+    evidence = json.loads((ROOT / record["artifactPath"]).read_text(encoding="utf-8"))
+    assert evidence["disconnected"] and evidence["temporary_files_removed"]
+    tools = evidence["tools"]
+    assert set(tools) == set(record["tools"]) == OPTIMIZATION_TOOLS
+    lm = tools["zemax_constrained_optimize"]
+    assert lm["final_merit"] < lm["initial_merit"]
+    assert lm["thickness"] == tools["zemax_set_variable_constraints"]["bounds"][1]
+    assert tools["zemax_multistart_status"]["in_progress"] > 0
+    assert tools["zemax_multistart_stop"]["state"] == "stopped"
+    assert tools["zemax_multistart_optimize"]["stale_resume_rejected"]
+    assert tools["zemax_forbes_merit_function"]["weight_sum"] == 1.0
+
+
 def test_capability_counts_are_derived_and_truthful() -> None:
     manifest = catalog_manifest()
     capabilities = manifest["capabilities"]
     evidence = manifest["evidence"]
 
-    assert len(TOOL_CATALOG) == 143
-    assert capabilities["productionHandlerCount"] == 131
-    assert capabilities["scaffoldedRemainderCount"] == 11
+    assert len(TOOL_CATALOG) == 145
+    assert capabilities["productionHandlerCount"] == 144
+    assert capabilities["scaffoldedRemainderCount"] == 0
     assert capabilities["unsupportedCount"] == 1
     all_live = (
         EXPECTED_LIVE_CORE_TOOLS
@@ -64,6 +137,9 @@ def test_capability_counts_are_derived_and_truthful() -> None:
         | EXPECTED_LIVE_BATCH2_TOOLS
         | EXPECTED_LIVE_BATCH3_TOOLS
         | EXPECTED_LIVE_BATCH4_TOOLS
+        | {"zemax_create_zar", "zemax_restore_zar"}
+        | OPTIMIZATION_TOOLS
+        | INVENTORY_TOOLS
     )
     assert evidence["liveCoreRepresentativeCount"] == len(all_live)
     assert set(evidence["liveVerifiedTools"]) == all_live
@@ -76,6 +152,24 @@ def test_capability_counts_are_derived_and_truthful() -> None:
     assert capabilities["scaffoldedRemainderCount"] == len(
         [spec for spec in TOOL_CATALOG if spec.capability_status == "scaffolded"]
     )
+
+
+def test_archive_evidence_records_both_round_trips() -> None:
+    record = next(
+        item
+        for item in catalog_manifest()["evidence"]["records"]
+        if "zemax_create_zar" in item["tools"]
+    )
+    assert set(record["tools"]) == {"zemax_create_zar", "zemax_restore_zar"}
+    runs = json.loads((ROOT / record["artifactPath"]).read_text(encoding="utf-8"))["runs"]
+    assert {run["source"] for run in runs} == {".zos", ".zmx"}
+    for run in runs:
+        assert run["disconnected"] and run["temporary_files_removed"]
+        assert run["zemax_create_zar"]["size_bytes"] > 0
+        assert run["zemax_create_zar"]["source_unchanged"]
+        restored = run["zemax_restore_zar"]
+        assert restored["original_still_active"] and restored["file_count"] > 0
+        assert (restored["radius"], restored["thickness"]) == (42.5, 6.25)
 
 
 def test_derived_handlers_match_real_backend_dispatch_composition() -> None:
@@ -95,6 +189,9 @@ def test_no_tool_claims_live_without_evidence_or_production_without_handler() ->
         | EXPECTED_LIVE_BATCH2_TOOLS
         | EXPECTED_LIVE_BATCH3_TOOLS
         | EXPECTED_LIVE_BATCH4_TOOLS
+        | {"zemax_create_zar", "zemax_restore_zar"}
+        | OPTIMIZATION_TOOLS
+        | INVENTORY_TOOLS
     )
     for spec in TOOL_CATALOG:
         if spec.evidence_status == "live-verified":

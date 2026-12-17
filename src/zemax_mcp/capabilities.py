@@ -17,7 +17,9 @@ EvidenceStatus = Literal["live-verified", "offline-only", "none"]
 
 # Operations with explicit production paths. Lifecycle operations are implemented by
 # the wrapper/session; the remaining operations are explicit RealZOSBackend handlers.
-PRODUCTION_LIFECYCLE_OPERATIONS = frozenset({"connect", "disconnect", "restart", "status"})
+PRODUCTION_LIFECYCLE_OPERATIONS = frozenset(
+    {"connect", "disconnect", "restart", "status", "multistart_status", "multistart_stop"}
+)
 # Importing the backend and subsystem operation maps is CLR-free. This derives the
 # production handler inventory from the actual dispatcher composition rather than a
 # second hand-maintained list.
@@ -31,30 +33,7 @@ UNSUPPORTED_TOOLS: dict[str, str] = {
     )
 }
 
-SCAFFOLDED_REASONS: dict[str, str] = {
-    "zemax_set_variable_constraints": (
-        "OpticStudio 2025 R1.01 exposes variable solves but no public ZOS-API method for "
-        "per-variable hard bounds. Native optimization must use merit-function boundary "
-        "operands instead, so this mutating compatibility tool is not emulated."
-    ),
-    "zemax_constrained_optimize": (
-        "No existing pure bound-constrained optimizer service is present in this codebase, "
-        "and the installed ZOS-API exposes only native local/global/Hammer tools. A numerical "
-        "optimizer was not invented without a verified variable-vector and rollback contract."
-    ),
-    "zemax_multistart_optimize": (
-        "No existing pure multistart service is present; safely implementing it requires the "
-        "same verified variable-vector, hard-bound, cancellation, and rollback contracts as "
-        "the constrained optimizer."
-    ),
-    "zemax_multistart_status": (
-        "Multistart execution is intentionally not started, so there is no truthful background "
-        "job state to report."
-    ),
-    "zemax_multistart_stop": (
-        "Multistart execution is intentionally not started, so there is no background job to stop."
-    ),
-}
+SCAFFOLDED_REASONS: dict[str, str] = {}
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,12 +169,187 @@ LIVE_BATCH4_EVIDENCE = LiveEvidenceRecord(
     artifact_path="live-output/batch4/mcp_stdio_batch4_results.json",
 )
 
+LIVE_ZAR_EVIDENCE = LiveEvidenceRecord(
+    identifier="opticstudio-2025-r1.01-stdio-zar-2026-12-16",
+    tested_on="2026-12-16",
+    tools=frozenset({"zemax_create_zar", "zemax_restore_zar"}),
+    environment={
+        "connectionMode": "standalone",
+        "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+        "transport": "stdio",
+    },
+    report_path="live-test-report.md",
+    artifact_path="docs/zar-live-results.json",
+)
+
+LIVE_OPTIMIZATION_EVIDENCE = LiveEvidenceRecord(
+    identifier="opticstudio-2025-r1.01-stdio-optimization-2026-12-16",
+    tested_on="2026-12-16",
+    tools=frozenset(
+        {
+            "zemax_info",
+            "zemax_search_operands",
+            "zemax_operand_help",
+            "zemax_optimization_wizard",
+            "zemax_merit_wizard",
+            "zemax_forbes_merit_function",
+            "zemax_set_variable_constraints",
+            "zemax_constrained_optimize",
+            "zemax_multistart_optimize",
+            "zemax_multistart_status",
+            "zemax_multistart_stop",
+        }
+    ),
+    environment={
+        "connectionMode": "standalone",
+        "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+        "transport": "stdio",
+        "python": "3.11.3 x64",
+        "os": "Windows 11 Pro x64",
+    },
+    report_path="live-test-report.md",
+    artifact_path="docs/optimization-live-results.json",
+)
+
+# Freeze the individually exercised tool names. Never infer evidence from the
+# current dispatcher or category membership, which change as handlers are added.
+_INVENTORY_TOOLS = {
+    "analysis": (
+        "zemax_analysis_series",
+        "zemax_batch_ray_trace",
+        "zemax_cardinal_points",
+        "zemax_chromatic_focal_shift",
+        "zemax_diffraction_encircled_energy",
+        "zemax_export_analysis",
+        "zemax_fft_mtf",
+        "zemax_fft_mtf_vs_field",
+        "zemax_fft_psf",
+        "zemax_field_curvature_distortion",
+        "zemax_geometric_encircled_energy",
+        "zemax_geometric_image_analysis",
+        "zemax_geometric_mtf",
+        "zemax_geometric_mtf_vs_field",
+        "zemax_huygens_psf",
+        "zemax_lateral_color",
+        "zemax_longitudinal_aberration",
+        "zemax_opd_fan",
+        "zemax_pop",
+        "zemax_pupil_aberration_fan",
+        "zemax_ray_fan",
+        "zemax_relative_illumination",
+        "zemax_run_analysis",
+        "zemax_seidel_coefficients",
+        "zemax_spot_diagram",
+        "zemax_spot_rms",
+    ),
+    "native": (
+        "zemax_get_variables",
+        "zemax_global_search",
+        "zemax_hammer",
+        "zemax_optimize",
+        "zemax_quick_focus",
+        "zemax_run_tolerancing",
+        "zemax_tde_summary",
+        "zemax_tolerance_wizard",
+    ),
+    "nsc": (
+        "zemax_nsc_add_object",
+        "zemax_nsc_clear_detectors",
+        "zemax_nsc_convert_to_nonsequential",
+        "zemax_nsc_convert_to_sequential",
+        "zemax_nsc_detector_data",
+        "zemax_nsc_detector_pixel",
+        "zemax_nsc_get_object",
+        "zemax_nsc_get_object_parameter",
+        "zemax_nsc_insert_object",
+        "zemax_nsc_ray_trace",
+        "zemax_nsc_remove_object",
+        "zemax_nsc_set_object",
+        "zemax_nsc_set_object_parameter",
+        "zemax_nsc_summary",
+    ),
+    "settings": (
+        "zemax_get_afocal_mode",
+        "zemax_get_apodization",
+        "zemax_get_aspheric_surface",
+        "zemax_get_clear_semi_diameter_margin",
+        "zemax_get_extra_data",
+        "zemax_get_mtf_units",
+        "zemax_get_ray_aiming",
+        "zemax_get_surface_solves",
+        "zemax_lde_insert_surface",
+        "zemax_lde_set_surface",
+        "zemax_lde_summary",
+        "zemax_list_surface_types",
+        "zemax_remove_surface",
+        "zemax_set_afocal_mode",
+        "zemax_set_aperture",
+        "zemax_set_apodization",
+        "zemax_set_aspheric_surface",
+        "zemax_set_clear_semi_diameter_margin",
+        "zemax_set_extra_data",
+        "zemax_set_fields",
+        "zemax_set_mtf_units",
+        "zemax_set_number_of_fields",
+        "zemax_set_number_of_wavelengths",
+        "zemax_set_ray_aiming",
+        "zemax_set_surface_parameter",
+        "zemax_set_surface_solve",
+        "zemax_set_surface_type",
+        "zemax_set_variable",
+        "zemax_set_wavelengths",
+    ),
+    "editors": (
+        "zemax_add_configuration_operand",
+        "zemax_add_operand",
+        "zemax_delete_configuration_operand",
+        "zemax_export_glass_catalog",
+        "zemax_filter_glasses",
+        "zemax_get_configuration",
+        "zemax_get_configuration_operands",
+        "zemax_get_glass_catalogs",
+        "zemax_get_glasses",
+        "zemax_get_merit_function",
+        "zemax_load_merit_function_file",
+        "zemax_mce_add_config",
+        "zemax_mce_add_operand",
+        "zemax_mce_summary",
+        "zemax_merit_value",
+        "zemax_remove_operand",
+        "zemax_save_merit_function_file",
+        "zemax_set_configuration_operand_value",
+        "zemax_set_current_configuration",
+        "zemax_set_number_of_configurations",
+    ),
+}
+
+LIVE_INVENTORY_EVIDENCE = tuple(
+    LiveEvidenceRecord(
+        identifier=f"opticstudio-2025-r1.01-stdio-inventory-{group}-2026-12-16",
+        tested_on="2026-12-16",
+        tools=frozenset(names),
+        environment={
+            "connectionMode": "standalone",
+            "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+            "transport": "stdio",
+            "python": "3.11.3 x64",
+            "os": "Windows 11 Pro x64",
+        },
+        report_path="live-test-report.md",
+        artifact_path=f"docs/live-inventory/{group}.json",
+    )
+    for group, names in _INVENTORY_TOOLS.items()
+)
+
 LIVE_EVIDENCE_RECORDS = (
     LIVE_CORE_EVIDENCE,
     LIVE_BATCH1_EVIDENCE,
     LIVE_BATCH2_EVIDENCE,
     LIVE_BATCH3_EVIDENCE,
     LIVE_BATCH4_EVIDENCE,
+    LIVE_ZAR_EVIDENCE,
+    LIVE_OPTIMIZATION_EVIDENCE,
+    *LIVE_INVENTORY_EVIDENCE,
 )
 
 
@@ -239,6 +393,7 @@ __all__ = [
     "LIVE_BATCH4_EVIDENCE",
     "LIVE_CORE_EVIDENCE",
     "LIVE_EVIDENCE_RECORDS",
+    "LIVE_ZAR_EVIDENCE",
     "PRODUCTION_BACKEND_OPERATIONS",
     "PRODUCTION_HANDLER_OPERATIONS",
     "PRODUCTION_LIFECYCLE_OPERATIONS",

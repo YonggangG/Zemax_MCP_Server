@@ -251,6 +251,10 @@ def test_mce_validation_rejects_ambiguous_cells_and_bad_ranges(
     subsystem: tuple[dict[str, Any], Any],
 ) -> None:
     operations, _ = subsystem
+    before = operations["get_configuration_operands"]()
+    with pytest.raises(BackendError, match="unknown operand"):
+        operations["add_configuration_operand"](operand_type="INVALID")
+    assert operations["get_configuration_operands"]() == before
     with pytest.raises(BackendError, match="exactly one"):
         operations["set_configuration_operand_value"](
             operand_row=1, configuration_number=1, value=1.0, pickup_config=2

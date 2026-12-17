@@ -8,11 +8,9 @@ Until the first stable release, security fixes are applied to the current defaul
 
 Do not open a public issue for a vulnerability, leaked credential, proprietary DLL, license material, or customer optical design.
 
-After GitHub publication, use the repository's private vulnerability reporting feature at:
+If enabled, use [GitHub private vulnerability reporting](https://github.com/YonggangG/Zemax_MCP_Server/security/advisories/new).
 
-`https://github.com/YonggangG/Zemax_MCP_Server/security/advisories/new`
-
-Until that channel exists, contact the future repository owner privately. Include the affected version, reproduction steps using non-proprietary data, impact, and suggested remediation. Do not attach licensed OpticStudio files or assemblies.
+If that channel is unavailable, contact the repository owner privately. Include the affected version, reproduction steps using non-proprietary data, impact, and suggested remediation. Do not attach licensed OpticStudio files or assemblies.
 
 ## Threat model
 
@@ -49,7 +47,7 @@ Runtime dependencies are resolved from `pyproject.toml` and locked by `uv.lock`.
 - glass catalogs or proprietary sample systems;
 - API license files, activation data, or credentials.
 
-Before publishing a release, inspect both source and wheel contents. Run `twine check` once its supported Core Metadata versions include the version emitted by the build backend; Twine 6.2 currently stops at 2.4 while this toolchain can emit 2.5.
+Before publishing a release, inspect both source and wheel contents and run `twine check --strict` on both files. The build targets request Core Metadata 2.4 for compatibility with Twine 6.2.
 
 ## Live testing
 

@@ -255,6 +255,81 @@ def test_nsc_ray_trace_and_clear_are_bounded_and_close_tools(
         operations["nsc_ray_trace"](rays=1, save_zrd=True)
 
 
+@pytest.mark.parametrize(
+    ("quantity", "expected"),
+    [
+        ("coherentReal", 0.0),
+        ("coherentImaginary", 1.0),
+        ("coherentAmplitude", 2.0),
+        ("coherentPower", 3.0),
+        ("coherentPhaseDegrees", 90.0),
+    ],
+)
+def test_detector_quantity_selects_same_component_for_pixel_and_grid(
+    fixture: tuple[dict[str, Any], System], quantity: str, expected: float
+) -> None:
+    operations, _ = fixture
+    grid = operations["nsc_detector_data"](1, quantity=quantity)
+    pixel = operations["nsc_detector_pixel"](1, 0, quantity=quantity)
+    assert grid["shape"] == [2, 2]
+    assert grid["kind"] == pixel["kind"]
+    assert grid["values"][0] == pixel["value"] == expected
+
+
+def test_explicit_flux_overrides_legacy_data_type(fixture: tuple[dict[str, Any], System]) -> None:
+    operations, _ = fixture
+    grid = operations["nsc_detector_data"](1, data_type=3, quantity="incoherentFlux")
+    pixel = operations["nsc_detector_pixel"](1, 0, data_type=2, quantity="incoherentFlux")
+    assert grid["statistics"]["sum"] == pixel["value"] == 10.0
+    assert grid["data_type"] == pixel["data_type"] == 1
+    with pytest.raises(BackendError, match="invalid detector quantity"):
+        operations["nsc_detector_pixel"](1, 0, quantity="missing")
+
+
+def test_trace_casts_base_proxy_before_open_and_restores_on_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    system = System()
+    obj = system.NCE.GetObjectAt(1)
+    obj.Type = ObjectType.SourcePoint
+    obj.TypeName = "localized source label"
+    data = obj.ObjectData
+    obj.ObjectData = SimpleNamespace(Type=obj.Type)
+
+    def cast(base: Any) -> Any:
+        assert base is obj.ObjectData
+        return data
+
+    api = SimpleNamespace(Editors=SimpleNamespace(NCE=SimpleNamespace(IObjectSources=cast)))
+    subsystem = NSCSubsystem(lambda: system, lambda: api)
+    tool = RayTrace()
+
+    def open_tool() -> RayTrace:
+        assert data.NumberOfAnalysisRays == 3
+        return tool
+
+    monkeypatch.setattr(system.Tools, "OpenNSCRayTrace", open_tool)
+    monkeypatch.setattr(tool, "RunAndWaitForCompletion", lambda: False)
+    with pytest.raises(BackendError, match="ray trace failed"):
+        subsystem.ray_trace(rays=3)
+    assert data.NumberOfAnalysisRays == 10
+    assert tool.closed
+
+
+def test_clear_error_is_not_reported_as_success(
+    fixture: tuple[dict[str, Any], System], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    operations, system = fixture
+    monkeypatch.setattr(RayTrace, "ClearDetectorObject", lambda self, number: "InvalidParameter")
+    monkeypatch.setattr(RayTrace, "ClearDetectors", lambda self, number: "Failed")
+    with pytest.raises(BackendError, match="InvalidParameter"):
+        operations["nsc_clear_detectors"](object_number=1)
+    with pytest.raises(BackendError, match="Failed"):
+        operations["nsc_ray_trace"](rays=1)
+    assert len(system.Tools.opened) == 2
+    assert all(tool.closed and not tool.ran for tool in system.Tools.opened)
+
+
 def test_nsc_safe_mode_conversion(fixture: tuple[dict[str, Any], System]) -> None:
     operations, system = fixture
     with pytest.raises(UnsupportedOperationError, match="complete range"):

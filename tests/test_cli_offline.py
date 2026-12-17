@@ -7,13 +7,13 @@ from typing import Any
 
 import pytest
 
-from zemax_mcp import cli
+from zemax_mcp import __version__, cli
 
 
 def test_cli_version_manifest_and_doctor_outputs(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["version"]) == 0
     output = capsys.readouterr().out
-    assert "zemax-mcp 0.1.0" in output
+    assert f"zemax-mcp {__version__}" in output
     assert "mcp " in output
 
     assert cli.main(["manifest", "--compact"]) == 0

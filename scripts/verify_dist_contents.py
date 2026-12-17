@@ -33,6 +33,7 @@ FORBIDDEN_SUFFIXES = {
     ".mf",
     ".pyc",
     ".tmp",
+    ".zar",
     ".zda",
     ".zmx",
     ".zos",

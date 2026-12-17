@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 from mcp.server import MCPServer
@@ -28,7 +30,17 @@ def _default_session() -> Any:
 def create_server(session: Any | None = None) -> MCPServer[Any]:
     """Create and fully register the Zemax MCP server."""
     active_session = session if session is not None else _default_session()
+
+    @asynccontextmanager
+    async def lifespan(_: MCPServer[Any]) -> AsyncIterator[None]:
+        try:
+            yield None
+        finally:
+            if session is None:
+                active_session.close()
+
     server: MCPServer[Any] = MCPServer(
+        lifespan=lifespan,
         name="zemax-mcp",
         title="Zemax OpticStudio MCP",
         description="Union MCP tool catalog for Ansys Zemax OpticStudio through ZOS-API.",

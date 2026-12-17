@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 from zemax_mcp import __version__
@@ -26,7 +27,8 @@ def _run_isolated(code: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_version_is_available_without_runtime_dependencies() -> None:
-    assert __version__ == "0.1.0"
+    with (ROOT / "pyproject.toml").open("rb") as project:
+        assert __version__ == tomllib.load(project)["project"]["version"]
 
 
 def test_package_import_does_not_import_pythonnet_or_zosapi() -> None:
@@ -45,7 +47,7 @@ print(json.dumps(result))
 """
     result = _run_isolated(code)
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == {"version": "0.1.0", "native": []}
+    assert json.loads(result.stdout) == {"version": __version__, "native": []}
 
 
 def test_import_emits_no_stdout_or_stderr() -> None:

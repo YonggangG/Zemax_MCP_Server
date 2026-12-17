@@ -1,0 +1,23 @@
+{
+  "tested_on": "2026-12-16",
+  "environment": "OpticStudio 2025 R1.01, owned standalone, MCP stdio, Windows x64",
+  "test": "tests/test_zar_live.py::test_archive_round_trip",
+  "runs": [
+    {
+      "disconnected": true,
+      "project_files": 6,
+      "source": ".zos",
+      "temporary_files_removed": true,
+      "zemax_create_zar": {"compression": true, "size_bytes": 163188, "source_unchanged": true},
+      "zemax_restore_zar": {"file_count": 5, "original_still_active": true, "radius": 42.5, "restored_title": "ZAR round trip", "thickness": 6.25}
+    },
+    {
+      "disconnected": true,
+      "project_files": 6,
+      "source": ".zmx",
+      "temporary_files_removed": true,
+      "zemax_create_zar": {"compression": false, "size_bytes": 980935, "source_unchanged": true},
+      "zemax_restore_zar": {"file_count": 5, "original_still_active": true, "radius": 42.5, "restored_title": "ZAR round trip", "thickness": 6.25}
+    }
+  ]
+}

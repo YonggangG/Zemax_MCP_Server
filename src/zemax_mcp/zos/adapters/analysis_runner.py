@@ -71,7 +71,8 @@ class AnalysisRunner:
 
             settings = get_member(window, "GetSettings")()
             if configure is not None:
-                configure(settings)
+                # Avoid shadow attributes on Python.NET's base IAS_ settings proxy.
+                configure(getattr(settings, "__implementation__", settings))
             self._apply_with_timeout(window)
             results = get_member(window, "GetResults")()
             if results is None:
@@ -132,7 +133,8 @@ class AnalysisRunner:
                 raise BackendError("export_analysis", f"analysis {analysis_name!r} is unavailable")
             settings = get_member(window, "GetSettings")()
             if configure is not None:
-                configure(settings)
+                # Avoid shadow attributes on Python.NET's base IAS_ settings proxy.
+                configure(getattr(settings, "__implementation__", settings))
             self._apply_with_timeout(window)
             get_member(window, "ToFile")(str(destination), False, False)
             if not destination.is_file():
@@ -217,7 +219,11 @@ class AnalysisRunner:
             path = Path(directory) / "result.txt"
             if getter(str(path)) is False or not path.is_file():
                 return ""
-            return path.read_text(encoding="utf-8-sig", errors="replace")[:max_characters]
+            with path.open("rb") as stream:
+                prefix = stream.read(2)
+            encoding = "utf-16" if prefix in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+            with path.open(encoding=encoding, errors="replace") as text:
+                return text.read(max_characters)
 
     def extract_series(self, results: Any, *, max_points: int) -> list[dict[str, Any]]:
         """Extract and decimate line-series data from an analysis result."""

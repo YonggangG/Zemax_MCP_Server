@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -294,6 +295,28 @@ def test_operation_map_exposes_analysis_handlers(
         "spot_diagram",
         "spot_rms",
     }
+
+
+def test_native_settings_are_not_shadowed_by_the_base_proxy() -> None:
+    window = AnalysisWindow()
+    implementation = Settings()
+    proxy: Any = window.settings
+    proxy.__implementation__ = implementation
+    system = SimpleNamespace(Analyses=SimpleNamespace(New_FftMtf=lambda: window))
+    runner = AnalysisRunner(system, None)
+    runner.run(
+        "FftMtf", factory_name="New_FftMtf", configure=lambda s: setattr(s, "MaximumFrequency", 50)
+    )
+    assert implementation.MaximumFrequency == 50
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_native_text_encoding(encoding: str) -> None:
+    def save(path: str) -> bool:
+        Path(path).write_text("Focal length: 99 µm", encoding=encoding)
+        return True
+
+    assert AnalysisRunner.extract_text(SimpleNamespace(GetTextFile=save)) == "Focal length: 99 µm"
 
 
 def test_runner_extracts_decimated_series_and_grid_and_closes_resources(

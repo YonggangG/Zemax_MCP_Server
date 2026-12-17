@@ -621,30 +621,35 @@ class SettingsLDEOperations:
             row.Conic = float(conic)
         if conic_variable:
             row.ConicCell.MakeSolveVariable()
-        surface_data = row.SurfaceData
+        # ZOS-API takes polynomial order (2, 4, ..., 16), not coefficient index.
+        surface_data = self._even_terms(row)
         for index in range(1, 9):
             key = f"alpha{index}"
             if values.get(key) is not None:
-                surface_data.SetNthEvenOrderTerm(index, float(values[key]))
+                surface_data.SetNthEvenOrderTerm(2 * index, float(values[key]))
             if bool(values.get(f"{key}_variable", False)):
-                surface_data.NthEvenOrderTermCell(index).MakeSolveVariable()
+                surface_data.NthEvenOrderTermCell(2 * index).MakeSolveVariable()
         return self.get_aspheric_surface(surface_number)
+
+    def _even_terms(self, row: Any) -> Any:
+        interface = getattr(self._api().Editors.LDE, "ISurfaceNthEvenOrderTerms", None)
+        return interface(row.SurfaceData) if interface is not None else row.SurfaceData
 
     def get_aspheric_surface(self, surface_number: int) -> dict[str, Any]:
         row = self._surface(surface_number)
         if enum_name(row.Type) != "EvenAspheric":
             raise ValueError(f"surface {surface_number} is not an EvenAspheric surface")
-        data = row.SurfaceData
+        data = self._even_terms(row)
         return {
             "surface_number": surface_number,
             "type": "EvenAspheric",
             "conic": float(row.Conic),
             "conic_solve": enum_name(row.ConicCell.Solve),
             "coefficients": {
-                f"alpha{index}": float(data.GetNthEvenOrderTerm(index)) for index in range(1, 9)
+                f"alpha{index}": float(data.GetNthEvenOrderTerm(2 * index)) for index in range(1, 9)
             },
             "coefficient_solves": {
-                f"alpha{index}": enum_name(data.NthEvenOrderTermCell(index).Solve)
+                f"alpha{index}": enum_name(data.NthEvenOrderTermCell(2 * index).Solve)
                 for index in range(1, 9)
             },
         }

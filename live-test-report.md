@@ -1,10 +1,51 @@
 # Live OpticStudio Test Report
 
-Date: 2026-09-12
+Updated: 2026-12-16
 
 ## Current rollup
 
-The current source-generated catalog advertises **143 tools, 3 resources, and 3 prompts**. Its 143 tools comprise **131 production handlers**, including **34 live-verified** and **97 offline-implemented** tools, plus **11 scaffolded** tools and **1 intentionally unsupported** tool (`zemax_eval`). The 34 live-verified tools are backed by the accumulated core and Batch 1-4 records summarized below; historical advertised counts are retained where they describe the state of a specific run.
+The catalog advertises **145 tools, 3 resources, and 3 prompts**. The manifest records 144 live-verified handlers, 0 offline-only and 0 scaffolded. `zemax_eval` is intentionally unsupported. The latest run covered the 97 formerly offline-only tools, not the previous 47. These results apply to the cases tested, not all options, releases or connection modes.
+
+## Remaining 97 tools — 2026-12-16
+
+Licensed OpticStudio 2025 R1.01 (250115), Windows 11 x64, Python 3.11.3, MCP stdio. Five standalone subprocess sessions used generated systems and temporary Double Gauss copies. Real ray aiming was selected for optical analysis and optimization. Each test checks the MCP registration, requires the actual call to succeed, checks the returned data or an independent readback, disconnects and removes temporary files before writing evidence. No proprietary designs or glass records are included here.
+
+| Group | Tools | Observations |
+| --- | ---: | --- |
+| [Settings, sequential LDE and XDAT](docs/live-inventory/settings.json) | 29 | 12 mm EPD and 6 mm stop radius; primary wavelength 2; variable to fixed solve, Data surface round trip and independent Par2/alpha2 readback. |
+| [Configuration, merit and glass](docs/live-inventory/editors.json) | 20 | Three THIC and CRVT configurations, CTVA merit 6 after `.MF` reload, 71 catalogs and eight matching SCHOTT records checked against temporary AGF output. Glass tools read the installed AGF files rather than calling native catalog search. |
+| [Optical analyses](docs/live-inventory/analysis.json) | 26 | 99.500679 mm focal length, ray agreement, spot and aberration data, MTF at a requested endpoint of 50, JSON export, 32×32 PSF and POP grids and 100×100 false-color geometric image. |
+| [Non-sequential](docs/live-inventory/nsc.json) | 14 | Both mode transitions, object and parameter edits, 256-ray limit, original source count restored, 1.25 W in the 8×8 detector and aggregate pixel, zero after clearing. |
+| [Native optimization and tolerancing](docs/live-inventory/native.json) | 8 | Nine variables, local and Hammer merit improvement, bounded Global Search, 78 tolerance operands and two actual Monte Carlo criterion rows in a completed native report. |
+
+Global Search is an open-ended tool. The bounded test reached its five-second limit (`TimedOut`), explicitly cancelled, confirmed it was no longer running and checked 10 nonempty solution files after 8,845 systems. Reopening a solution and recalculating merit returned 0.005508431, unchanged from the initial design. This verifies search, stopping and saved results, **not convergence or improvement**. The optional `saveReport: true` on `zemax_run_tolerancing` retains a unique text report next to the saved lens. Two trials test execution, not manufacturing yield.
+
+The full five-group replay passed in 121.38 seconds, including cleanup in every group. In this separate Global Search run the engine evaluated 4,426 systems, stopped at the same time limit and produced 10 solutions. The reopened solution had merit 0.0053552984. Randomized searches and Monte Carlo results vary between runs.
+
+To repeat on a configured licensed workstation with the installed Double Gauss sample, use PowerShell:
+
+```powershell
+$env:ZEMAX_MCP_LIVE = '1'
+$env:ZEMAX_INVENTORY_EVIDENCE = "live-output/recheck-$([guid]::NewGuid())"
+uv run pytest -q -s tests/test_live_inventory.py
+```
+
+Run serially. The [frozen checklist](tests/live_checklist.json) is independent of later status promotions. Existing evidence is never overwritten by this command. The intermittent native `FRU__delta_init()` startup diagnostic did not prevent the observed checks.
+
+## Optimization and operand tools — 2026-12-16
+
+`tests/test_optimization_live.py` exercised the 11 former scaffolds via a dedicated MCP stdio subprocess and licensed OpticStudio 2025 R1.01 (250115), standalone, Windows 11 x64, Python 3.11.3. [Sanitized results](docs/optimization-live-results.json) were written after disconnect and temporary file cleanup. Generated systems only; no GUI designs or files saved.
+
+- Verified session metadata, EFFL help and a category-filtered search for focal length.
+- On a two-field singlet, the RMS spot wizard generated 41 rows including TRCX/TRCY. The modern wavefront wizard appended 13 rows without replacing existing operand types. Forbes generated 24 OPDC samples across two configurations. Readback verified normalized weights and mean squared pupil radius 0.5; native merit was 18.72832.
+- A separate CTVA test set thickness to 4 mm, target 10 mm, bounds 2–7 mm. Projected LM reached 7 mm and reduced native merit from 6 to 3. Independently read back the surface and merit. Observed a running multistart job, requested and confirmed a stop, resumed for two forced SCHOTT substitution trials and verified the original glass survived rejected trials. Confirmed resume failed after an MFE change.
+- Additional direct backend check on the singlet: varying the image gap within 40–54 mm reduced spot-wizard merit from 0.089197 to 0.007429 at 46.92974 mm. With a different objective, OPDC merit went from 1.63645 to 0.95847 at 47.16850 mm in ten iterations (iteration limit, not a convergence claim). Different merit functions are not comparable.
+
+## ZAR archive round trips — 2026-12-16
+
+With OpticStudio 2025 R1.01 and a standalone MCP stdio subprocess, `tests/test_zar_live.py` generated two disposable sequential designs, saved them, called `zemax_create_zar` and `zemax_restore_zar`, and reopened the restored copies. Both cases passed: compressed ZOS and uncompressed ZMX. Each archive reported five entries. The original remained active and byte-identical before opening the restored copy, which retained the title, 42.5 radius and 6.25 thickness. Both sessions disconnected and removed temporary files. [Sanitized results](docs/zar-live-results.json).
+
+The first timed call returned `FailedToStart` despite producing a readable archive. The final tests used `Run()` for synchronous tools. Native startup also logged `FRU__delta_init(): Attempt to start when running!` without preventing either completed round trip. No GUI session or customer files were used.
 
 ## Historical core-run environment
 

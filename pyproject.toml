@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling>=1.27,<1.32"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "zemax-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Windows MCP server for sequential and non-sequential Ansys Zemax OpticStudio automation through ZOS-API"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
@@ -21,6 +21,7 @@ classifiers = [
 ]
 dependencies = [
   "mcp>=2.2,<3",
+  "numpy>=2,<3",
   "pydantic>=2.12,<3",
   "pythonnet>=3.1,<4; sys_platform == 'win32'",
 ]
@@ -50,10 +51,13 @@ Homepage = "https://github.com/YonggangG/Zemax_MCP_Server"
 Repository = "https://github.com/YonggangG/Zemax_MCP_Server"
 Issues = "https://github.com/YonggangG/Zemax_MCP_Server/issues"
 
+# Twine 6.2 cannot validate Core Metadata 2.5.
 [tool.hatch.build.targets.wheel]
+core-metadata-version = "2.4"
 packages = ["src/zemax_mcp"]
 
 [tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
 include = [
   "/src",
   "/tests",
@@ -79,6 +83,10 @@ exclude = [
   "**/*.pyc",
   "/dist",
   "/live-output",
+  "/.github/workflows/release-assets.yml",
+  "/docs/cherryStudio_MCP_Setting_Example.png",
+  "/docs/zos-api-crosswalk.csv",
+  "/docs/zos-api-expansion-plan.md",
 ]
 
 [tool.ruff]

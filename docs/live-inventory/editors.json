@@ -1,0 +1,79 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_add_configuration_operand": {
+      "row": 2,
+      "type": "THIC"
+    },
+    "zemax_add_operand": {
+      "row": 2,
+      "type": "CTVA"
+    },
+    "zemax_delete_configuration_operand": {
+      "remaining": 2
+    },
+    "zemax_export_glass_catalog": {
+      "bytes": 10008,
+      "records": 8
+    },
+    "zemax_filter_glasses": {
+      "matches": 8,
+      "ndMax": 1.518,
+      "ndMin": 1.516
+    },
+    "zemax_get_configuration": {
+      "initial_count": 1
+    },
+    "zemax_get_configuration_operands": {
+      "row": 2,
+      "surface": 1
+    },
+    "zemax_get_glass_catalogs": {
+      "count": 71,
+      "schott": true
+    },
+    "zemax_get_glasses": {
+      "count": 369
+    },
+    "zemax_get_merit_function": {
+      "target": 10.0,
+      "value": 4.0
+    },
+    "zemax_load_merit_function_file": {
+      "merit": 6.0,
+      "restored_row": 2
+    },
+    "zemax_mce_add_config": {
+      "count": 3
+    },
+    "zemax_mce_add_operand": {
+      "row": 3,
+      "type": "CRVT"
+    },
+    "zemax_mce_summary": {
+      "configs": 3,
+      "rows": 3
+    },
+    "zemax_merit_value": {
+      "value": 6.0
+    },
+    "zemax_remove_operand": {
+      "remaining": 1
+    },
+    "zemax_save_merit_function_file": {
+      "bytes": 412
+    },
+    "zemax_set_configuration_operand_value": {
+      "verified_cells": 3
+    },
+    "zemax_set_current_configuration": {
+      "restored": 1,
+      "switched_to": 2
+    },
+    "zemax_set_number_of_configurations": {
+      "count": 2
+    }
+  },
+  "version": "250115"
+}
