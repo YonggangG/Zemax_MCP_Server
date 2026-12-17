@@ -6,8 +6,6 @@ A Windows-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 
 > **[v0.2.0 — Release notes and upgrade guide](docs/releases/v0.2.0.md)** · Windows · Alpha. Of 145 registered tools, 144 have recorded live scenarios on OpticStudio 2025 R1.01. `zemax_eval` remains disabled. Verification is per tool, not every option, release or connection mode.
 
-[中文：0.2 新增功能、下载、安装与升级](docs/releases/v0.2.0.zh-CN.md)
-
 ## Contents
 
 - [What changed in v0.2.0](#what-changed-in-v020)
@@ -46,7 +44,7 @@ The public interface is maintained in the checked-in tool registry and capabilit
 
 Save optical designs, finish optimization, and stop the old MCP server first. Keep the old installation and client settings for rollback. Install v0.2.0 into a **new folder/environment**, check its package SHA-256, install updated dependencies, and change the client's executable path only after validation. Do not merely copy Python files over the old environment.
 
-Use the [step-by-step Windows guide](docs/releases/v0.2.0.md#install-or-upgrade-on-windows) or [中文指南](docs/releases/v0.2.0.zh-CN.md). Expect `zemax-mcp 0.2.0` and 145 client-visible tools after reconnecting; `doctor` is an offline check, not a license test.
+Use the [step-by-step Windows guide](docs/releases/v0.2.0.md#install-or-upgrade-on-windows). Expect `zemax-mcp 0.2.0` and 145 client-visible tools after reconnecting; `doctor` is an offline check, not a license test.
 
 ## Current MCP surface
 

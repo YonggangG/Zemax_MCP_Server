@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Documentation
+
+- Keep current documentation English-only; remove the Chinese installation guide and its README/release-note links. Published version tags and package artifacts remain unchanged.
+
 ## [0.2.0] - 2026-12-16
 
 [Release notes and Windows upgrade instructions](docs/releases/v0.2.0.md)
