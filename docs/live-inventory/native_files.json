@@ -1,0 +1,24 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_generate_critical_rayset": {
+      "chief_targets_verified": 9,
+      "format": "CRS",
+      "rays": 45,
+      "source_unchanged": true
+    },
+    "zemax_project_conversion_preflight": {
+      "conversion_performed": false,
+      "files_by_folder": {
+        "ABgData": 1,
+        "Coatings": 1,
+        "GlassCat": 1,
+        "Project": 2
+      },
+      "potential_shared_name_conflicts": 3,
+      "source_unchanged": true
+    }
+  },
+  "version": "250115"
+}

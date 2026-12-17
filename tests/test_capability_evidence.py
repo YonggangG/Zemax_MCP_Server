@@ -68,6 +68,138 @@ CHECKLIST = json.loads((ROOT / "tests/live_checklist.json").read_text(encoding="
 INVENTORY_TOOLS = {"zemax_" + name for names in CHECKLIST.values() for name in names}
 
 
+BATCH5 = json.loads((ROOT / "tests/batch5_checklist.json").read_text(encoding="utf-8"))
+BATCH5_TOOLS = {"zemax_" + name for names in BATCH5.values() for name in names}
+
+
+EXPANSION = json.loads((ROOT / "tests/expansion_checklist.json").read_text(encoding="utf-8"))
+SIMULATION = {"zemax_image_simulation"}
+PREMIUM = {"zemax_nsc_path_analysis"}
+EXPANDED_TOOLS = {"zemax_" + n for names in EXPANSION.values() for n in names}
+
+
+NATIVE_CHECKS = {
+    "native_design": {
+        "quick_adjust",
+        "find_best_asphere",
+        "convert_asphere_types",
+        "ray_aiming_wizard",
+    },
+    "native_nsc": {"convert_to_nsc_group", "lightning_trace"},
+    "native_files": {"generate_critical_rayset", "project_conversion_preflight"},
+}
+NATIVE_TOOLS = {"zemax_" + n for names in NATIVE_CHECKS.values() for n in names}
+
+
+def test_native_tool_evidence() -> None:
+    records = catalog_manifest()["evidence"]["records"]
+    assert len(NATIVE_TOOLS) == 8 and "zemax_project_to_file" not in {t.name for t in TOOL_CATALOG}
+    for group, names in NATIVE_CHECKS.items():
+        path = f"docs/live-inventory/{group}.json"
+        (record,) = [r for r in records if r["artifactPath"] == path]
+        data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        assert (
+            data["version"] == "250115" and data["temporary_files_removed"] and data["disconnected"]
+        )
+        tools = data["tools"]
+        assert set(tools) == set(record["tools"]) == {"zemax_" + n for n in names}
+        if group == "native_files":
+            assert not tools["zemax_project_conversion_preflight"]["conversion_performed"]
+            assert tools["zemax_generate_critical_rayset"]["chief_targets_verified"] == 9
+        elif group == "native_nsc":
+            assert tools["zemax_convert_to_nsc_group"]["max_position_error_mm"] < 1e-7
+            assert tools["zemax_lightning_trace"]["active_detector_unchanged"]
+        else:
+            adj = tools["zemax_quick_adjust"]
+            assert adj["rms_before_mm"] > adj["rms_after_mm"] > 0
+            assert tools["zemax_ray_aiming_wizard"]["original_unchanged"]
+            search = tools["zemax_find_best_asphere"]
+            assert all(r["merit"] < search["start"] for r in search["winners"].values())
+            for r in tools["zemax_convert_asphere_types"]["round_trip"].values():
+                assert r["max_sag_error_mm"] <= 1e-6 and r["max_ray_error_mm"] < 1e-5
+
+
+def test_expansion_is_backed_by_exact_frozen_measurements() -> None:
+    assert sum(map(len, EXPANSION.values())) == 40 and len(EXPANDED_TOOLS) == 40
+    records = catalog_manifest()["evidence"]["records"]
+    for group in [*EXPANSION, "extensions", "premium", "simulation"]:
+        path = f"docs/live-inventory/{group}.json"
+        (record,) = [r for r in records if r["artifactPath"] == path]
+        raw = (ROOT / path).read_text(encoding="utf-8")
+        result = json.loads(raw)
+        assert result["disconnected"] and result["temporary_files_removed"]
+        assert result["version"] == "250115" and ":\\\\" not in raw
+        tools = result["tools"]
+        assert set(tools) == set(record["tools"]) and all(tools.values())
+        if group in EXPANSION:
+            assert (
+                set(tools) == {"zemax_" + name for name in EXPANSION[group]} - SIMULATION - PREMIUM
+            )
+        if group == "simulation":
+            assert set(tools) == SIMULATION
+            image = tools["zemax_image_simulation"]
+            assert (
+                image["temporary_image_removed"]
+                and image["overwrite_rejected"]
+                and image["source_unchanged"]
+            )
+            assert [m["dimensions"] for m in image["runs"]] == [[120, 100], [160, 128]]
+            assert all(11 < m["green_blue_mm"] < 13 for m in image["runs"])
+        if group == "premium":
+            assert set(tools) == PREMIUM
+            analysis = tools["zemax_nsc_path_analysis"]
+            assert analysis["zrd_match"] and analysis["no_new_files"] and analysis["rays"] == 128
+            assert sorted(z["flux"] for z in analysis["paths"]) == [1.0, 2.0]
+        if group == "batch6":
+            assert tools["zemax_psf_cross_section"]["max_slice_error"] < 1e-4
+        if group == "batch7":
+            assert tools["zemax_set_environment"]["restored"]
+        if group == "batch8":
+            assert tools["zemax_read_tolerance_data"]["native_report_match"]
+        if group == "batch9":
+            assert tools["zemax_coating_response"]["samples"] == 401
+        if group == "batch10":
+            assert len(tools["zemax_nsc_geometric_mtf"]["paired_zrd_formats"]) == 3
+        if group == "batch11":
+            assert tools["zemax_restore_zprj"]["original_still_active"]
+        if group == "extensions":
+            assert len(tools["zemax_batch_ray_trace"]) == 4
+
+
+def test_batch5_evidence() -> None:
+    assert len(BATCH5_TOOLS) == 8 and not BATCH5_TOOLS & INVENTORY_TOOLS
+    records = catalog_manifest()["evidence"]["records"]
+    for group, names in BATCH5.items():
+        path = f"docs/live-inventory/{group}.json"
+        (record,) = [r for r in records if r["artifactPath"] == path]
+        evidence = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        assert evidence["version"] == "250115" and evidence["disconnected"]
+        assert evidence["temporary_files_removed"]
+        tools = evidence["tools"]
+        assert set(tools) == set(record["tools"]) == {"zemax_" + n for n in names}
+        if group == "queries":
+            op = tools["zemax_evaluate_operand"]
+            assert op["unchanged_mfe"] and op["REAY"] == op["traced_y"]
+            assert op["EFFL"] == tools["zemax_get_first_order_data"]["efl"]
+            assert tools["zemax_get_pupil"]["entrance_pupil_diameter"] == 10
+            assert tools["zemax_get_global_matrix"]["determinant"] == 1
+            indices = tools["zemax_get_refractive_indices"]
+            assert indices["sequential"] == indices["nsc"]
+        else:
+            for method in ("fft", "geometric", "huygens"):
+                mtf = tools["zemax_through_focus_mtf"][method]
+                assert mtf["planes"] == 11 and mtf["point_count"] > 11
+                assert (
+                    max(
+                        abs(x - y)
+                        for x, y in zip(mtf["zero_shift"], mtf["fixed_focus"], strict=True)
+                    )
+                    < 0.015
+                )
+            assert all(m["matches"] > 0 for m in tools["zemax_wavefront_map"]["maps"])
+            assert all(g["max_error_mm"] < 0.0002 for g in tools["zemax_grid_distortion"]["grids"])
+
+
 def test_frozen_inventory_has_independent_measurements() -> None:
     records = catalog_manifest()["evidence"]["records"]
     assert len(INVENTORY_TOOLS) == sum(map(len, CHECKLIST.values())) == 97
@@ -127,8 +259,8 @@ def test_capability_counts_are_derived_and_truthful() -> None:
     capabilities = manifest["capabilities"]
     evidence = manifest["evidence"]
 
-    assert len(TOOL_CATALOG) == 145
-    assert capabilities["productionHandlerCount"] == 144
+    assert len(TOOL_CATALOG) == 201
+    assert capabilities["productionHandlerCount"] == 200
     assert capabilities["scaffoldedRemainderCount"] == 0
     assert capabilities["unsupportedCount"] == 1
     all_live = (
@@ -140,6 +272,9 @@ def test_capability_counts_are_derived_and_truthful() -> None:
         | {"zemax_create_zar", "zemax_restore_zar"}
         | OPTIMIZATION_TOOLS
         | INVENTORY_TOOLS
+        | BATCH5_TOOLS
+        | EXPANDED_TOOLS
+        | NATIVE_TOOLS
     )
     assert evidence["liveCoreRepresentativeCount"] == len(all_live)
     assert set(evidence["liveVerifiedTools"]) == all_live
@@ -192,6 +327,9 @@ def test_no_tool_claims_live_without_evidence_or_production_without_handler() ->
         | {"zemax_create_zar", "zemax_restore_zar"}
         | OPTIMIZATION_TOOLS
         | INVENTORY_TOOLS
+        | BATCH5_TOOLS
+        | EXPANDED_TOOLS
+        | NATIVE_TOOLS
     )
     for spec in TOOL_CATALOG:
         if spec.evidence_status == "live-verified":

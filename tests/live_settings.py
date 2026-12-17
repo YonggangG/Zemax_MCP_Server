@@ -62,7 +62,9 @@ async def exercise(call: Any, root: Path) -> dict[str, Any]:
     system = await call(
         "get_system", includeSurfaces=False, includeFields=True, includeWavelengths=True
     )
-    assert angles["field_type"] == "Angle" and angles["fields"] == system["fields"] == fields
+    assert angles["field_type"] == "Angle" and angles["fields"] == system["fields"]
+    zero_vignetting = dict.fromkeys(("vdx", "vdy", "vcx", "vcy", "van"), 0.0)
+    assert system["fields"] == [dict(row, **zero_vignetting) for row in fields]
     assert spectrum["primary_wavelength"] == 2
     assert spectrum["wavelengths"] == system["wavelengths"] == waves
     facts["set_fields"] = {"type": angles["field_type"], "edge_y": system["fields"][1]["y"]}

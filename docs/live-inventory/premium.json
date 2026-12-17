@@ -1,0 +1,48 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_nsc_path_analysis": {
+      "edition": "PremiumEdition",
+      "no_new_files": true,
+      "paths": [
+        {
+          "branches": 64,
+          "flux": 2.0,
+          "object_faces": [
+            [
+              3,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "path_number": 1,
+          "source": 3
+        },
+        {
+          "branches": 64,
+          "flux": 1.0,
+          "object_faces": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "path_number": 2,
+          "source": 1
+        }
+      ],
+      "power": 3.0,
+      "rays": 128,
+      "zrd_match": true
+    }
+  },
+  "version": "250115"
+}

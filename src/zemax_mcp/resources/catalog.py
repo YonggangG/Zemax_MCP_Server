@@ -28,7 +28,23 @@ def register_resources(server: Any, session: Any) -> None:
     )
     def capability_evidence() -> str:
         manifest = catalog_manifest()
+        # Session status does not auto-connect. Never expose paths or license identifiers.
+        status = session.status() if callable(getattr(session, "status", None)) else {}
+        edition = status.get("backend", {}).get("edition") if isinstance(status, dict) else None
         value = {
+            "connectedEdition": edition,
+            "verifiedModes": {
+                "batchRayTrace": ["normalized", "direct", "polarized", "directPolarized"],
+                "zernike": ["Standard (37 terms)"],
+                "coating": ["inward S/P reflection and transmission vs angle"],
+                "exports": ["PNG cross-section", "STEP solids", "Image Simulation PNG"],
+                "scope": "Standalone on build 250115; not an entitlement guarantee",
+            },
+            "editionRequirements": {
+                "zemax_nsc_path_analysis": "Premium or Enterprise; verified on Premium",
+                "zemax_generate_critical_rayset": "Premium or Enterprise; verified on Premium",
+            },
+            "unavailableInCatalog": [],
             "name": manifest["name"],
             "version": manifest["version"],
             "toolCount": manifest["toolCount"],

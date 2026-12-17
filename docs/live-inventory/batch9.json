@@ -1,0 +1,83 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_coating_response": {
+      "bare_normal": 0.04288912262242937,
+      "coated_normal": 0.012538703049270974,
+      "native_30_deg": {
+        "P-Reflect": 0.006981836954875669,
+        "P-Transmit": 0.9930181630451245,
+        "S-Reflect": 0.020534447261587565,
+        "S-Transmit": 0.9794655527384128
+      },
+      "samples": 401
+    },
+    "zemax_get_surface_coating": {
+      "bare_layers": 0,
+      "coated_layers": 1
+    },
+    "zemax_make_thermal": {
+      "active_configuration": 1,
+      "configuration_count": 4,
+      "glass_thickness_mm": [
+        4.9989349999999995,
+        5.0010650000000005
+      ],
+      "operand_count": 14,
+      "operand_types": {
+        "CHZN": 2,
+        "CRVT": 2,
+        "GLSS": 1,
+        "MCSD": 2,
+        "PRES": 1,
+        "SDIA": 2,
+        "TEMP": 1,
+        "THIC": 3
+      },
+      "pickup_count": 36,
+      "pickup_source_configuration": 1,
+      "pickup_types": {
+        "ConfigPickup": 3,
+        "ThermalPickup": 33
+      },
+      "temperatures_c": [
+        20.0,
+        -10.0,
+        20.0,
+        50.0
+      ]
+    },
+    "zemax_search_lens_catalogs": {
+      "filters_verified": true,
+      "matching": 225,
+      "returned": 3
+    },
+    "zemax_set_surface_coating": {
+      "name": "AR",
+      "restored_bare": true
+    },
+    "zemax_tilt_decenter_elements": {
+      "breaks": [
+        3,
+        6
+      ],
+      "first_origin": [
+        0.8256885145046836,
+        0.0,
+        5.007610603816509
+      ],
+      "returned_origin": [
+        1.1102230246251565e-16,
+        0.0,
+        56.99999999999999
+      ],
+      "saved_file_unchanged": true,
+      "surface_counts": [
+        5,
+        9
+      ]
+    }
+  },
+  "version": "250115"
+}

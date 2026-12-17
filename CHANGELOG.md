@@ -4,9 +4,28 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+[Windows release and upgrade guide](docs/releases/v0.3.0.md) · [Tool reference and native API roadmap](docs/tool-reference.md)
+
+This release adds 56 names since v0.2.0. All 200 executable handlers have recorded live scenarios. The 201st name, `zemax_eval`, is disabled. The wheel and source distribution both include the reference and its JSON examples.
+
 ### Documentation
 
 - Keep current documentation English-only; remove the Chinese installation guide and its README/release-note links. Published version tags and package artifacts remain unchanged.
+
+### Changes by development milestone
+
+- `0.3.0.dev14`: add [eight native API wrappers](docs/native-tools.md), including four copy-only design trials, critical raysets, LightningTrace, mixed-mode singlet conversion and a read-only project conversion preflight. Project dependency relocation remains disabled.
+
+- `0.3.0.dev13`: add `zemax_image_simulation` with native PNG output, explicit temporary-file consent, no-overwrite export, and live scale/orientation checks. All 48 expansion names now have live scenarios.
+
+- `0.3.0.dev12`: add native `zemax_nsc_path_analysis` with Premium verification and a guarded standalone ZRD reader. Image Simulation was still deferred in dev12.
+
+- Batches 6–11 (`0.3.0.dev11`): 38 [new tools and verified extensions](docs/expansion-guide.md). Includes image-quality diagnostics, geometry, tolerancing, coatings, thermal and alignment tools, NSC, STEP, PNG and isolated projects. Path Analysis and Image Simulation were deferred in dev11.
+- Correct `zemax_rms_spot` normalized field and chief-ray evaluation. The `field` response is now null because Hx/Hy need not be a configured row. Field responses now include vignetting. Filtered NSC Detector Viewer requires a paired ZRD. Native material queries and ZTD retention are opt-in.
+
+- Batch 5 (`0.3.0.dev5`): add [eight read-only camera diagnostics](docs/camera-diagnostics.md), with separate live checks for sequential and NSC measurements, three through-focus MTF methods, pupil wavefront and grid distortion. Preserve the original analysis allowlist.
 
 ## [0.2.0] - 2026-12-16
 
@@ -56,6 +75,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Proprietary Ansys/Zemax assemblies and optical data are excluded from source, distributions, CI, and examples.
 - Live OpticStudio tests are opt-in and excluded from public CI.
 
-[Unreleased]: https://github.com/YonggangG/Zemax_MCP_Server/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/YonggangG/Zemax_MCP_Server/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.3.0
 [0.2.0]: https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.2.0
 [0.1.0]: https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.1.0

@@ -27,12 +27,19 @@ FORBIDDEN_SUFFIXES = {
     ".agf",
     ".bak",
     ".constraints",
+    ".crs",
     ".ddp",
     ".dll",
     ".log",
     ".mf",
     ".pyc",
     ".tmp",
+    ".bgf",
+    ".step",
+    ".stp",
+    ".tol",
+    ".zprj",
+    ".ztd",
     ".zar",
     ".zda",
     ".zmx",
@@ -70,6 +77,7 @@ ALLOWED_SDIST_ROOTS = {
     "uv.lock",
 }
 REQUIRED_SDIST_PATHS = {
+    "docs/tool-reference.md",
     "LICENSE",
     "README.md",
     "pyproject.toml",
@@ -134,6 +142,8 @@ def _verify_wheel(path: Path) -> list[str]:
         problems.extend(_common_violations(names))
         if not any(_normalized(name).startswith("zemax_mcp/") for name in names):
             problems.append("wheel does not contain the zemax_mcp package")
+        if "zemax_mcp/tool-reference.md" not in names:
+            problems.append("wheel is missing the tool reference")
         if not any(".dist-info/" in _normalized(name) for name in names):
             problems.append("wheel does not contain distribution metadata")
         for name in names:

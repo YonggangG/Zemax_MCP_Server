@@ -1,0 +1,43 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_batch_ray_trace": {
+      "direct": 1.0,
+      "directPolarized": 0.9338347103313283,
+      "normalized": 1.0,
+      "polarized": 0.9338347103313283
+    },
+    "zemax_get_glasses": {
+      "nd": 1.5168000345005883,
+      "transmission_points": 25
+    },
+    "zemax_get_system": {
+      "normalization": "Rectangular",
+      "vcy": 0.1
+    },
+    "zemax_rms_spot": {
+      "chief": 0.006658822710212221
+    },
+    "zemax_set_fields": {
+      "cleared": true,
+      "equal_area_y": [
+        0.0,
+        7.0710678118654755,
+        10.0
+      ]
+    },
+    "zemax_set_wavelengths": {
+      "orders": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "preset_primary": 2
+    }
+  },
+  "version": "250115"
+}

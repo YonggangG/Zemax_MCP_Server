@@ -1,0 +1,57 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_convert_to_nsc_group": {
+      "group_surface": 2,
+      "material": "N-BK7",
+      "max_direction_error": 1.1102230246251565e-16,
+      "max_position_error_mm": 8.881784197001252e-16,
+      "no_overwrite": true,
+      "object_types": [
+        "StandardLens"
+      ],
+      "reopened_oblique_ray": [
+        0.008372633394210682,
+        -0.015070740109400127,
+        0.0,
+        -0.025465078880084913,
+        0.04583714198360705,
+        0.9986242968065644
+      ],
+      "reopened_ray_count": 3,
+      "source_unchanged": true,
+      "surface_count": 6
+    },
+    "zemax_lightning_trace": {
+      "active_detector_unchanged": true,
+      "measurements": [
+        {
+          "centroid_mm": [
+            0.75,
+            -0.5000000000000001
+          ],
+          "relative_grid_l1": 0.05540815894930373,
+          "sampling": 16,
+          "total_flux_w": 1.996459909243044
+        },
+        {
+          "centroid_mm": [
+            0.7499999999999996,
+            -0.4999999999999998
+          ],
+          "relative_grid_l1": 0.05540008342902503,
+          "sampling": 64,
+          "total_flux_w": 1.9964676091245441
+        }
+      ],
+      "reference_flux_w": 2.0,
+      "reference_rays": 32768,
+      "shape": [
+        48,
+        64
+      ]
+    }
+  },
+  "version": "250115"
+}

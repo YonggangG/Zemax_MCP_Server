@@ -13,6 +13,7 @@ from typing import Any
 from .capabilities import LIVE_EVIDENCE_RECORDS, derive_tool_capability
 from .contracts import ToolSpec, compatibility_manifest
 from .version import __version__
+from .zos.subsystems.expansion import MODULES
 
 JSON = dict[str, Any]
 ZYM = "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
@@ -103,6 +104,10 @@ _FIELD = _object(
         "x": _number("Field X coordinate"),
         "y": _number("Field Y coordinate"),
         "weight": _number("Relative weight", 1.0),
+        **{
+            key: _number("Explicit vignetting " + key)
+            for key in ("vdx", "vdy", "vcx", "vcy", "van")
+        },
     },
     ("x", "y"),
 )
@@ -111,7 +116,113 @@ _WAVE = _object(
     ("wavelength",),
 )
 
+_CAMERA = ("ZOS-API-2025-R1.01",)
+_FRAME = {
+    "surfaceNumber": _integer("Sequential surface, 1 through image"),
+    "objectNumber": _integer("Non-sequential object, one-based"),
+}
+
 _SPECS: list[ToolSpec] = [
+    _spec(
+        "zemax_get_first_order_data",
+        "Read primary-wavelength EFL, working f-numbers, paraxial image height and magnification.",
+        "sequential",
+        provenance=_CAMERA,
+    ),
+    _spec(
+        "zemax_get_pupil",
+        "Read aperture, entrance/exit pupil geometry and apodization.",
+        "sequential",
+        provenance=_CAMERA,
+    ),
+    _spec(
+        "zemax_get_global_matrix",
+        "Read local-to-global rotation and origin for exactly one surface or object.",
+        "sequential",
+        _FRAME,
+        provenance=_CAMERA,
+    ),
+    _spec(
+        "zemax_get_refractive_indices",
+        "Get configured spectral indices for exactly one transmissive surface or object.",
+        "glass",
+        _FRAME,
+        provenance=_CAMERA,
+    ),
+    _spec(
+        "zemax_evaluate_operand",
+        "Evaluate EFFL, CTVA or REAY without inserting a merit row.",
+        "merit",
+        {
+            "operandType": _string("Measurement", enum=["EFFL", "CTVA", "REAY"]),
+            "int1": _integer("Surface for CTVA or REAY", 0),
+            "int2": _integer("Wave for EFFL or REAY; 0 uses primary", 0),
+            **{
+                f"data{i}": _number(label, 0)
+                for i, label in enumerate(
+                    (
+                        "REAY Hx",
+                        "REAY Hy",
+                        "REAY Px",
+                        "REAY Py",
+                        "Reserved: zero",
+                        "Reserved: zero",
+                    ),
+                    1,
+                )
+            },
+        },
+        ("operandType",),
+        _CAMERA,
+    ),
+    _spec(
+        "zemax_through_focus_mtf",
+        "Native through-focus modulation, focal mm and cycles/mm only. Does not refocus.",
+        "analysis",
+        {
+            "frequency": _number("Spatial frequency in cycles/mm"),
+            "deltaFocus": _number("Half-range in mm", 0.05),
+            "numberOfSteps": _integer("Odd native focus planes 3..51, not display point count", 11),
+            "method": _string(
+                "Analysis family", enum=["fft", "huygens", "geometric"], default="fft"
+            ),
+            "sampling": _integer(
+                "Level 1..3 = 32, 64 or 128; Huygens requires 3 (128 pupil and image)", 3
+            ),
+            "field": _integer("One-based field", 1),
+            "wavelength": _integer("Zero polychromatic or one-based wave", 0),
+        },
+        ("frequency",),
+        _CAMERA,
+    ),
+    _spec(
+        "zemax_wavefront_map",
+        "Exit pupil wavefront in waves with a validity mask; focal mm systems, image only.",
+        "analysis",
+        {
+            "surfaceNumber": _integer("Image only (-1)", -1),
+            "field": _integer("One-based field", 1),
+            "wavelength": _integer("One-based wave", 1),
+            "sampling": _integer("Level 1..3 = 32, 64 or 128", 1),
+            "removeTilt": _boolean("Remove tilt", False),
+            "referenceToPrimary": _boolean("Reference to primary wavelength", False),
+        },
+        provenance=_CAMERA,
+    ),
+    _spec(
+        "zemax_grid_distortion",
+        "Read predicted and real image positions in mm from the English native distortion report.",
+        "analysis",
+        {
+            "fieldWidth": _number("Full angular field width in degrees"),
+            "aspect": _number("Vertical/horizontal aspect", 1.0),
+            "gridNumber": _integer("Native index 1..7 (5..17 points across)", 3),
+            "method": _integer("Native method 0 or 1", 0),
+            "wavelength": _integer("One-based wave", 1),
+        },
+        ("fieldWidth",),
+        _CAMERA,
+    ),
     # Lifecycle and files
     _spec(
         "zemax_connect",
@@ -243,7 +354,18 @@ _SPECS: list[ToolSpec] = [
         "settings",
         {
             "wavelengths": _array("Wavelength definitions", _WAVE),
-            "primaryWavelength": _integer("One-based primary wavelength", 1),
+            "primaryWavelength": _integer("One-based primary wavelength for explicit rows"),
+            "preset": _string(
+                "Native visible preset instead of explicit rows", enum=["FdC_Visible"]
+            ),
+            "gaussianQuadrature": _object(
+                {
+                    "minimum": _number("Minimum um"),
+                    "maximum": _number("Maximum um"),
+                    "steps": {**_integer("Native steps", 4), "enum": [2, 4, 6, 8, 10, 12]},
+                },
+                ("minimum", "maximum"),
+            ),
             "wavelengthsUm": _array(
                 "Legacy list of wavelengths in micrometers", {"type": "number"}
             ),
@@ -265,6 +387,14 @@ _SPECS: list[ToolSpec] = [
         "settings",
         {
             "fields": _array("Field definitions", _FIELD),
+            "normalization": _string(
+                "Optional field normalization", enum=["Radial", "Rectangular"]
+            ),
+            "vignetting": _string(
+                "Explicit action, omitted preserves values", enum=["compute", "clear"]
+            ),
+            "equalAreaCount": _integer("Generate equal-area angle fields instead of rows"),
+            "maximumField": _number("Equal-area maximum field in degrees"),
             "fieldType": _string(
                 "Angle, ObjectHeight, ParaxialImageHeight, or RealImageHeight", default="Angle"
             ),
@@ -1062,10 +1192,21 @@ _SPECS: list[ToolSpec] = [
     ),
     _spec(
         "zemax_batch_ray_trace",
-        "Trace a batch of normalized sequential rays.",
+        "Trace normalized or direct sequential rays, optionally polarized.",
         "analysis",
         {
-            "rays": _array("[Hx,Hy,Px,Py] rays", _array("Normalized ray", {"type": "number"})),
+            "rays": _array(
+                "[Hx,Hy,Px,Py] or direct [X,Y,Z,L,M,N]", _array("Ray", {"type": "number"})
+            ),
+            "mode": _string(
+                "Ray input and polarization",
+                enum=["normalized", "direct", "polarized", "directPolarized"],
+                default="normalized",
+            ),
+            "startSurface": _integer("Direct mode only, positive start surface"),
+            "jones": _array(
+                "Polarized modes only: unit Jx Jy and phases in degrees", {"type": "number"}
+            ),
             "wavelength": _integer("Wavelength number", 1),
             "rayType": _string("Real or Paraxial", default="Real"),
             "toSurface": _integer("-1 means image", -1),
@@ -1298,7 +1439,12 @@ _SPECS: list[ToolSpec] = [
         "zemax_get_glasses",
         "List glasses and optical/manufacturing properties from catalogs.",
         "glass",
-        {"catalogs": _string("Comma-separated catalog names")},
+        {
+            "catalogs": _string("Comma-separated catalog names"),
+            "nativeMaterial": _string(
+                "Exact material in one catalog for native Nd, Vd and transmission"
+            ),
+        },
         ("catalogs",),
         provenance=(ZYM,),
     ),
@@ -1388,6 +1534,18 @@ _SPECS: list[ToolSpec] = [
         {
             "monteCarloRuns": _integer("Number of Monte Carlo runs (1-100)", 20),
             "saveReport": _boolean("Write a uniquely named report beside the saved lens", False),
+            "saveTolDataFile": _boolean(
+                "Retain a new ZTD beside the saved, owned standalone lens", False
+            ),
+            "tolDataFile": _string(
+                "Optional new absolute .ztd beside lens; requires saveTolDataFile"
+            ),
+            "criterion": _string(
+                "Native tolerance criterion",
+                enum=["RMSSpotRadius", "RMSWavefront"],
+                default="RMSSpotRadius",
+            ),
+            "criterionSampling": {**_integer("Native criterion sampling level", 3), "enum": [2, 3]},
             "timeoutSeconds": _number("Hard timeout in seconds (maximum 300)", 30),
         },
         provenance=(WEBWORN,),
@@ -1571,7 +1729,30 @@ _SPECS: list[ToolSpec] = [
         {
             "objectNumber": _integer("One-based source object number"),
             "mode": _string("Source color mode"),
-            "settings": _object({}, ()),
+            "settings": _object(
+                {
+                    "spectrumCount": _integer("Number of spectral samples"),
+                    "temperatureK": _number("Black body temperature in kelvin"),
+                    "wavelengthFrom": _number("Lower wavelength in um"),
+                    "wavelengthTo": _number("Upper wavelength in um"),
+                    "spectrumFile": _string("Installed spectrum filename"),
+                    **{
+                        key: _number(key)
+                        for key in (
+                            "chromaticityX",
+                            "chromaticityY",
+                            "red",
+                            "green",
+                            "blue",
+                            "uPrime",
+                            "vPrime",
+                            "x",
+                            "y",
+                            "z",
+                        )
+                    },
+                }
+            ),
         },
         ("objectNumber", "mode", "settings"),
         provenance=(UNION,),
@@ -1634,7 +1815,8 @@ _SPECS: list[ToolSpec] = [
             "dataType": _string("Detector Viewer data type", default="IncoherentIrradiance"),
             "scale": _string("Detector Viewer scale", default="Linear"),
             "smoothing": _integer("Smoothing level", 0),
-            "filter": _string("Optional NSC filter expression"),
+            "filter": _string("Optional origin or hit filter O<n> or H<n>; requires zrdFile"),
+            "zrdFile": _string("Paired .ZRD basename beside saved lens"),
             "maxCells": _integer("Maximum returned cells", 4096),
         },
         ("objectNumber",),
@@ -1690,6 +1872,12 @@ _SPECS: list[ToolSpec] = [
         provenance=(WEBWORN,),
     ),
 ]
+
+for _module in MODULES:
+    for _name, (_description, _category, _properties, _required) in _module.SPECS.items():
+        _SPECS.append(
+            _spec("zemax_" + _name, _description, _category, _properties, _required, _CAMERA)
+        )
 
 # Guard compatibility guarantees at import time.
 _by_name: dict[str, ToolSpec] = {}

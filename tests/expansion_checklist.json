@@ -1,0 +1,54 @@
+{
+  "batch6": [
+    "mtf_map",
+    "huygens_mtf_vs_field",
+    "rms_vs_field",
+    "rms_vs_focus",
+    "zernike_coefficients",
+    "zernike_vs_field",
+    "psf_cross_section",
+    "line_edge_spread"
+  ],
+  "batch7": [
+    "get_sag",
+    "surface_map",
+    "get_surface_aperture",
+    "set_surface_aperture",
+    "get_surface_tilt_decenter",
+    "set_surface_tilt_decenter",
+    "get_environment",
+    "set_environment"
+  ],
+  "batch8": [
+    "add_tolerance_operand",
+    "set_tolerance_operand",
+    "remove_tolerance_operand",
+    "save_tolerance_file",
+    "load_tolerance_file",
+    "quick_sensitivity",
+    "read_tolerance_data"
+  ],
+  "batch9": [
+    "search_lens_catalogs",
+    "get_surface_coating",
+    "set_surface_coating",
+    "coating_response",
+    "make_thermal",
+    "tilt_decenter_elements"
+  ],
+  "batch10": [
+    "nsc_list_object_types",
+    "nsc_single_ray_trace",
+    "nsc_path_analysis",
+    "nsc_geometric_mtf",
+    "nsc_get_face_properties",
+    "nsc_set_face_properties"
+  ],
+  "batch11": [
+    "export_layout",
+    "export_cad",
+    "create_zprj",
+    "restore_zprj",
+    "image_simulation"
+  ]
+}

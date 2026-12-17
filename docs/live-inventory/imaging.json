@@ -1,0 +1,86 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_grid_distortion": {
+      "grids": [
+        {
+          "corner_percent": -0.384237,
+          "max_error_mm": 3.262830120931426e-05,
+          "method": 0,
+          "points": 169
+        },
+        {
+          "corner_percent": -0.658988,
+          "max_error_mm": 3.262830120931426e-05,
+          "method": 1,
+          "points": 81
+        }
+      ]
+    },
+    "zemax_through_focus_mtf": {
+      "fft": {
+        "fixed_focus": [
+          0.6194458543517698,
+          0.3388282003521724
+        ],
+        "frequency": 50,
+        "planes": 11,
+        "point_count": 300,
+        "zero_shift": [
+          0.627431237037085,
+          0.35136484898388914
+        ]
+      },
+      "geometric": {
+        "fixed_focus": [
+          0.6386300392531361,
+          0.3021240173371144
+        ],
+        "frequency": 50,
+        "planes": 11,
+        "point_count": 101,
+        "zero_shift": [
+          0.6386300392530899,
+          0.3021240173371945
+        ]
+      },
+      "huygens": {
+        "fixed_focus": [
+          0.6620255247964,
+          0.422294696810105
+        ],
+        "frequency": 50,
+        "planes": 11,
+        "point_count": 101,
+        "zero_shift": [
+          0.6615458093709735,
+          0.41988807401139516
+        ]
+      }
+    },
+    "zemax_wavefront_map": {
+      "maps": [
+        {
+          "matches": 691,
+          "peak_to_valley_waves": 2.892344800415027,
+          "size": 32,
+          "tilt_removed": false
+        },
+        {
+          "matches": 2971,
+          "peak_to_valley_waves": 2.6941175206984895,
+          "size": 64,
+          "tilt_removed": true
+        },
+        {
+          "matches": 12241,
+          "peak_to_valley_waves": 3.061399325378253,
+          "size": 128,
+          "tilt_removed": false
+        }
+      ]
+    }
+  },
+  "version": "250115"
+}

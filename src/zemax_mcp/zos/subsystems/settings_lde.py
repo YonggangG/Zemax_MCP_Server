@@ -308,7 +308,104 @@ class SettingsLDEOperations:
             "catalogs_in_use": after,
         }
 
+    def _guard_settings(self) -> None:
+        s = self._system()
+        if (
+            str(s.Mode) != "Sequential"
+            or s.MCE.NumberOfConfigurations != 1
+            or any(
+                str(s.MCE.GetOperandAt(i).Type) != "MOFF"
+                for i in range(1, s.MCE.NumberOfOperands + 1)
+            )
+        ):
+            raise ValueError("requires an uncontrolled sequential system")
+        fields = s.SystemData.Fields
+        for i in range(1, fields.NumberOfFields + 1):
+            field = fields.GetField(i)
+            if any("Pickup" in str(solve) for solve in (field.XSolve, field.YSolve)):
+                raise ValueError("cannot overwrite field pickups")
+
     def set_fields(
+        self,
+        fields: Sequence[Mapping[str, Any]] | None = None,
+        *,
+        field_type: str = "Angle",
+        points: Sequence[Sequence[float]] | None = None,
+        normalization: str | None = None,
+        vignetting: str | None = None,
+        equal_area_count: int | None = None,
+        maximum_field: float | None = None,
+    ) -> dict[str, Any]:
+        import math
+
+        factors = ("vdx", "vdy", "vcx", "vcy", "van")
+        explicit = any(key in row for row in fields or () for key in factors)
+        equal = equal_area_count is not None or maximum_field is not None
+        if not (explicit or equal or normalization is not None or vignetting is not None):
+            return self._replace_fields(fields, field_type=field_type, points=points)
+        if equal and (
+            fields is not None
+            or points is not None
+            or field_type != "Angle"
+            or equal_area_count is None
+            or not 2 <= equal_area_count <= 64
+            or maximum_field is None
+            or not 0 < maximum_field < 90
+        ):
+            raise ValueError("equal area requires count 2..64 and maximum angle only")
+        if (
+            normalization not in (None, "Radial", "Rectangular")
+            or vignetting not in (None, "compute", "clear")
+            or (explicit and vignetting)
+        ):
+            raise ValueError("invalid normalization or conflicting vignetting options")
+        if any(not math.isfinite(float(v)) for row in fields or () for v in row.values()):
+            raise ValueError("nonfinite field value")
+        self._guard_settings()
+        collection = self._data().Fields
+        original = self._fields_snapshot()
+        old_norm = collection.Normalization
+        if equal and any(row[key] != 0 for row in original["fields"] for key in factors):
+            raise ValueError("clear existing vignetting before equal-area generation")
+        try:
+            if normalization:
+                collection.Normalization = getattr(
+                    self._api().SystemData.FieldNormalizationType, normalization
+                )
+                if str(collection.Normalization) != normalization:
+                    raise ValueError("normalization rejected")
+            if equal:
+                collection.SetFieldType(self._api().SystemData.FieldType.Angle)
+                if (
+                    not collection.MakeEqualAreaFields(equal_area_count, maximum_field)
+                    or collection.NumberOfFields != equal_area_count
+                ):
+                    raise ValueError("equal area generation failed")
+            elif fields is not None or points is not None:
+                self._replace_fields(fields, field_type=field_type, points=points)
+            if vignetting == "compute":
+                collection.SetVignetting()
+            elif vignetting == "clear":
+                collection.ClearVignetting()
+            result = self._fields_snapshot()
+            for actual, requested in zip(result["fields"], fields or (), strict=False):
+                if any(
+                    not math.isclose(actual[k], float(requested[k]), abs_tol=1e-10)
+                    for k in factors
+                    if k in requested
+                ):
+                    raise ValueError("vignetting readback failed")
+            if vignetting == "clear" and any(
+                row[k] != 0 for row in result["fields"] for k in factors
+            ):
+                raise ValueError("vignetting not cleared")
+            return result
+        except Exception:
+            collection.Normalization = old_norm
+            self._replace_fields(original["fields"], field_type=original["field_type"])
+            raise
+
+    def _replace_fields(
         self,
         fields: Sequence[Mapping[str, Any]] | None = None,
         *,
@@ -333,6 +430,9 @@ class SettingsLDEOperations:
             row.X = float(raw.get("x", 0.0))
             row.Y = float(raw.get("y", 0.0))
             row.Weight = float(raw.get("weight", 1.0))
+            for key in ("vdx", "vdy", "vcx", "vcy", "van"):
+                if key in raw:
+                    setattr(row, key.upper(), float(raw[key]))
         return self._fields_snapshot()
 
     def set_number_of_fields(self, number_of_fields: int) -> dict[str, Any]:
@@ -350,11 +450,21 @@ class SettingsLDEOperations:
         collection = self._data().Fields
         return {
             "field_type": enum_name(collection.GetFieldType()),
+            **(
+                {"normalization": str(collection.Normalization)}
+                if hasattr(collection, "Normalization")
+                else {}
+            ),
             "fields": [
                 {
                     "x": float(collection.GetField(index).X),
                     "y": float(collection.GetField(index).Y),
                     "weight": float(collection.GetField(index).Weight),
+                    **{
+                        n.lower(): float(getattr(collection.GetField(index), n))
+                        for n in ("VDX", "VDY", "VCX", "VCY", "VAN")
+                        if hasattr(collection.GetField(index), n)
+                    },
                 }
                 for index in range(1, int(collection.NumberOfFields) + 1)
             ],
@@ -365,9 +475,58 @@ class SettingsLDEOperations:
         wavelengths: Sequence[Mapping[str, Any]] | None = None,
         *,
         wavelengths_um: Sequence[float] | None = None,
-        primary_wavelength: int = 1,
+        primary_wavelength: int | None = None,
         primary: int | None = None,
+        preset: str | None = None,
+        gaussian_quadrature: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
+        if preset is not None or gaussian_quadrature is not None:
+            if any(
+                x is not None for x in (wavelengths, wavelengths_um, primary, primary_wavelength)
+            ) or (preset is not None and gaussian_quadrature is not None):
+                raise ValueError(
+                    "choose exactly one wavelength source; generated waves set primary"
+                )
+            if preset is not None and preset != "FdC_Visible":
+                raise ValueError("unsupported preset")
+            if gaussian_quadrature is not None:
+                lo = float(gaussian_quadrature["minimum"])
+                hi = float(gaussian_quadrature["maximum"])
+                steps = gaussian_quadrature.get("steps", 4)
+                if (
+                    not 0 < lo < hi <= 100
+                    or type(steps) is not int
+                    or steps not in (2, 4, 6, 8, 10, 12)
+                ):
+                    raise ValueError("invalid wavelength interval or quadrature order")
+            self._guard_settings()
+            original = self._wavelengths_snapshot()
+            waves = self._data().Wavelengths
+            try:
+                if preset:
+                    ok = waves.SelectWavelengthPreset(
+                        self._api().SystemData.WavelengthPreset.FdC_Visible
+                    )
+                else:
+                    ok = waves.GaussianQuadrature(
+                        lo, hi, getattr(self._api().SystemData.QuadratureSteps, f"S{steps}")
+                    )
+                result = self._wavelengths_snapshot()
+                if (
+                    not ok
+                    or len(result["wavelengths"]) != (3 if preset else steps)
+                    or not any(
+                        waves.GetWavelength(i).IsPrimary
+                        for i in range(1, waves.NumberOfWavelengths + 1)
+                    )
+                ):
+                    raise ValueError("native wavelength generation failed")
+                return result
+            except Exception:
+                self.set_wavelengths(**original)
+                raise
+        if primary_wavelength is None:
+            primary_wavelength = 1
         rows = list(wavelengths or ())
         if wavelengths_um is not None:
             if rows:

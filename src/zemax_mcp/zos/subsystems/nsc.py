@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Iterable
-from contextlib import ExitStack
+import os
+import re
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import ExitStack, contextmanager
+from pathlib import Path, PureWindowsPath
 from typing import Any
+from uuid import uuid4
 
 from zemax_mcp.errors import BackendError, UnsupportedOperationError
+from zemax_mcp.zos.adapters.analysis_runner import AnalysisRunner
 from zemax_mcp.zos.adapters.cells import cell_snapshot, set_cell_value
 from zemax_mcp.zos.adapters.enums import enum_member, enum_name
 from zemax_mcp.zos.interop import get_member, to_python
@@ -15,6 +20,74 @@ from zemax_mcp.zos.interop import get_member, to_python
 SystemProvider = Callable[[], Any]
 ApiProvider = Callable[[], Any]
 Operation = Callable[..., Any]
+
+
+@contextmanager
+def analysis_copy(system: Any) -> Iterator[Any]:
+    # Even opening a native NSC analysis dirties its system in 2025 R1.01.
+    copy = system.CopySystem()
+    if copy is None or copy.SystemID == system.SystemID:
+        raise BackendError("nsc", "a separate optical system is required for analysis")
+    try:
+        if copy.SystemFile != system.SystemFile:
+            raise BackendError("nsc", "analysis copy lost the lens directory")
+        yield copy
+    finally:
+        if copy.Close(False) is False:
+            raise BackendError("nsc", "could not close analysis copy")
+
+
+def _zrd_path(system: Any, name: str, *, writing: bool = False) -> Path:
+    lens = Path(str(system.SystemFile))
+    if (
+        not lens.is_absolute()
+        or not lens.is_file()
+        or lens.resolve() != lens
+        or system.IsProjectDirectory
+    ):
+        raise BackendError("nsc", "save a non-project lens in a local directory first")
+    if (
+        not re.fullmatch(r"[\w-][\w .-]{0,119}\.[zZ][rR][dD]", name)
+        or PureWindowsPath(name).is_reserved()
+    ):
+        raise BackendError("nsc", "zrdFile must be a .ZRD basename")
+    path = lens.parent / name
+    if path.is_symlink() or path.resolve() != path:
+        raise BackendError("nsc", "redirected ZRD paths are not supported")
+    if writing:
+        if path.exists():
+            raise BackendError("nsc_ray_trace", "zrdFile already exists; choose a new name")
+    elif not path.is_file() or not 0 < path.stat().st_size <= 256 * 1024**2:
+        raise BackendError("nsc", "expected a nonempty paired ZRD up to 256 MiB")
+    return path
+
+
+def check_pair(system: Any, zrd_file: str | None, expression: str | None) -> None:
+    if zrd_file is not None:
+        _zrd_path(system, zrd_file)
+    if expression:
+        if not zrd_file or not re.fullmatch("[OH][1-9][0-9]{0,5}", expression):
+            raise BackendError("nsc", "filter requires zrdFile and O<n> or H<n>")
+        index = int(expression[1:])
+        if index > system.NCE.NumberOfObjects or (
+            expression[0] == "O"
+            and not enum_name(system.NCE.GetObjectAt(index).Type).startswith("Source")
+        ):
+            raise BackendError("nsc", "invalid filter object")
+
+
+def select_detector(
+    settings: Any, number: int, zrd_file: str | None, expression: str | None
+) -> None:
+    settings.Detector.SetDetectorNumber(number)
+    settings.RayDatabaseFilename = zrd_file or ""
+    settings.Filter = expression or ""
+    if (
+        settings.Detector.GetDetectorNumber() != number
+        or settings.RayDatabaseFilename != (zrd_file or "")
+        or settings.Filter != (expression or "")
+    ):
+        raise BackendError("nsc", "detector, paired ZRD or filter rejected")
 
 
 def _result_values(value: Any) -> list[Any]:
@@ -330,19 +403,10 @@ class NSCSubsystem:
         if save_zrd and not zrd_file:
             raise BackendError("nsc_ray_trace", "zrd_file is required when save_zrd is true")
         system = self._system()
-        resolved_zrd = None
+        resolved_zrd = staged = None
         if save_zrd:
-            from pathlib import Path
-
-            if (
-                Path(zrd_file or "").name != zrd_file
-                or Path(zrd_file or "").suffix.casefold() != ".zrd"
-            ):
-                raise BackendError("nsc_ray_trace", "zrd_file must be a .ZRD basename")
-            system_file = str(getattr(system, "SystemFile", ""))
-            if not system_file:
-                raise BackendError("nsc_ray_trace", "save the lens before writing a ZRD")
-            resolved_zrd = Path(system_file).resolve().parent / str(zrd_file)
+            resolved_zrd = _zrd_path(system, zrd_file or "", writing=True)
+            staged = resolved_zrd.with_name(f"{uuid4().hex}.ZRD")
         elif zrd_file is not None:
             raise BackendError("nsc_ray_trace", "zrd_file requires save_zrd=true")
         with ExitStack() as cleanup:
@@ -356,9 +420,19 @@ class NSCSubsystem:
             tool.UsePolarization = use_polarization
             tool.IgnoreErrors = ignore_errors
             tool.SaveRays = save_zrd
-            if zrd_file is not None:
-                tool.SaveRaysFile = zrd_file
+            if staged is not None:
+                tool.SaveRaysFile = staged.name
+                tool.Filter = ""
+                tool.SavePaths = False
                 tool.ZRDFormat = enum_member(self._api().Tools.RayTrace.ZRDFormatType, zrd_format)
+                if (
+                    not tool.SaveRays
+                    or tool.SaveRaysFile != staged.name
+                    or tool.Filter
+                    or tool.SavePaths
+                    or enum_name(tool.ZRDFormat) != zrd_format
+                ):
+                    raise BackendError("nsc_ray_trace", "ZRD configuration rejected")
             if clear_detectors:
                 self._check_clear(tool.ClearDetectors(0))
             ran = get_member(tool, "RunAndWaitForCompletion")()
@@ -366,9 +440,7 @@ class NSCSubsystem:
                 raise BackendError(
                     "nsc_ray_trace", str(getattr(tool, "ErrorMessage", "ray trace failed"))
                 )
-            if resolved_zrd is not None and not resolved_zrd.is_file():
-                raise BackendError("nsc_ray_trace", f"expected ZRD was not created: {resolved_zrd}")
-            return {
+            result = {
                 "completed": True,
                 "split": split,
                 "scatter": scatter,
@@ -385,6 +457,16 @@ class NSCSubsystem:
                 if callable(getattr(tool, "GetTotalRayEnergy", None))
                 else None,
             }
+
+        if staged is not None and resolved_zrd is not None:
+            if not staged.is_file() or staged.resolve() != staged or not staged.stat().st_size:
+                raise BackendError("nsc_ray_trace", "no nonempty ZRD was created")
+            if os.name == "nt":
+                staged.rename(resolved_zrd)  # Windows refuses to replace existing files.
+            else:
+                os.link(staged, resolved_zrd)
+                staged.unlink()
+        return result
 
     @staticmethod
     def _flatten(data: Any) -> tuple[list[Any], list[int]]:
@@ -538,12 +620,11 @@ class NSCSubsystem:
         if sources is None or not bool(getattr(sources, "IsSourcesAvailable", True)):
             raise BackendError("nsc_set_source_spectrum", "object has no source-spectrum data")
         selected = enum_member(self._api().Editors.NCE.SourceColorMode, mode)
-        sources.SourceColor = selected
         canonical = enum_name(selected)
-        branch = getattr(sources.SourceColorSettings, f"_S_{canonical}", None)
-        if branch is None:
-            raise BackendError("nsc_set_source_spectrum", "typed source settings are unavailable")
         aliases = {
+            "x": "X",
+            "y": "Y",
+            "z": "Z",
             "spectrumCount": "SpectrumCount",
             "wavelengthFrom": "WavelengthFrom",
             "wavelengthTo": "WavelengthTo",
@@ -557,14 +638,60 @@ class NSCSubsystem:
             "uPrime": "u",
             "vPrime": "v",
         }
-        for key, value in settings.items():
-            name = aliases.get(key, key)
-            if not hasattr(branch, name):
-                raise BackendError(
-                    "nsc_set_source_spectrum", f"field {key!r} is invalid for {canonical}"
-                )
-            setattr(branch, name, value)
-        return self.get_source_spectrum(object_number)
+        operation = "nsc_set_source_spectrum"
+        fields = {
+            "SystemWavelengths": set(),
+            "SpectrumFile": {"SpectrumFile"},
+            "CIE1931Tristimulus": {"X", "Y", "Z"},
+            "CIE1931Chromaticity": {"cx", "cy"},
+            "CIE1931RGB": {"R", "G", "B"},
+            "CIE1976": {"u", "v"},
+            "BlackBodySpectrum": {"TemperatureK"},
+            "ColorTemperature": {"TemperatureK"},
+            "UniformPowerSpectrum": set(),
+            "D65White": set(),
+        }
+        for kind, allowed in fields.items():
+            if kind not in ("SystemWavelengths", "SpectrumFile"):
+                allowed.update(("SpectrumCount", "WavelengthFrom", "WavelengthTo"))
+        changes = {aliases.get(k, k): v for k, v in settings.items()}
+        if not changes.keys() <= fields[canonical] or len(changes) != len(settings):
+            raise BackendError(operation, f"invalid or duplicate field for {canonical}")
+        for key, value in changes.items():
+            if key == "SpectrumFile":
+                if not isinstance(value, str) or not re.fullmatch(r"[\w -]+\.[\w]+", value):
+                    raise BackendError(operation, "expected installed spectrum file name")
+            elif (
+                type(value) not in (float, int)
+                or not math.isfinite(value)
+                or (key == "SpectrumCount" and (type(value) is not int or not 1 <= value <= 1000))
+                or (key in ("TemperatureK", "WavelengthFrom", "WavelengthTo") and value <= 0)
+            ):
+                raise BackendError(operation, f"invalid {key}")
+        if changes.get("WavelengthFrom", 0) >= changes.get("WavelengthTo", math.inf):
+            raise BackendError(operation, "wavelengths must increase")
+        previous = sources.SourceColor
+        original = self.get_source_spectrum(object_number)["settings"]
+        try:
+            sources.SourceColor = selected
+            branch = getattr(sources.SourceColorSettings, f"_S_{canonical}", None)
+            if branch is None or sources.SourceColor != selected:
+                raise BackendError(operation, "typed source settings are unavailable")
+            for key, value in changes.items():
+                setattr(branch, key, value)
+            actual = self.get_source_spectrum(object_number)
+            if not actual["settings"].get("IsValid") or any(
+                actual["settings"].get(k) != v for k, v in changes.items()
+            ):
+                raise BackendError(operation, "source spectrum readback failed")
+            return actual
+        except Exception:
+            sources.SourceColor = previous
+            name = enum_name(previous)
+            old = getattr(sources.SourceColorSettings, f"_S_{name}")
+            for key in fields[name] & original.keys():
+                setattr(old, key, original[key])
+            raise
 
     def _detector_suffix(self, object_number: int) -> str:
         name = str(getattr(self._object(object_number), "TypeName", "")).casefold()
@@ -653,43 +780,60 @@ class NSCSubsystem:
         scale: str = "Linear",
         smoothing: int = 0,
         filter: str | None = None,
+        zrd_file: str | None = None,
         max_cells: int = 4096,
     ) -> dict[str, Any]:
         if max_cells < 1 or max_cells > 20_000:
             raise BackendError("nsc_detector_viewer", "max_cells must be in 1..20000")
-        analysis = self._system().Analyses.New_DetectorViewer()
-        if analysis is None:
-            raise BackendError("nsc_detector_viewer", "Detector Viewer is unavailable")
-        try:
-            settings = analysis.GetSettings()
-            if not hasattr(settings, "Detector"):
-                try:
-                    settings = self._api().Analysis.Settings.RayTracing.IAS_DetectorViewer(settings)
-                except Exception as exc:
-                    raise UnsupportedOperationError(
-                        "nsc_detector_viewer",
-                        "installed pythonnet cannot cast Detector Viewer settings",
-                    ) from exc
-            settings.Detector.SetDetectorNumber(object_number)
+        system = self._system()
+        obj = self._object(object_number)
+        if not enum_name(obj.Type).startswith("Detector"):
+            raise BackendError("nsc_detector_viewer", "expected detector object")
+        check_pair(system, zrd_file, filter)
+
+        def configure(settings: Any) -> None:
+            select_detector(settings, object_number, zrd_file, filter)
             settings.ShowAs = enum_member(type(settings.ShowAs), show_as)
             settings.DataType = enum_member(type(settings.DataType), data_type)
             settings.Scale = enum_member(type(settings.Scale), scale)
             settings.Smoothing = smoothing
-            if filter is not None:
-                settings.Filter = filter
-            analysis.ApplyAndWaitForCompletion()
-            results = analysis.GetResults()
+            settings.OutFile = ""
+            if (
+                settings.ShowAs != enum_member(type(settings.ShowAs), show_as)
+                or settings.DataType != enum_member(type(settings.DataType), data_type)
+                or settings.Scale != enum_member(type(settings.Scale), scale)
+                or settings.Smoothing != smoothing
+                or settings.OutFile
+            ):
+                raise BackendError("nsc_detector_viewer", "detector settings rejected")
+
+        def extract(results: Any) -> dict[str, Any]:
+            if (
+                results.NumberOfMessages
+                or results.NumberOfDataGridsRgb + results.NumberOfDataGrids != 1
+            ):
+                raise BackendError("nsc_detector_viewer", "expected one valid detector grid")
             grids = []
             if int(getattr(results, "NumberOfDataGridsRgb", 0)):
                 grid = results.GetDataGridRgb(0)
                 nx, ny = int(grid.Nx), int(grid.Ny)
                 if nx * ny > max_cells:
                     raise BackendError("nsc_detector_viewer", "RGB detector grid exceeds max_cells")
-                values = [to_python(grid.GetValue(x, y)) for y in range(ny) for x in range(nx)]
-                grids.append({"shape": [ny, nx], "values": values, "rgb": True})
+                colors = [[float(c.R), float(c.G), float(c.B)] for c in grid.Values]
+                if (
+                    not colors
+                    or len(colors) != nx * ny
+                    or not all(math.isfinite(x) for c in colors for x in c)
+                ):
+                    raise BackendError("nsc_detector_viewer", "invalid RGB grid")
+                grids.append({"shape": [ny, nx], "values": colors, "rgb": True})
             else:
                 grid = results.GetDataGrid(0)
+                if not 1 <= grid.Nx * grid.Ny <= 1_000_000:
+                    raise BackendError("nsc_detector_viewer", "invalid or oversized grid")
                 values, shape = self._flatten(grid.Values)
+                if not all(math.isfinite(v) for v in values):
+                    raise BackendError("nsc_detector_viewer", "invalid grid values")
                 grids.append(
                     {
                         "shape": shape,
@@ -703,10 +847,19 @@ class NSCSubsystem:
                 "show_as": show_as,
                 "data_type": data_type,
                 "scale": scale,
+                "zrd_file": zrd_file,
+                "filter": filter,
+                "smoothing": smoothing,
                 "grids": grids,
             }
-        finally:
-            self._close(analysis)
+
+        with analysis_copy(system) as scratch:
+            return AnalysisRunner(scratch, self._api()).run(
+                "DetectorViewer",
+                factory_name="New_DetectorViewer",
+                configure=configure,
+                extract=extract,
+            )
 
     def convert_to_nonsequential(self) -> dict[str, Any]:
         system = self._require_system()

@@ -1,0 +1,42 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_huygens_mtf_vs_field": {
+      "on_axis": [
+        0.942384986142476,
+        0.8620295761580232
+      ],
+      "reference": [
+        0.942384986142476,
+        0.8620295761580232
+      ]
+    },
+    "zemax_line_edge_spread": {
+      "max_integration_error": 0.0010391041741805163
+    },
+    "zemax_mtf_map": {
+      "center": 0.7709369691014842,
+      "fixed": 0.7630970330221162
+    },
+    "zemax_psf_cross_section": {
+      "max_slice_error": 4.6334040649977566e-05
+    },
+    "zemax_rms_vs_field": {
+      "center_um": 8.296761523544395,
+      "edge_um": 9.978487973417783
+    },
+    "zemax_rms_vs_focus": {
+      "minimum_um": 7.732534281381009,
+      "shift_mm": -0.3999999999999999
+    },
+    "zemax_zernike_coefficients": {
+      "fit_rms_waves": 2.88e-05,
+      "z4": -0.03922082
+    },
+    "zemax_zernike_vs_field": {
+      "on_axis_z4": -0.039221
+    }
+  },
+  "version": "250115"
+}

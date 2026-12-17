@@ -115,6 +115,9 @@ class AnalysisSubsystem:
         wavelength: int = 1,
         ray_type: str = "Real",
         to_surface: int = -1,
+        mode: str = "normalized",
+        start_surface: int | None = None,
+        jones: Sequence[float] | None = None,
     ) -> dict[str, Any]:
         """Trace a bounded list of normalized ``[Hx, Hy, Px, Py]`` rays."""
 
@@ -126,6 +129,22 @@ class AnalysisSubsystem:
             raise BackendError(
                 "batch_ray_trace", f"at most {self.MAX_BATCH_RAYS} rays may be traced"
             )
+        if mode != "normalized":
+            from .extensions import trace
+
+            return trace(
+                self._require_system(),
+                self._api(),
+                rays,
+                mode,
+                start_surface,
+                to_surface,
+                wavelength,
+                ray_type,
+                jones,
+            )
+        if start_surface is not None or jones is not None:
+            raise BackendError("batch_ray_trace", "unexpected start surface or Jones state")
         normalized: list[tuple[float, float, float, float]] = []
         for index, ray in enumerate(rays):
             if not isinstance(ray, Sequence) or isinstance(ray, (str, bytes)) or len(ray) != 4:
@@ -138,7 +157,7 @@ class AnalysisSubsystem:
                 float(ray[2]),
                 float(ray[3]),
             )
-            if any(value < -1.0 or value > 1.0 for value in coordinates):
+            if any(not -1.0 <= value <= 1.0 for value in coordinates):
                 raise BackendError(
                     "batch_ray_trace", f"ray {index} has normalized coordinates outside [-1, 1]"
                 )

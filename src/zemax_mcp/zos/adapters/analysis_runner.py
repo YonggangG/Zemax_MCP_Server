@@ -50,6 +50,8 @@ class AnalysisRunner:
         max_points: int = MAX_POINTS_PER_CURVE,
         include_series: bool = True,
         include_grids: bool = True,
+        extract: Callable[[Any], dict[str, Any]] | None = None,
+        settings_first: bool = False,
     ) -> dict[str, Any]:
         """Run an analysis and return only detached, transport-safe data."""
 
@@ -62,7 +64,9 @@ class AnalysisRunner:
         results = None
         try:
             factory = getattr(analyses, factory_name, None) if factory_name is not None else None
-            if callable(factory):
+            if settings_first:
+                window = analyses.New_Analysis_SettingsFirst(self.analysis_id(analysis_name))
+            elif callable(factory):
                 window = factory()
             else:
                 window = get_member(analyses, "New_Analysis")(self.analysis_id(analysis_name))
@@ -80,6 +84,8 @@ class AnalysisRunner:
                     "run_analysis", f"analysis {analysis_name!r} returned no results"
                 )
 
+            if extract is not None:
+                return extract(results)
             output: dict[str, Any] = {"analysis_type": analysis_name}
             header = getattr(getattr(results, "HeaderData", None), "Lines", None)
             if header is not None:

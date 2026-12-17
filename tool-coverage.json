@@ -1,31 +1,41 @@
 {
   "capabilities": {
-    "productionHandlerCount": 144,
+    "productionHandlerCount": 200,
     "productionTools": [
       "zemax_add_configuration_operand",
       "zemax_add_material_catalog",
       "zemax_add_operand",
       "zemax_add_surface",
+      "zemax_add_tolerance_operand",
       "zemax_analysis_series",
       "zemax_batch_ray_trace",
       "zemax_cardinal_points",
       "zemax_chromatic_focal_shift",
       "zemax_close_file",
+      "zemax_coating_response",
       "zemax_connect",
       "zemax_constrained_optimize",
+      "zemax_convert_asphere_types",
+      "zemax_convert_to_nsc_group",
       "zemax_create_zar",
+      "zemax_create_zprj",
       "zemax_delete_configuration_operand",
       "zemax_design_lockdown",
       "zemax_diffraction_encircled_energy",
       "zemax_disconnect",
+      "zemax_evaluate_operand",
       "zemax_export_analysis",
+      "zemax_export_cad",
       "zemax_export_glass_catalog",
+      "zemax_export_layout",
       "zemax_fft_mtf",
       "zemax_fft_mtf_vs_field",
       "zemax_fft_psf",
       "zemax_field_curvature_distortion",
       "zemax_filter_glasses",
+      "zemax_find_best_asphere",
       "zemax_forbes_merit_function",
+      "zemax_generate_critical_rayset",
       "zemax_geometric_encircled_energy",
       "zemax_geometric_image_analysis",
       "zemax_geometric_mtf",
@@ -36,36 +46,53 @@
       "zemax_get_clear_semi_diameter_margin",
       "zemax_get_configuration",
       "zemax_get_configuration_operands",
+      "zemax_get_environment",
       "zemax_get_extra_data",
+      "zemax_get_first_order_data",
       "zemax_get_glass_catalogs",
       "zemax_get_glasses",
+      "zemax_get_global_matrix",
       "zemax_get_merit_function",
       "zemax_get_mtf_units",
       "zemax_get_polarization",
+      "zemax_get_pupil",
       "zemax_get_ray_aiming",
+      "zemax_get_refractive_indices",
+      "zemax_get_sag",
       "zemax_get_surface",
+      "zemax_get_surface_aperture",
+      "zemax_get_surface_coating",
       "zemax_get_surface_solves",
+      "zemax_get_surface_tilt_decenter",
       "zemax_get_system",
       "zemax_get_system_units",
       "zemax_get_title_notes",
       "zemax_get_variables",
       "zemax_global_search",
+      "zemax_grid_distortion",
       "zemax_hammer",
       "zemax_huygens_mtf",
+      "zemax_huygens_mtf_vs_field",
       "zemax_huygens_psf",
+      "zemax_image_simulation",
       "zemax_info",
       "zemax_lateral_color",
       "zemax_lde_insert_surface",
       "zemax_lde_set_surface",
       "zemax_lde_summary",
+      "zemax_lightning_trace",
+      "zemax_line_edge_spread",
       "zemax_list_surface_types",
       "zemax_load_merit_function_file",
+      "zemax_load_tolerance_file",
       "zemax_longitudinal_aberration",
+      "zemax_make_thermal",
       "zemax_mce_add_config",
       "zemax_mce_add_operand",
       "zemax_mce_summary",
       "zemax_merit_value",
       "zemax_merit_wizard",
+      "zemax_mtf_map",
       "zemax_multistart_optimize",
       "zemax_multistart_status",
       "zemax_multistart_stop",
@@ -77,19 +104,25 @@
       "zemax_nsc_detector_data",
       "zemax_nsc_detector_pixel",
       "zemax_nsc_detector_viewer",
+      "zemax_nsc_geometric_mtf",
+      "zemax_nsc_get_face_properties",
       "zemax_nsc_get_object",
       "zemax_nsc_get_object_parameter",
       "zemax_nsc_get_source_spectrum",
       "zemax_nsc_insert_object",
+      "zemax_nsc_list_object_types",
       "zemax_nsc_load_detector",
+      "zemax_nsc_path_analysis",
       "zemax_nsc_polar_detector_data",
       "zemax_nsc_polar_detector_pixel",
       "zemax_nsc_ray_trace",
       "zemax_nsc_remove_object",
       "zemax_nsc_save_detector",
+      "zemax_nsc_set_face_properties",
       "zemax_nsc_set_object",
       "zemax_nsc_set_object_parameter",
       "zemax_nsc_set_source_spectrum",
+      "zemax_nsc_single_ray_trace",
       "zemax_nsc_summary",
       "zemax_opd_fan",
       "zemax_open_file",
@@ -97,22 +130,34 @@
       "zemax_optimization_wizard",
       "zemax_optimize",
       "zemax_pop",
+      "zemax_project_conversion_preflight",
+      "zemax_psf_cross_section",
       "zemax_pupil_aberration_fan",
+      "zemax_quick_adjust",
       "zemax_quick_focus",
+      "zemax_quick_sensitivity",
+      "zemax_ray_aiming_wizard",
       "zemax_ray_fan",
       "zemax_ray_trace",
+      "zemax_read_tolerance_data",
       "zemax_relative_illumination",
       "zemax_remove_material_catalog",
       "zemax_remove_operand",
       "zemax_remove_surface",
+      "zemax_remove_tolerance_operand",
       "zemax_restart",
       "zemax_restore_zar",
+      "zemax_restore_zprj",
       "zemax_rms_spot",
+      "zemax_rms_vs_field",
+      "zemax_rms_vs_focus",
       "zemax_run_analysis",
       "zemax_run_tolerancing",
       "zemax_save_file",
       "zemax_save_merit_function_file",
+      "zemax_save_tolerance_file",
       "zemax_scale_lens",
+      "zemax_search_lens_catalogs",
       "zemax_search_operands",
       "zemax_seidel_coefficients",
       "zemax_set_afocal_mode",
@@ -122,6 +167,7 @@
       "zemax_set_clear_semi_diameter_margin",
       "zemax_set_configuration_operand_value",
       "zemax_set_current_configuration",
+      "zemax_set_environment",
       "zemax_set_extra_data",
       "zemax_set_fields",
       "zemax_set_mtf_units",
@@ -131,26 +177,36 @@
       "zemax_set_polarization",
       "zemax_set_ray_aiming",
       "zemax_set_surface",
+      "zemax_set_surface_aperture",
+      "zemax_set_surface_coating",
       "zemax_set_surface_parameter",
       "zemax_set_surface_solve",
+      "zemax_set_surface_tilt_decenter",
       "zemax_set_surface_type",
       "zemax_set_system_units",
       "zemax_set_title_notes",
+      "zemax_set_tolerance_operand",
       "zemax_set_variable",
       "zemax_set_variable_constraints",
       "zemax_set_wavelengths",
       "zemax_spot_diagram",
       "zemax_spot_rms",
       "zemax_status",
+      "zemax_surface_map",
       "zemax_tde_summary",
+      "zemax_through_focus_mtf",
+      "zemax_tilt_decenter_elements",
       "zemax_tolerance_wizard",
+      "zemax_wavefront_map",
+      "zemax_zernike_coefficients",
+      "zemax_zernike_vs_field",
       "zemax_zrd_read",
       "zemax_zrd_summary"
     ],
     "scaffoldedRemainderCount": 0,
     "scaffoldedTools": [],
     "statuses": {
-      "production": 144,
+      "production": 200,
       "unsupported": 1
     },
     "unsupportedCount": 1,
@@ -160,17 +216,17 @@
   },
   "categories": {
     "advanced": 1,
-    "advanced-analysis": 8,
-    "analysis": 21,
-    "configuration": 10,
-    "glass": 6,
-    "lifecycle": 11,
-    "merit": 11,
-    "non-sequential": 23,
-    "optimization": 10,
-    "sequential": 16,
-    "settings": 23,
-    "tolerancing": 3,
+    "advanced-analysis": 20,
+    "analysis": 25,
+    "configuration": 11,
+    "glass": 8,
+    "lifecycle": 14,
+    "merit": 12,
+    "non-sequential": 31,
+    "optimization": 12,
+    "sequential": 29,
+    "settings": 26,
+    "tolerancing": 10,
     "xdat": 2
   },
   "compatibility": {
@@ -213,32 +269,42 @@
     }
   },
   "evidence": {
-    "liveCoreRepresentativeCount": 144,
+    "liveCoreRepresentativeCount": 200,
     "liveVerifiedTools": [
       "zemax_add_configuration_operand",
       "zemax_add_material_catalog",
       "zemax_add_operand",
       "zemax_add_surface",
+      "zemax_add_tolerance_operand",
       "zemax_analysis_series",
       "zemax_batch_ray_trace",
       "zemax_cardinal_points",
       "zemax_chromatic_focal_shift",
       "zemax_close_file",
+      "zemax_coating_response",
       "zemax_connect",
       "zemax_constrained_optimize",
+      "zemax_convert_asphere_types",
+      "zemax_convert_to_nsc_group",
       "zemax_create_zar",
+      "zemax_create_zprj",
       "zemax_delete_configuration_operand",
       "zemax_design_lockdown",
       "zemax_diffraction_encircled_energy",
       "zemax_disconnect",
+      "zemax_evaluate_operand",
       "zemax_export_analysis",
+      "zemax_export_cad",
       "zemax_export_glass_catalog",
+      "zemax_export_layout",
       "zemax_fft_mtf",
       "zemax_fft_mtf_vs_field",
       "zemax_fft_psf",
       "zemax_field_curvature_distortion",
       "zemax_filter_glasses",
+      "zemax_find_best_asphere",
       "zemax_forbes_merit_function",
+      "zemax_generate_critical_rayset",
       "zemax_geometric_encircled_energy",
       "zemax_geometric_image_analysis",
       "zemax_geometric_mtf",
@@ -249,36 +315,53 @@
       "zemax_get_clear_semi_diameter_margin",
       "zemax_get_configuration",
       "zemax_get_configuration_operands",
+      "zemax_get_environment",
       "zemax_get_extra_data",
+      "zemax_get_first_order_data",
       "zemax_get_glass_catalogs",
       "zemax_get_glasses",
+      "zemax_get_global_matrix",
       "zemax_get_merit_function",
       "zemax_get_mtf_units",
       "zemax_get_polarization",
+      "zemax_get_pupil",
       "zemax_get_ray_aiming",
+      "zemax_get_refractive_indices",
+      "zemax_get_sag",
       "zemax_get_surface",
+      "zemax_get_surface_aperture",
+      "zemax_get_surface_coating",
       "zemax_get_surface_solves",
+      "zemax_get_surface_tilt_decenter",
       "zemax_get_system",
       "zemax_get_system_units",
       "zemax_get_title_notes",
       "zemax_get_variables",
       "zemax_global_search",
+      "zemax_grid_distortion",
       "zemax_hammer",
       "zemax_huygens_mtf",
+      "zemax_huygens_mtf_vs_field",
       "zemax_huygens_psf",
+      "zemax_image_simulation",
       "zemax_info",
       "zemax_lateral_color",
       "zemax_lde_insert_surface",
       "zemax_lde_set_surface",
       "zemax_lde_summary",
+      "zemax_lightning_trace",
+      "zemax_line_edge_spread",
       "zemax_list_surface_types",
       "zemax_load_merit_function_file",
+      "zemax_load_tolerance_file",
       "zemax_longitudinal_aberration",
+      "zemax_make_thermal",
       "zemax_mce_add_config",
       "zemax_mce_add_operand",
       "zemax_mce_summary",
       "zemax_merit_value",
       "zemax_merit_wizard",
+      "zemax_mtf_map",
       "zemax_multistart_optimize",
       "zemax_multistart_status",
       "zemax_multistart_stop",
@@ -290,19 +373,25 @@
       "zemax_nsc_detector_data",
       "zemax_nsc_detector_pixel",
       "zemax_nsc_detector_viewer",
+      "zemax_nsc_geometric_mtf",
+      "zemax_nsc_get_face_properties",
       "zemax_nsc_get_object",
       "zemax_nsc_get_object_parameter",
       "zemax_nsc_get_source_spectrum",
       "zemax_nsc_insert_object",
+      "zemax_nsc_list_object_types",
       "zemax_nsc_load_detector",
+      "zemax_nsc_path_analysis",
       "zemax_nsc_polar_detector_data",
       "zemax_nsc_polar_detector_pixel",
       "zemax_nsc_ray_trace",
       "zemax_nsc_remove_object",
       "zemax_nsc_save_detector",
+      "zemax_nsc_set_face_properties",
       "zemax_nsc_set_object",
       "zemax_nsc_set_object_parameter",
       "zemax_nsc_set_source_spectrum",
+      "zemax_nsc_single_ray_trace",
       "zemax_nsc_summary",
       "zemax_opd_fan",
       "zemax_open_file",
@@ -310,22 +399,34 @@
       "zemax_optimization_wizard",
       "zemax_optimize",
       "zemax_pop",
+      "zemax_project_conversion_preflight",
+      "zemax_psf_cross_section",
       "zemax_pupil_aberration_fan",
+      "zemax_quick_adjust",
       "zemax_quick_focus",
+      "zemax_quick_sensitivity",
+      "zemax_ray_aiming_wizard",
       "zemax_ray_fan",
       "zemax_ray_trace",
+      "zemax_read_tolerance_data",
       "zemax_relative_illumination",
       "zemax_remove_material_catalog",
       "zemax_remove_operand",
       "zemax_remove_surface",
+      "zemax_remove_tolerance_operand",
       "zemax_restart",
       "zemax_restore_zar",
+      "zemax_restore_zprj",
       "zemax_rms_spot",
+      "zemax_rms_vs_field",
+      "zemax_rms_vs_focus",
       "zemax_run_analysis",
       "zemax_run_tolerancing",
       "zemax_save_file",
       "zemax_save_merit_function_file",
+      "zemax_save_tolerance_file",
       "zemax_scale_lens",
+      "zemax_search_lens_catalogs",
       "zemax_search_operands",
       "zemax_seidel_coefficients",
       "zemax_set_afocal_mode",
@@ -335,6 +436,7 @@
       "zemax_set_clear_semi_diameter_margin",
       "zemax_set_configuration_operand_value",
       "zemax_set_current_configuration",
+      "zemax_set_environment",
       "zemax_set_extra_data",
       "zemax_set_fields",
       "zemax_set_mtf_units",
@@ -344,19 +446,29 @@
       "zemax_set_polarization",
       "zemax_set_ray_aiming",
       "zemax_set_surface",
+      "zemax_set_surface_aperture",
+      "zemax_set_surface_coating",
       "zemax_set_surface_parameter",
       "zemax_set_surface_solve",
+      "zemax_set_surface_tilt_decenter",
       "zemax_set_surface_type",
       "zemax_set_system_units",
       "zemax_set_title_notes",
+      "zemax_set_tolerance_operand",
       "zemax_set_variable",
       "zemax_set_variable_constraints",
       "zemax_set_wavelengths",
       "zemax_spot_diagram",
       "zemax_spot_rms",
       "zemax_status",
+      "zemax_surface_map",
       "zemax_tde_summary",
+      "zemax_through_focus_mtf",
+      "zemax_tilt_decenter_elements",
       "zemax_tolerance_wizard",
+      "zemax_wavefront_map",
+      "zemax_zernike_coefficients",
+      "zemax_zernike_vs_field",
       "zemax_zrd_read",
       "zemax_zrd_summary"
     ],
@@ -507,6 +619,283 @@
           "zemax_optimization_wizard",
           "zemax_search_operands",
           "zemax_set_variable_constraints"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/native_design.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "edition": "PremiumEdition",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-native_design-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_convert_asphere_types",
+          "zemax_find_best_asphere",
+          "zemax_quick_adjust",
+          "zemax_ray_aiming_wizard"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/native_files.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "edition": "PremiumEdition",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-native_files-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_generate_critical_rayset",
+          "zemax_project_conversion_preflight"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/native_nsc.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "edition": "PremiumEdition",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-native_nsc-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_convert_to_nsc_group",
+          "zemax_lightning_trace"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/premium.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "edition": "PremiumEdition",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-premium-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_nsc_path_analysis"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/simulation.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "edition": "PremiumEdition",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-simulation-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_image_simulation"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/batch6.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_huygens_mtf_vs_field",
+          "zemax_line_edge_spread",
+          "zemax_mtf_map",
+          "zemax_psf_cross_section",
+          "zemax_rms_vs_field",
+          "zemax_rms_vs_focus",
+          "zemax_zernike_coefficients",
+          "zemax_zernike_vs_field"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/batch7.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_get_environment",
+          "zemax_get_sag",
+          "zemax_get_surface_aperture",
+          "zemax_get_surface_tilt_decenter",
+          "zemax_set_environment",
+          "zemax_set_surface_aperture",
+          "zemax_set_surface_tilt_decenter",
+          "zemax_surface_map"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/batch8.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-batch8-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_add_tolerance_operand",
+          "zemax_load_tolerance_file",
+          "zemax_quick_sensitivity",
+          "zemax_read_tolerance_data",
+          "zemax_remove_tolerance_operand",
+          "zemax_save_tolerance_file",
+          "zemax_set_tolerance_operand"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/batch9.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-batch9-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_coating_response",
+          "zemax_get_surface_coating",
+          "zemax_make_thermal",
+          "zemax_search_lens_catalogs",
+          "zemax_set_surface_coating",
+          "zemax_tilt_decenter_elements"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/batch10.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-batch10-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_nsc_geometric_mtf",
+          "zemax_nsc_get_face_properties",
+          "zemax_nsc_list_object_types",
+          "zemax_nsc_set_face_properties",
+          "zemax_nsc_single_ray_trace"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/batch11.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-batch11-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_create_zprj",
+          "zemax_export_cad",
+          "zemax_export_layout",
+          "zemax_restore_zprj"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/extensions.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-extensions-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_batch_ray_trace",
+          "zemax_get_glasses",
+          "zemax_get_system",
+          "zemax_rms_spot",
+          "zemax_set_fields",
+          "zemax_set_wavelengths"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/queries.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-queries-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_evaluate_operand",
+          "zemax_get_first_order_data",
+          "zemax_get_global_matrix",
+          "zemax_get_pupil",
+          "zemax_get_refractive_indices"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/imaging.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-imaging-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_grid_distortion",
+          "zemax_through_focus_mtf",
+          "zemax_wavefront_map"
         ]
       },
       {
@@ -683,16 +1072,16 @@
       }
     ],
     "statuses": {
-      "live-verified": 144,
+      "live-verified": 200,
       "none": 1
     }
   },
   "implementationStatuses": {
-    "live-verified": 144,
+    "live-verified": 200,
     "unsupported": 1
   },
   "name": "zemax-mcp",
-  "toolCount": 145,
+  "toolCount": 201,
   "tools": [
     {
       "aliases": [],
@@ -901,6 +1290,72 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "tolerancing",
+      "description": "Add a TTHI row on an owned sequential system.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch8-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "doNotAdjust": {
+            "description": "Do not adjust during inverse tolerancing",
+            "type": "boolean"
+          },
+          "ignore": {
+            "description": "Ignore during tolerancing",
+            "type": "boolean"
+          },
+          "insertAt": {
+            "default": 0,
+            "description": "One-based row; 0 appends",
+            "type": "integer"
+          },
+          "maximum": {
+            "description": "Upper thickness deviation in lens units",
+            "type": "number"
+          },
+          "minimum": {
+            "description": "Lower thickness deviation in lens units",
+            "type": "number"
+          },
+          "operandType": {
+            "description": "Thickness tolerance",
+            "enum": [
+              "TTHI"
+            ],
+            "type": "string"
+          },
+          "param1": {
+            "description": "Physical surface number",
+            "type": "integer"
+          },
+          "param2": {
+            "description": "Adjust surface (0 for none)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operandType",
+          "param1",
+          "param2",
+          "minimum",
+          "maximum"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_add_tolerance_operand",
+      "operation": "add_tolerance_operand",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Run an arbitrary series analysis and return decimated curves.",
       "evidence": [
@@ -937,8 +1392,9 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "analysis",
-      "description": "Trace a batch of normalized sequential rays.",
+      "description": "Trace normalized or direct sequential rays, optionally polarized.",
       "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-extensions-2026-12-16",
         "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
       ],
       "evidenceStatus": "live-verified",
@@ -946,21 +1402,43 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "jones": {
+            "description": "Polarized modes only: unit Jx Jy and phases in degrees",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "mode": {
+            "default": "normalized",
+            "description": "Ray input and polarization",
+            "enum": [
+              "normalized",
+              "direct",
+              "polarized",
+              "directPolarized"
+            ],
+            "type": "string"
+          },
           "rayType": {
             "default": "Real",
             "description": "Real or Paraxial",
             "type": "string"
           },
           "rays": {
-            "description": "[Hx,Hy,Px,Py] rays",
+            "description": "[Hx,Hy,Px,Py] or direct [X,Y,Z,L,M,N]",
             "items": {
-              "description": "Normalized ray",
+              "description": "Ray",
               "items": {
                 "type": "number"
               },
               "type": "array"
             },
             "type": "array"
+          },
+          "startSurface": {
+            "description": "Direct mode only, positive start surface",
+            "type": "integer"
           },
           "toSurface": {
             "default": -1,
@@ -1070,6 +1548,43 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "analysis",
+      "description": "Inward S/P reflection and transmission, 0-60 degrees; owned standalone only.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch9-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "surfaceNumber": {
+            "description": "Physical LDE surface, excluding image",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "wavelength": {
+            "default": 1,
+            "description": "One-based configured wavelength",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_coating_response",
+      "operation": "coating_response",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "lifecycle",
       "description": "Connect to OpticStudio in standalone or interactive-extension mode.",
       "evidence": [
@@ -1158,6 +1673,80 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Convert Even/Extended Asphere on a copy; check sag and RMS with fixed base conic.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native_design-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asphereType": {
+            "description": "Target representation",
+            "enum": [
+              "EvenAsphere",
+              "ExtendedAsphere"
+            ],
+            "type": "string"
+          },
+          "filePath": {
+            "description": "New absolute .zos path, or omit to preview without saving.",
+            "type": "string"
+          },
+          "surfaceNumber": {
+            "description": "One-based physical surface",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber",
+          "asphereType"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_convert_asphere_types",
+      "operation": "convert_asphere_types",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "non-sequential",
+      "description": "Export a mixed-mode copy: plane stop S1, uncoated biconvex N-BK7 singlet S2-3 to one NSC Standard Lens. Owned standalone, mm, one axial field, Real aiming.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native_nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .zos in a caller-owned local folder; no overwrite",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_convert_to_nsc_group",
+      "operation": "convert_to_nsc_group",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "lifecycle",
       "description": "Archive the saved, unmodified non-project lens as a new OpticStudio .zar file.",
       "evidence": [
@@ -1193,6 +1782,36 @@
       "operation": "create_zar",
       "provenance": [
         "compatibility-union"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "lifecycle",
+      "description": "Archive a saved unmodified sequential project in owned standalone mode. One .zos, optional .zda, flat local AGF/coatings/ABg only; no additional files.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch11-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .zprj path in a caller-owned local folder; no overwrite",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_create_zprj",
+      "operation": "create_zprj",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -1381,6 +2000,81 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "merit",
+      "description": "Evaluate EFFL, CTVA or REAY without inserting a merit row.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-queries-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "data1": {
+            "default": 0,
+            "description": "REAY Hx",
+            "type": "number"
+          },
+          "data2": {
+            "default": 0,
+            "description": "REAY Hy",
+            "type": "number"
+          },
+          "data3": {
+            "default": 0,
+            "description": "REAY Px",
+            "type": "number"
+          },
+          "data4": {
+            "default": 0,
+            "description": "REAY Py",
+            "type": "number"
+          },
+          "data5": {
+            "default": 0,
+            "description": "Reserved: zero",
+            "type": "number"
+          },
+          "data6": {
+            "default": 0,
+            "description": "Reserved: zero",
+            "type": "number"
+          },
+          "int1": {
+            "default": 0,
+            "description": "Surface for CTVA or REAY",
+            "type": "integer"
+          },
+          "int2": {
+            "default": 0,
+            "description": "Wave for EFFL or REAY; 0 uses primary",
+            "type": "integer"
+          },
+          "operandType": {
+            "description": "Measurement",
+            "enum": [
+              "EFFL",
+              "CTVA",
+              "REAY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "operandType"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_evaluate_operand",
+      "operation": "evaluate_operand",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Export an analysis result as text, bitmap, or structured data.",
       "evidence": [
@@ -1416,6 +2110,46 @@
       "operation": "export_analysis",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "Export a sequential surface range as STEP solids in the current configuration without rays. Owned standalone.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch11-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .step path in a caller-owned local folder; no overwrite",
+            "type": "string"
+          },
+          "firstSurface": {
+            "description": "First physical surface, one-based",
+            "type": "integer"
+          },
+          "lastSurface": {
+            "description": "Last physical surface, inclusive, before image",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filePath",
+          "firstSurface",
+          "lastSurface"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_export_cad",
+      "operation": "export_cad",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -1541,6 +2275,36 @@
       "operation": "export_glass_catalog",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "Export an 800 x 480 sequential cross-section PNG with all fields and wavelengths. Owned standalone; requires images extra.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch11-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .png path in a caller-owned local folder; no overwrite",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_export_layout",
+      "operation": "export_layout",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -1834,6 +2598,55 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "optimization",
+      "description": "Compare variable-radius air/glass surfaces on a copy using the current spot merit.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native_design-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asphereType": {
+            "default": "Conic",
+            "enum": [
+              "Conic",
+              "Polynomial_4thOrder"
+            ],
+            "type": "string"
+          },
+          "filePath": {
+            "description": "New absolute .zos path, or omit to preview without saving.",
+            "type": "string"
+          },
+          "firstSurface": {
+            "description": "One-based physical surface",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "lastSurface": {
+            "description": "One-based physical surface",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "firstSurface",
+          "lastSurface"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_find_best_asphere",
+      "operation": "find_best_asphere",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "merit",
       "description": "Build explicit Forbes OPD samples. Replaces existing merit rows by default.",
       "evidence": [
@@ -1903,6 +2716,36 @@
       "operation": "forbes_merit_function",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "Export chief and marginal .crs from an owned standalone copy. Premium/Enterprise, sequential mm, one configuration, Real aiming, FloatByStop, all fields and wavelengths (up to 1024 pairs); missing or vignetted rays rejected.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native_files-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .crs path in a caller-owned local folder; no overwrite",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_generate_critical_rayset",
+      "operation": "generate_critical_rayset",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -2253,6 +3096,29 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "settings",
+      "description": "Read sequential temperature (C), pressure (atm) and index adjustment.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_environment",
+      "operation": "get_environment",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "xdat",
       "description": "Read surface Extra Data (XDAT) values.",
       "evidence": [
@@ -2293,6 +3159,29 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Read primary-wavelength EFL, working f-numbers, paraxial image height and magnification.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-queries-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_first_order_data",
+      "operation": "get_first_order_data",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "glass",
       "description": "List glass catalog names installed in Glasscat.",
       "evidence": [
@@ -2319,6 +3208,7 @@
       "category": "glass",
       "description": "List glasses and optical/manufacturing properties from catalogs.",
       "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-extensions-2026-12-16",
         "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
       ],
       "evidenceStatus": "live-verified",
@@ -2328,6 +3218,10 @@
         "properties": {
           "catalogs": {
             "description": "Comma-separated catalog names",
+            "type": "string"
+          },
+          "nativeMaterial": {
+            "description": "Exact material in one catalog for native Nd, Vd and transmission",
             "type": "string"
           }
         },
@@ -2341,6 +3235,38 @@
       "operation": "get_glasses",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Read local-to-global rotation and origin for exactly one surface or object.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-queries-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "objectNumber": {
+            "description": "Non-sequential object, one-based",
+            "type": "integer"
+          },
+          "surfaceNumber": {
+            "description": "Sequential surface, 1 through image",
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_global_matrix",
+      "operation": "get_global_matrix",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -2431,6 +3357,29 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Read aperture, entrance/exit pupil geometry and apodization.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-queries-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_pupil",
+      "operation": "get_pupil",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "settings",
       "description": "Get the ray-aiming setting.",
       "evidence": [
@@ -2449,6 +3398,84 @@
       "operation": "get_ray_aiming",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "glass",
+      "description": "Get configured spectral indices for exactly one transmissive surface or object.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-queries-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "objectNumber": {
+            "description": "Non-sequential object, one-based",
+            "type": "integer"
+          },
+          "surfaceNumber": {
+            "description": "Sequential surface, 1 through image",
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_refractive_indices",
+      "operation": "get_refractive_indices",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Get native sag and alternate sag on a Standard surface; success is not an aperture test.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "description": "1-256 local [x,y] pairs in lens units",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 256,
+            "minItems": 1,
+            "type": "array"
+          },
+          "surfaceNumber": {
+            "description": "Physical surface (not object or image)",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber",
+          "points"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_sag",
+      "operation": "get_sag",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -2485,6 +3512,68 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "sequential",
+      "description": "Read None, circular or rectangular aperture and pickup on a Standard surface.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "surfaceNumber": {
+            "description": "Physical surface (not object or image)",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_surface_aperture",
+      "operation": "get_surface_aperture",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Read coating name, layer count and enabled layer settings.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch9-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "surfaceNumber": {
+            "description": "Physical LDE surface, excluding image",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_surface_coating",
+      "operation": "get_surface_coating",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
       "description": "Get solve, pickup, and variable states for all surface properties.",
       "evidence": [
         "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
@@ -2515,9 +3604,41 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "sequential",
+      "description": "Read local before/after order, offsets, pickup mode and coordinate return.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "surfaceNumber": {
+            "description": "Physical surface (not object or image)",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_get_surface_tilt_decenter",
+      "operation": "get_surface_tilt_decenter",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
       "description": "Get optical-system data, optionally including surfaces, fields, and wavelengths.",
       "evidence": [
-        "opticstudio-2025-r1.01-stdio-core-2026-09-12"
+        "opticstudio-2025-r1.01-stdio-core-2026-09-12",
+        "opticstudio-2025-r1.01-stdio-inventory-extensions-2026-12-16"
       ],
       "evidenceStatus": "live-verified",
       "implementationStatus": "live-verified",
@@ -2666,6 +3787,56 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "analysis",
+      "description": "Read predicted and real image positions in mm from the English native distortion report.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-imaging-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "aspect": {
+            "default": 1.0,
+            "description": "Vertical/horizontal aspect",
+            "type": "number"
+          },
+          "fieldWidth": {
+            "description": "Full angular field width in degrees",
+            "type": "number"
+          },
+          "gridNumber": {
+            "default": 3,
+            "description": "Native index 1..7 (5..17 points across)",
+            "type": "integer"
+          },
+          "method": {
+            "default": 0,
+            "description": "Native method 0 or 1",
+            "type": "integer"
+          },
+          "wavelength": {
+            "default": 1,
+            "description": "One-based wave",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fieldWidth"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_grid_distortion",
+      "operation": "grid_distortion",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "optimization",
       "description": "Run native Hammer optimization.",
       "evidence": [
@@ -2786,6 +3957,48 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "advanced-analysis",
+      "description": "Native Huygens modulation along +Y for two increasing frequencies in cycles/mm.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "frequency1": {
+            "maximum": 1000,
+            "minimum": 0.01,
+            "type": "number"
+          },
+          "frequency2": {
+            "maximum": 1000,
+            "minimum": 0.01,
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "frequency1",
+          "frequency2"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_huygens_mtf_vs_field",
+      "operation": "huygens_mtf_vs_field",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
       "description": "Calculate a Huygens point-spread function.",
       "evidence": [
         "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
@@ -2824,6 +4037,72 @@
       "operation": "huygens_psf",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "Simulate an installed BMP as a new PNG. Temporary Zemax Images write; owned standalone, images extra, focal mm angle system, field 1 and waves 1-3.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-simulation-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmTemporaryImage": {
+            "description": "Allow one temporary PNG in Zemax Images, removed after use",
+            "type": "boolean"
+          },
+          "fieldHeight": {
+            "default": 20.0,
+            "description": "Full source height in degrees",
+            "exclusiveMinimum": 0,
+            "maximum": 90,
+            "type": "number"
+          },
+          "filePath": {
+            "description": "New absolute PNG outside the Images folder",
+            "type": "string"
+          },
+          "inputFile": {
+            "default": "RGB_CIRCLES.BMP",
+            "description": "Trusted RGB BMP basename already in Zemax Images",
+            "type": "string"
+          },
+          "pixelSize": {
+            "default": 0.4,
+            "description": "Square pixel pitch in mm",
+            "maximum": 10,
+            "minimum": 0.0001,
+            "type": "number"
+          },
+          "xPixels": {
+            "default": 120,
+            "maximum": 1024,
+            "minimum": 16,
+            "type": "integer"
+          },
+          "yPixels": {
+            "default": 100,
+            "maximum": 1024,
+            "minimum": 16,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filePath",
+          "confirmTemporaryImage"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_image_simulation",
+      "operation": "image_simulation",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -2978,6 +4257,81 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "non-sequential",
+      "description": "Approximate incoherent flux on a copy: one SourcePoint facing one ABSORB DetectorRectangle (32-64 pixels/axis), fully captured cone. Owned standalone, mm, W.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native_nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sampling": {
+            "default": 16,
+            "description": "Native ray and edge sampling multiplier",
+            "enum": [
+              16,
+              64
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_lightning_trace",
+      "operation": "lightning_trace",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "Incoherent FFT X line or edge response versus Y position in micrometers.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "spread": {
+            "default": "line",
+            "enum": [
+              "line",
+              "edge"
+            ],
+            "type": "string"
+          },
+          "wavelength": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_line_edge_spread",
+      "operation": "line_edge_spread",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "sequential",
       "description": "List surface types supported by the installed OpticStudio build.",
       "evidence": [
@@ -3031,6 +4385,46 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "tolerancing",
+      "description": "Replace owned TDE inputs from trusted native TOL with a verified backup.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch8-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "backupPath": {
+            "description": "New absolute .tol path for previous inputs",
+            "type": "string"
+          },
+          "confirmReplace": {
+            "description": "Explicitly confirm replacement",
+            "type": "boolean"
+          },
+          "filePath": {
+            "description": "Existing absolute trusted .tol path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filePath",
+          "backupPath",
+          "confirmReplace"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_load_tolerance_file",
+      "operation": "load_tolerance_file",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate longitudinal aberration versus pupil position.",
       "evidence": [
@@ -3049,6 +4443,53 @@
       "operation": "longitudinal_aberration",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "configuration",
+      "description": "Add thermal pickups and configurations on a saved single-configuration lens.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch9-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "configurations": {
+            "default": 3,
+            "description": "New configurations, excluding original",
+            "maximum": 10,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "confirmDisposable": {
+            "description": "Confirm disposable .zos in a temp subfolder; owned standalone only",
+            "type": "boolean"
+          },
+          "maxTemperature": {
+            "description": "Maximum temperature (\u00b0C), at most 200",
+            "type": "number"
+          },
+          "minTemperature": {
+            "description": "Minimum temperature (\u00b0C), at least -100",
+            "type": "number"
+          }
+        },
+        "required": [
+          "confirmDisposable",
+          "minTemperature",
+          "maxTemperature"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_make_thermal",
+      "operation": "make_thermal",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -3195,6 +4636,50 @@
       "operation": "merit_wizard",
       "provenance": [
         "webworn@3797d97492723f385988d47f8b183479bc172dd0"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "FFT average MTF over a 7 by 5 angular field centered at field 1; cycles/mm.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "frequency": {
+            "maximum": 1000,
+            "minimum": 0.01,
+            "type": "number"
+          },
+          "height": {
+            "default": 6,
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "width": {
+            "default": 10,
+            "type": "number"
+          }
+        },
+        "required": [
+          "frequency"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_mtf_map",
+      "operation": "mtf_map",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -3597,7 +5082,7 @@
             "type": "string"
           },
           "filter": {
-            "description": "Optional NSC filter expression",
+            "description": "Optional origin or hit filter O<n> or H<n>; requires zrdFile",
             "type": "string"
           },
           "maxCells": {
@@ -3623,6 +5108,10 @@
             "default": 0,
             "description": "Smoothing level",
             "type": "integer"
+          },
+          "zrdFile": {
+            "description": "Paired .ZRD basename beside saved lens",
+            "type": "string"
           }
         },
         "required": [
@@ -3635,6 +5124,89 @@
       "operation": "nsc_detector_viewer",
       "provenance": [
         "compatibility-union"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "non-sequential",
+      "description": "Native geometric MTF for Detector Rectangle in mm. Select its paired lens-directory ZRD.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch10-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filter": {
+            "description": "Optional O<n> origin or H<n> hit filter",
+            "type": "string"
+          },
+          "maximumFrequency": {
+            "description": "Maximum spatial frequency in cycles/mm",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "objectNumber": {
+            "description": "One-based NSC object number",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "zrdFile": {
+            "description": "Existing paired .ZRD basename, up to 256 MiB",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectNumber",
+          "zrdFile",
+          "maximumFrequency"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_nsc_geometric_mtf",
+      "operation": "nsc_geometric_mtf",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "non-sequential",
+      "description": "Read one NSC coating/scatter face, including editability.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch10-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "faceNumber": {
+            "description": "Zero-based native face number",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "objectNumber": {
+            "description": "One-based NSC object number",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "objectNumber",
+          "faceNumber"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_nsc_get_face_properties",
+      "operation": "nsc_get_face_properties",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -3770,6 +5342,29 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "non-sequential",
+      "description": "List installed NSC display names; not parameter or placement guarantees.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch10-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_nsc_list_object_types",
+      "operation": "nsc_list_object_types",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "non-sequential",
       "description": "Load detector data from a type-compatible detector data file.",
       "evidence": [
         "opticstudio-2025-r1.01-stdio-batch3-2026-09-12"
@@ -3804,6 +5399,36 @@
       "operation": "nsc_load_detector",
       "provenance": [
         "compatibility-union"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "non-sequential",
+      "description": "Premium NSC path sequences and flux. Paired ZRD, up to 10000 rays; no filter files.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-premium-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "zrdFile": {
+            "description": "Paired .ZRD basename beside saved non-project lens",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zrdFile"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_nsc_path_analysis",
+      "operation": "nsc_path_analysis",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -4034,6 +5659,48 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "non-sequential",
+      "description": "Set an available coating on one writable custom NSC face in an owned system.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch10-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "coating": {
+            "description": "Exact available coating name; None clears",
+            "type": "string"
+          },
+          "faceNumber": {
+            "description": "Zero-based native face number",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "objectNumber": {
+            "description": "One-based NSC object number",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "objectNumber",
+          "faceNumber",
+          "coating"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_nsc_set_face_properties",
+      "operation": "nsc_set_face_properties",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "non-sequential",
       "description": "Set common placement, material, comment, and reference properties of an NSC object.",
       "evidence": [
         "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
@@ -4162,7 +5829,68 @@
           },
           "settings": {
             "additionalProperties": false,
-            "properties": {},
+            "properties": {
+              "blue": {
+                "description": "blue",
+                "type": "number"
+              },
+              "chromaticityX": {
+                "description": "chromaticityX",
+                "type": "number"
+              },
+              "chromaticityY": {
+                "description": "chromaticityY",
+                "type": "number"
+              },
+              "green": {
+                "description": "green",
+                "type": "number"
+              },
+              "red": {
+                "description": "red",
+                "type": "number"
+              },
+              "spectrumCount": {
+                "description": "Number of spectral samples",
+                "type": "integer"
+              },
+              "spectrumFile": {
+                "description": "Installed spectrum filename",
+                "type": "string"
+              },
+              "temperatureK": {
+                "description": "Black body temperature in kelvin",
+                "type": "number"
+              },
+              "uPrime": {
+                "description": "uPrime",
+                "type": "number"
+              },
+              "vPrime": {
+                "description": "vPrime",
+                "type": "number"
+              },
+              "wavelengthFrom": {
+                "description": "Lower wavelength in um",
+                "type": "number"
+              },
+              "wavelengthTo": {
+                "description": "Upper wavelength in um",
+                "type": "number"
+              },
+              "x": {
+                "description": "x",
+                "type": "number"
+              },
+              "y": {
+                "description": "y",
+                "type": "number"
+              },
+              "z": {
+                "description": "z",
+                "type": "number"
+              }
+            },
             "required": [],
             "type": "object"
           }
@@ -4179,6 +5907,66 @@
       "operation": "nsc_set_source_spectrum",
       "provenance": [
         "compatibility-union"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "non-sequential",
+      "description": "Trace one global NSC ray without splitting, scattering, polarization or saved rays.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch10-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "l": {
+            "default": 0.0,
+            "description": "Direction cosine",
+            "type": "number"
+          },
+          "m": {
+            "default": 0.0,
+            "description": "Direction cosine",
+            "type": "number"
+          },
+          "n": {
+            "default": 1.0,
+            "description": "Direction cosine",
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 1,
+            "description": "One-based wavelength",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "x": {
+            "default": 0.0,
+            "description": "Global coordinate in lens units",
+            "type": "number"
+          },
+          "y": {
+            "default": 0.0,
+            "description": "Global coordinate in lens units",
+            "type": "number"
+          },
+          "z": {
+            "default": 0.0,
+            "description": "Global coordinate in lens units",
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_nsc_single_ray_trace",
+      "operation": "nsc_single_ray_trace",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -4497,6 +6285,63 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "lifecycle",
+      "description": "Inspect the saved sequential project's conversion inventory on an owned standalone copy. Read-only folder counts and potential shared-file conflicts; no conversion.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native_files-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_project_conversion_preflight",
+      "operation": "project_conversion_preflight",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "Normalized FFT PSF central X section in micrometers.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "wavelength": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_psf_cross_section",
+      "operation": "psf_cross_section",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate entrance-pupil aberration fans.",
       "evidence": [
@@ -4515,6 +6360,49 @@
       "operation": "pupil_aberration_fan",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "optimization",
+      "description": "Adjust a fixed Standard thickness or radius for radial image spot size on a copy.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native_design-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .zos path, or omit to preview without saving.",
+            "type": "string"
+          },
+          "parameter": {
+            "default": "Thickness",
+            "enum": [
+              "Thickness",
+              "Radius"
+            ],
+            "type": "string"
+          },
+          "surfaceNumber": {
+            "description": "One-based physical surface",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_quick_adjust",
+      "operation": "quick_adjust",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -4549,6 +6437,70 @@
       "operation": "quick_focus",
       "provenance": [
         "webworn@3797d97492723f385988d47f8b183479bc172dd0"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "tolerancing",
+      "description": "Rank RMS spot sensitivity with paraxial focus, sampling 3. No Monte Carlo.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch8-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "maxOperands": {
+            "default": 10,
+            "description": "Maximum ranked sensitivity rows",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "timeoutSeconds": {
+            "default": 30,
+            "description": "Positive wait up to 300 seconds",
+            "type": "number"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_quick_sensitivity",
+      "operation": "quick_sensitivity",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "settings",
+      "description": "Compare current and wizard-recommended ray aiming. Apply to a copy only.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native_design-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .zos path, or omit to preview without saving.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_ray_aiming_wizard",
+      "operation": "ray_aiming_wizard",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -4626,6 +6578,43 @@
       "operation": "ray_trace",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "tolerancing",
+      "description": "Read a specific native RMS ZTD with one thickness compensator, up to 100 trials.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch8-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "Absolute trusted .ztd beside the saved lens",
+            "type": "string"
+          },
+          "maxOperands": {
+            "default": 10,
+            "description": "Maximum ranked sensitivity rows",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_read_tolerance_data",
+      "operation": "read_tolerance_data",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -4744,6 +6733,44 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "tolerancing",
+      "description": "Remove a checked TTHI row, never the last TDE row.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch8-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedType": {
+            "description": "Thickness tolerance",
+            "enum": [
+              "TTHI"
+            ],
+            "type": "string"
+          },
+          "row": {
+            "description": "One-based TDE row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "expectedType"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_remove_tolerance_operand",
+      "operation": "remove_tolerance_operand",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "lifecycle",
       "description": "Restart the OpticStudio connection when the current session is unhealthy.",
       "evidence": [
@@ -4807,10 +6834,51 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "lifecycle",
+      "description": "Restore a trusted project in a separate owned standalone system. One .zos, optional .zda, flat local AGF/coatings/ABg only; no additional files.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch11-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "Existing trusted local .zprj path",
+            "type": "string"
+          },
+          "outputFolder": {
+            "description": "New absolute isolated local folder; must not exist",
+            "type": "string"
+          },
+          "trusted": {
+            "description": "Explicitly confirm the archive is from a trusted source",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "filePath",
+          "outputFolder",
+          "trusted"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_restore_zprj",
+      "operation": "restore_zprj",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate an RMS spot radius for a normalized field point.",
       "evidence": [
-        "opticstudio-2025-r1.01-stdio-core-2026-09-12"
+        "opticstudio-2025-r1.01-stdio-core-2026-09-12",
+        "opticstudio-2025-r1.01-stdio-inventory-extensions-2026-12-16"
       ],
       "evidenceStatus": "live-verified",
       "implementationStatus": "live-verified",
@@ -4862,6 +6930,72 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "advanced-analysis",
+      "description": "Centroid RMS spot radius in micrometers versus +Y field angle.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "wavelength": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_rms_vs_field",
+      "operation": "rms_vs_field",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "Centroid RMS spot radius in micrometers versus focus shift in mm.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "maximumFocus": {
+            "default": 0.1,
+            "type": "number"
+          },
+          "minimumFocus": {
+            "default": -0.1,
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_rms_vs_focus",
+      "operation": "rms_vs_focus",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
       "description": "Run an arbitrary AnalysisIDM by name and extract sample results.",
       "evidence": [
         "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
@@ -4901,6 +7035,24 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "criterion": {
+            "default": "RMSSpotRadius",
+            "description": "Native tolerance criterion",
+            "enum": [
+              "RMSSpotRadius",
+              "RMSWavefront"
+            ],
+            "type": "string"
+          },
+          "criterionSampling": {
+            "default": 3,
+            "description": "Native criterion sampling level",
+            "enum": [
+              2,
+              3
+            ],
+            "type": "integer"
+          },
           "monteCarloRuns": {
             "default": 20,
             "description": "Number of Monte Carlo runs (1-100)",
@@ -4911,10 +7063,19 @@
             "description": "Write a uniquely named report beside the saved lens",
             "type": "boolean"
           },
+          "saveTolDataFile": {
+            "default": false,
+            "description": "Retain a new ZTD beside the saved, owned standalone lens",
+            "type": "boolean"
+          },
           "timeoutSeconds": {
             "default": 30,
             "description": "Hard timeout in seconds (maximum 300)",
             "type": "number"
+          },
+          "tolDataFile": {
+            "description": "Optional new absolute .ztd beside lens; requires saveTolDataFile",
+            "type": "string"
           }
         },
         "required": [],
@@ -4993,6 +7154,36 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "tolerancing",
+      "description": "Save tolerance inputs and check a scratch reload, without overwriting.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch8-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .tol path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_save_tolerance_file",
+      "operation": "save_tolerance_file",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "settings",
       "description": "Scale a disposable lens by factor or convert it to another lens unit.",
       "evidence": [
@@ -5049,6 +7240,63 @@
       "operation": "scale_lens",
       "provenance": [
         "compatibility-union"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "glass",
+      "description": "Search installed stock lenses by vendor, EFL and EPD in mm; no insertion or load.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch9-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 10,
+            "description": "Maximum specifications returned",
+            "maximum": 25,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxEfl": {
+            "description": "Maximum EFL (mm)",
+            "type": "number"
+          },
+          "maxEpd": {
+            "description": "Maximum EPD (mm)",
+            "type": "number"
+          },
+          "minEfl": {
+            "description": "Minimum EFL (mm)",
+            "type": "number"
+          },
+          "minEpd": {
+            "description": "Positive minimum EPD (mm)",
+            "type": "number"
+          },
+          "vendor": {
+            "description": "Installed vendor name, e.g. THORLABS",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendor",
+          "minEfl",
+          "maxEfl",
+          "minEpd",
+          "maxEpd"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_search_lens_catalogs",
+      "operation": "search_lens_catalogs",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -5438,6 +7686,50 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "settings",
+      "description": "Set all environment values on an owned, unconfigured sequential lens.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "adjustIndexToEnvironment": {
+            "description": "False requires 20 C and 1 atm",
+            "type": "boolean"
+          },
+          "pressureAtm": {
+            "description": "Pressure in atmospheres; zero is vacuum",
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "temperatureC": {
+            "description": "Temperature in degrees Celsius",
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          }
+        },
+        "required": [
+          "temperatureC",
+          "pressureAtm",
+          "adjustIndexToEnvironment"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_set_environment",
+      "operation": "set_environment",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "xdat",
       "description": "Set one or more surface Extra Data (XDAT) values.",
       "evidence": [
@@ -5494,6 +7786,7 @@
       "category": "settings",
       "description": "Set all field points and the field coordinate type.",
       "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-extensions-2026-12-16",
         "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
       ],
       "evidenceStatus": "live-verified",
@@ -5501,6 +7794,10 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "equalAreaCount": {
+            "description": "Generate equal-area angle fields instead of rows",
+            "type": "integer"
+          },
           "fieldType": {
             "default": "Angle",
             "description": "Angle, ObjectHeight, ParaxialImageHeight, or RealImageHeight",
@@ -5511,6 +7808,26 @@
             "items": {
               "additionalProperties": false,
               "properties": {
+                "van": {
+                  "description": "Explicit vignetting van",
+                  "type": "number"
+                },
+                "vcx": {
+                  "description": "Explicit vignetting vcx",
+                  "type": "number"
+                },
+                "vcy": {
+                  "description": "Explicit vignetting vcy",
+                  "type": "number"
+                },
+                "vdx": {
+                  "description": "Explicit vignetting vdx",
+                  "type": "number"
+                },
+                "vdy": {
+                  "description": "Explicit vignetting vdy",
+                  "type": "number"
+                },
                 "weight": {
                   "default": 1.0,
                   "description": "Relative weight",
@@ -5533,6 +7850,18 @@
             },
             "type": "array"
           },
+          "maximumField": {
+            "description": "Equal-area maximum field in degrees",
+            "type": "number"
+          },
+          "normalization": {
+            "description": "Optional field normalization",
+            "enum": [
+              "Radial",
+              "Rectangular"
+            ],
+            "type": "string"
+          },
           "points": {
             "description": "Legacy [x,y] coordinate pairs",
             "items": {
@@ -5543,6 +7872,14 @@
               "type": "array"
             },
             "type": "array"
+          },
+          "vignetting": {
+            "description": "Explicit action, omitted preserves values",
+            "enum": [
+              "compute",
+              "clear"
+            ],
+            "type": "string"
           }
         },
         "required": [],
@@ -5850,6 +8187,107 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "sequential",
+      "description": "Replace a Standard surface aperture on an owned, unconfigured lens. No pickups.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "apertureType": {
+            "description": "None clears the aperture",
+            "enum": [
+              "None",
+              "CircularAperture",
+              "RectangularAperture"
+            ],
+            "type": "string"
+          },
+          "decenterX": {
+            "description": "X offset in lens units (default 0)",
+            "type": "number"
+          },
+          "decenterY": {
+            "description": "Y offset in lens units (default 0)",
+            "type": "number"
+          },
+          "maximumRadius": {
+            "description": "Required circular outer radius",
+            "type": "number"
+          },
+          "minimumRadius": {
+            "description": "Circular inner radius (default 0)",
+            "type": "number"
+          },
+          "surfaceNumber": {
+            "description": "Physical surface (not object or image)",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "xHalfWidth": {
+            "description": "Required rectangular X half-width",
+            "type": "number"
+          },
+          "yHalfWidth": {
+            "description": "Required rectangular Y half-width",
+            "type": "number"
+          }
+        },
+        "required": [
+          "surfaceNumber",
+          "apertureType"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_set_surface_aperture",
+      "operation": "set_surface_aperture",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Assign a local coating on a fresh single configuration; no file edits.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch9-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "coating": {
+            "description": "Exact available name or empty string for bare",
+            "type": "string"
+          },
+          "surfaceNumber": {
+            "description": "Physical LDE surface, excluding image",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber",
+          "coating"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_set_surface_coating",
+      "operation": "set_surface_coating",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
       "description": "Set a type-specific surface parameter.",
       "evidence": [
         "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
@@ -5988,6 +8426,77 @@
       "aliases": [],
       "capabilityStatus": "production",
       "category": "sequential",
+      "description": "Patch explicit Standard surface offsets on an owned, unconfigured lens; preserve order.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterDecenterX": {
+            "description": "Decenter in lens units",
+            "type": "number"
+          },
+          "afterDecenterY": {
+            "description": "Decenter in lens units",
+            "type": "number"
+          },
+          "afterTiltX": {
+            "description": "Degrees, magnitude < 90",
+            "type": "number"
+          },
+          "afterTiltY": {
+            "description": "Degrees, magnitude < 90",
+            "type": "number"
+          },
+          "afterTiltZ": {
+            "description": "Degrees, magnitude < 90",
+            "type": "number"
+          },
+          "beforeDecenterX": {
+            "description": "Decenter in lens units",
+            "type": "number"
+          },
+          "beforeDecenterY": {
+            "description": "Decenter in lens units",
+            "type": "number"
+          },
+          "beforeTiltX": {
+            "description": "Degrees, magnitude < 90",
+            "type": "number"
+          },
+          "beforeTiltY": {
+            "description": "Degrees, magnitude < 90",
+            "type": "number"
+          },
+          "beforeTiltZ": {
+            "description": "Degrees, magnitude < 90",
+            "type": "number"
+          },
+          "surfaceNumber": {
+            "description": "Physical surface (not object or image)",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_set_surface_tilt_decenter",
+      "operation": "set_surface_tilt_decenter",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
       "description": "Change a surface to a named Zemax surface type.",
       "evidence": [
         "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
@@ -6094,6 +8603,68 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "tolerancing",
+      "description": "Edit active TTHI cells or flags on an owned sequential system.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch8-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "doNotAdjust": {
+            "description": "Do not adjust during inverse tolerancing",
+            "type": "boolean"
+          },
+          "expectedType": {
+            "description": "Thickness tolerance",
+            "enum": [
+              "TTHI"
+            ],
+            "type": "string"
+          },
+          "ignore": {
+            "description": "Ignore during tolerancing",
+            "type": "boolean"
+          },
+          "maximum": {
+            "description": "Upper thickness deviation in lens units",
+            "type": "number"
+          },
+          "minimum": {
+            "description": "Lower thickness deviation in lens units",
+            "type": "number"
+          },
+          "param1": {
+            "description": "Physical surface number",
+            "type": "integer"
+          },
+          "param2": {
+            "description": "Adjust surface (0 for none)",
+            "type": "integer"
+          },
+          "row": {
+            "description": "One-based TDE row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "expectedType"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_set_tolerance_operand",
+      "operation": "set_tolerance_operand",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "sequential",
       "description": "Legacy wrapper to make a surface cell variable.",
       "evidence": [
@@ -6193,6 +8764,7 @@
       "category": "settings",
       "description": "Replace wavelength definitions and select the primary wavelength.",
       "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-extensions-2026-12-16",
         "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
       ],
       "evidenceStatus": "live-verified",
@@ -6200,13 +8772,50 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "gaussianQuadrature": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum": {
+                "description": "Maximum um",
+                "type": "number"
+              },
+              "minimum": {
+                "description": "Minimum um",
+                "type": "number"
+              },
+              "steps": {
+                "default": 4,
+                "description": "Native steps",
+                "enum": [
+                  2,
+                  4,
+                  6,
+                  8,
+                  10,
+                  12
+                ],
+                "type": "integer"
+              }
+            },
+            "required": [
+              "minimum",
+              "maximum"
+            ],
+            "type": "object"
+          },
+          "preset": {
+            "description": "Native visible preset instead of explicit rows",
+            "enum": [
+              "FdC_Visible"
+            ],
+            "type": "string"
+          },
           "primary": {
             "description": "Legacy one-based primary wavelength",
             "type": "integer"
           },
           "primaryWavelength": {
-            "default": 1,
-            "description": "One-based primary wavelength",
+            "description": "One-based primary wavelength for explicit rows",
             "type": "integer"
           },
           "wavelengths": {
@@ -6338,6 +8947,47 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Native 33x33 Standard surface map in an owned mm system; no removal or axis reversal.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch7-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "mapType": {
+            "description": "Sag, X slope or tangential curvature",
+            "enum": [
+              "sag",
+              "xSlope",
+              "tangentialCurvature"
+            ],
+            "type": "string"
+          },
+          "surfaceNumber": {
+            "description": "Physical surface (not object or image)",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surfaceNumber",
+          "mapType"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_surface_map",
+      "operation": "surface_map",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "tolerancing",
       "description": "Return tolerance operands and bounds.",
       "evidence": [
@@ -6361,6 +9011,127 @@
     {
       "aliases": [],
       "capabilityStatus": "production",
+      "category": "analysis",
+      "description": "Native through-focus modulation, focal mm and cycles/mm only. Does not refocus.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-imaging-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deltaFocus": {
+            "default": 0.05,
+            "description": "Half-range in mm",
+            "type": "number"
+          },
+          "field": {
+            "default": 1,
+            "description": "One-based field",
+            "type": "integer"
+          },
+          "frequency": {
+            "description": "Spatial frequency in cycles/mm",
+            "type": "number"
+          },
+          "method": {
+            "default": "fft",
+            "description": "Analysis family",
+            "enum": [
+              "fft",
+              "huygens",
+              "geometric"
+            ],
+            "type": "string"
+          },
+          "numberOfSteps": {
+            "default": 11,
+            "description": "Odd native focus planes 3..51, not display point count",
+            "type": "integer"
+          },
+          "sampling": {
+            "default": 3,
+            "description": "Level 1..3 = 32, 64 or 128; Huygens requires 3 (128 pupil and image)",
+            "type": "integer"
+          },
+          "wavelength": {
+            "default": 0,
+            "description": "Zero polychromatic or one-based wave",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "frequency"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_through_focus_mtf",
+      "operation": "through_focus_mtf",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "sequential",
+      "description": "Decenter then tilt a standard group after the stop using coordinate breaks.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch9-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmDisposable": {
+            "description": "Confirm disposable .zos in a temp subfolder; owned standalone only",
+            "type": "boolean"
+          },
+          "decenterX": {
+            "default": 0,
+            "description": "Local X shift in lens units",
+            "type": "number"
+          },
+          "firstSurface": {
+            "description": "First group surface",
+            "minimum": 2,
+            "type": "integer"
+          },
+          "lastSurface": {
+            "description": "Last group surface, after first and before image",
+            "type": "integer"
+          },
+          "pivotZ": {
+            "default": 0,
+            "description": "Pivot Z from first vertex, lens units",
+            "type": "number"
+          },
+          "tiltY": {
+            "description": "Nonzero Y tilt in degrees, magnitude at most 30",
+            "type": "number"
+          }
+        },
+        "required": [
+          "confirmDisposable",
+          "firstSurface",
+          "lastSurface",
+          "tiltY"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_tilt_decenter_elements",
+      "operation": "tilt_decenter_elements",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
       "category": "tolerancing",
       "description": "Populate default sequential tolerances.",
       "evidence": [
@@ -6379,6 +9150,129 @@
       "operation": "tolerance_wizard",
       "provenance": [
         "webworn@3797d97492723f385988d47f8b183479bc172dd0"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "analysis",
+      "description": "Exit pupil wavefront in waves with a validity mask; focal mm systems, image only.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-imaging-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "default": 1,
+            "description": "One-based field",
+            "type": "integer"
+          },
+          "referenceToPrimary": {
+            "default": false,
+            "description": "Reference to primary wavelength",
+            "type": "boolean"
+          },
+          "removeTilt": {
+            "default": false,
+            "description": "Remove tilt",
+            "type": "boolean"
+          },
+          "sampling": {
+            "default": 1,
+            "description": "Level 1..3 = 32, 64 or 128",
+            "type": "integer"
+          },
+          "surfaceNumber": {
+            "default": -1,
+            "description": "Image only (-1)",
+            "type": "integer"
+          },
+          "wavelength": {
+            "default": 1,
+            "description": "One-based wave",
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_wavefront_map",
+      "operation": "wavefront_map",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "37 Standard Zernike terms in waves at the image, full circular pupil.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "wavelength": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_zernike_coefficients",
+      "operation": "zernike_coefficients",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "advanced-analysis",
+      "description": "One Standard Zernike term in waves versus +Y field angle.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-batch6-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "term": {
+            "default": 4,
+            "maximum": 37,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "wavelength": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_zernike_vs_field",
+      "operation": "zernike_vs_field",
+      "provenance": [
+        "ZOS-API-2025-R1.01"
       ]
     },
     {
@@ -6470,5 +9364,5 @@
       ]
     }
   ],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }
