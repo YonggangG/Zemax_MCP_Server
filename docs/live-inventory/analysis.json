@@ -1,0 +1,176 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_analysis_series": {
+      "maximum": 0.9999999999999999,
+      "minimum": 0.0,
+      "points": 8,
+      "series": 3,
+      "x_end": 700.0
+    },
+    "zemax_batch_ray_trace": {
+      "reference_y": 12.174032628301209,
+      "successful_rays": 2
+    },
+    "zemax_cardinal_points": {
+      "image_focal_length": 99.500679
+    },
+    "zemax_chromatic_focal_shift": {
+      "maximum": 0.0568518827797124,
+      "minimum": -0.014042078302989064,
+      "points": 121,
+      "series": 1,
+      "x_end": 0.6563
+    },
+    "zemax_diffraction_encircled_energy": {
+      "maximum": 0.9997504619474171,
+      "minimum": 0.0,
+      "points": 401,
+      "series": 4,
+      "x_end": 20.0
+    },
+    "zemax_export_analysis": {
+      "maximum": 0.9999999999999999,
+      "minimum": 0.0,
+      "points": 300,
+      "series": 3,
+      "x_end": 700.0
+    },
+    "zemax_fft_mtf": {
+      "maximum": 1.0,
+      "minimum": 0.25140118798805083,
+      "points": 300,
+      "series": 3,
+      "x_end": 50.0
+    },
+    "zemax_fft_mtf_vs_field": {
+      "maximum": 0.9579379512103201,
+      "minimum": 0.8942550954699675,
+      "points": 300,
+      "series": 1,
+      "x_end": 1.0
+    },
+    "zemax_fft_psf": {
+      "peak": 0.1883878886063321,
+      "positive_cells": 1024,
+      "shape": [
+        32,
+        32
+      ]
+    },
+    "zemax_field_curvature_distortion": {
+      "maximum": 24.778143450377257,
+      "minimum": -0.8985932913260435,
+      "points": 101,
+      "series": 3,
+      "x_end": 14.0
+    },
+    "zemax_geometric_encircled_energy": {
+      "maximum": 0.9929913189544286,
+      "minimum": 0.0,
+      "points": 396,
+      "series": 3,
+      "x_end": 49.87373737373738
+    },
+    "zemax_geometric_image_analysis": {
+      "peak": 0.015873015873015924,
+      "positive_cells": 731,
+      "shape": [
+        100,
+        100
+      ]
+    },
+    "zemax_geometric_mtf": {
+      "maximum": 1.0,
+      "minimum": 0.2516575503966227,
+      "points": 300,
+      "series": 3,
+      "x_end": 50.0
+    },
+    "zemax_geometric_mtf_vs_field": {
+      "maximum": 0.9569162280213346,
+      "minimum": 0.8869733552113062,
+      "points": 300,
+      "series": 1,
+      "x_end": 1.0
+    },
+    "zemax_huygens_psf": {
+      "peak": 0.20078829432610432,
+      "positive_cells": 1024,
+      "shape": [
+        32,
+        32
+      ]
+    },
+    "zemax_lateral_color": {
+      "maximum": 5.8445063211785,
+      "minimum": -3.6625052695988813,
+      "points": 101,
+      "series": 1,
+      "x_end": 1.0
+    },
+    "zemax_longitudinal_aberration": {
+      "maximum": 0.24027151082765866,
+      "minimum": -0.09907520742059442,
+      "points": 101,
+      "series": 1,
+      "x_end": 1.0
+    },
+    "zemax_opd_fan": {
+      "maximum": 3.367906219284072,
+      "minimum": -4.91206165007571,
+      "points": 41,
+      "series": 6,
+      "x_end": 1.0
+    },
+    "zemax_pop": {
+      "peak": 1.1896422343392125e-06,
+      "positive_cells": 1024,
+      "shape": [
+        32,
+        32
+      ]
+    },
+    "zemax_pupil_aberration_fan": {
+      "maximum": 9.64048788080046e-07,
+      "minimum": -9.824688999479924e-07,
+      "points": 41,
+      "series": 6,
+      "x_end": 1.0
+    },
+    "zemax_ray_fan": {
+      "maximum": 26.630309206144176,
+      "minimum": -23.286186124462205,
+      "points": 41,
+      "series": 6,
+      "x_end": 1.0
+    },
+    "zemax_relative_illumination": {
+      "maximum": 3.2989302200508104,
+      "minimum": 0.9002677963608086,
+      "points": 21,
+      "series": 1,
+      "x_end": 14.0
+    },
+    "zemax_run_analysis": {
+      "maximum": 0.9999999999999999,
+      "minimum": 0.0,
+      "points": 300,
+      "series": 3,
+      "x_end": 700.0
+    },
+    "zemax_seidel_coefficients": {
+      "first_surface_spherical": 0.114175
+    },
+    "zemax_spot_diagram": {
+      "first_rms": 8.026560632776047,
+      "rows": 1
+    },
+    "zemax_spot_rms": {
+      "first_rms": 7.777263736409592,
+      "rows": 9
+    }
+  },
+  "version": "250115"
+}

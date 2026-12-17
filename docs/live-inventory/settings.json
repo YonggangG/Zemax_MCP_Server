@@ -1,0 +1,111 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_get_afocal_mode": {
+      "afocal_mode": true
+    },
+    "zemax_get_apodization": {
+      "factor": 0.5,
+      "type": "Gaussian"
+    },
+    "zemax_get_aspheric_surface": {
+      "alpha1": 0.0001
+    },
+    "zemax_get_clear_semi_diameter_margin": {
+      "margin": 0.25
+    },
+    "zemax_get_extra_data": {
+      "values": {
+        "1": 2.5,
+        "2": -1.25
+      }
+    },
+    "zemax_get_mtf_units": {
+      "mtf_units": "CyclesPerMilliradian"
+    },
+    "zemax_get_ray_aiming": {
+      "ray_aiming": "Real"
+    },
+    "zemax_get_surface_solves": {
+      "count": 5,
+      "thickness": "Fixed"
+    },
+    "zemax_lde_insert_surface": {
+      "surface": 2,
+      "surfaces": 4
+    },
+    "zemax_lde_set_surface": {
+      "radius": 50.0,
+      "thickness": 4.0
+    },
+    "zemax_lde_summary": {
+      "stop": 1,
+      "surfaces": 3
+    },
+    "zemax_list_surface_types": {
+      "count": 80
+    },
+    "zemax_remove_surface": {
+      "surface": 2,
+      "surfaces": 3
+    },
+    "zemax_set_afocal_mode": {
+      "afocal_mode": true
+    },
+    "zemax_set_aperture": {
+      "epd": 12.0,
+      "stop_radius": 6.0
+    },
+    "zemax_set_apodization": {
+      "factor": 0.5,
+      "type": "Gaussian"
+    },
+    "zemax_set_aspheric_surface": {
+      "conic": -0.5,
+      "type": "EvenAspheric"
+    },
+    "zemax_set_clear_semi_diameter_margin": {
+      "margin": 0.25
+    },
+    "zemax_set_extra_data": {
+      "count": 2,
+      "surface": 2
+    },
+    "zemax_set_fields": {
+      "edge_y": 3.0,
+      "type": "Angle"
+    },
+    "zemax_set_mtf_units": {
+      "mtf_units": "CyclesPerMilliradian"
+    },
+    "zemax_set_number_of_fields": {
+      "count": 2
+    },
+    "zemax_set_number_of_wavelengths": {
+      "count": 3
+    },
+    "zemax_set_ray_aiming": {
+      "ray_aiming": "Real"
+    },
+    "zemax_set_surface_parameter": {
+      "alpha2": -3e-06,
+      "parameter": 2
+    },
+    "zemax_set_surface_solve": {
+      "thickness": "Fixed"
+    },
+    "zemax_set_surface_type": {
+      "surface": 2,
+      "type": "Data"
+    },
+    "zemax_set_variable": {
+      "thickness": "Variable"
+    },
+    "zemax_set_wavelengths": {
+      "primary": 2,
+      "primary_um": 0.588
+    }
+  },
+  "version": "250115"
+}

@@ -185,6 +185,33 @@ _SPECS: list[ToolSpec] = [
         ("save",),
         provenance=(UNION,),
     ),
+    _spec(
+        "zemax_create_zar",
+        "Archive the saved, unmodified non-project lens as a new OpticStudio .zar file.",
+        "lifecycle",
+        {
+            "filePath": _string("New absolute .zar path in an existing folder; no overwrite"),
+            "useDataCompression": _boolean("Use OpticStudio archive compression", True),
+            "timeoutSeconds": _number(
+                "Async tools only: wait (0, 300] seconds; sync calls block", 60
+            ),
+        },
+        ("filePath",),
+    ),
+    _spec(
+        "zemax_restore_zar",
+        "Restore a trusted .zar into an isolated lens project without opening it in the active "
+        "system. Standalone only. Returns restored lens paths.",
+        "lifecycle",
+        {
+            "filePath": _string("Absolute path to an existing trusted .zar archive"),
+            "outputFolder": _string("Absolute path to a new or empty folder; no overwrite"),
+            "timeoutSeconds": _number(
+                "Async tools only: wait (0, 300] seconds; sync calls block", 60
+            ),
+        },
+        ("filePath", "outputFolder"),
+    ),
     # System data and settings
     _spec(
         "zemax_get_system",
@@ -220,7 +247,7 @@ _SPECS: list[ToolSpec] = [
             "wavelengthsUm": _array(
                 "Legacy list of wavelengths in micrometers", {"type": "number"}
             ),
-            "primary": _integer("Legacy one-based primary wavelength", 1),
+            "primary": _integer("Legacy one-based primary wavelength"),
         },
         provenance=(ZYM, WEBWORN),
     ),
@@ -611,7 +638,7 @@ _SPECS: list[ToolSpec] = [
         "Add an MCE operand.",
         "configuration",
         {
-            "operandType": _string("THIC, CURV, CONI, PRAM, MOFF, and so on"),
+            "operandType": _string("THIC, CRVT, CONN, PRAM, MOFF, and so on"),
             "insertAt": _integer("Row; 0 appends", 0),
             "param1": _integer("Parameter 1"),
             "param2": _integer("Parameter 2"),
@@ -703,7 +730,7 @@ _SPECS: list[ToolSpec] = [
     ),
     _spec(
         "zemax_optimization_wizard",
-        "Construct a merit function using Optimization Wizard criteria.",
+        "Run the native sequential merit wizard. Replaces existing rows by default.",
         "merit",
         {
             "criterion": _string(
@@ -717,7 +744,7 @@ _SPECS: list[ToolSpec] = [
             "gridSize": _integer("Rectangular grid size", 5),
             "arms": _integer("Gaussian arms", 6),
             "includeAllFields": _boolean("Include every field", True),
-            "wavelength": _integer("0 for polychromatic", 0),
+            "wavelength": _integer("Native wizard: only 0 (all wavelengths)", 0),
             "addBoundaryConstraints": _boolean("Add thickness constraints", True),
             "minCenterThickness": _number("Minimum glass center thickness"),
             "maxCenterThickness": _number("Maximum glass center thickness"),
@@ -728,7 +755,7 @@ _SPECS: list[ToolSpec] = [
     ),
     _spec(
         "zemax_forbes_merit_function",
-        "Build explicit OPD operands using Forbes 1988 Gaussian quadrature sampling.",
+        "Build explicit Forbes OPD samples. Replaces existing merit rows by default.",
         "merit",
         {
             "operandType": _string("OPDX, OPDC, or OPDM", default="OPDX"),
@@ -746,9 +773,13 @@ _SPECS: list[ToolSpec] = [
     ),
     _spec(
         "zemax_merit_wizard",
-        "Legacy merit-function wizard wrapper.",
+        "Legacy sequential merit wizard; replaces existing merit rows.",
         "merit",
-        {"optimizationGoal": _string("Informational goal", default="RMS_Spot")},
+        {
+            "optimizationGoal": _string(
+                "RMS_Spot, RMS_Wavefront, RMS_Angular or PTV", default="RMS_Spot"
+            )
+        },
         provenance=(WEBWORN,),
     ),
     _spec(
@@ -759,7 +790,7 @@ _SPECS: list[ToolSpec] = [
     ),
     _spec(
         "zemax_operand_help",
-        "Get detailed documentation for an optimization operand.",
+        "Look up an installed merit operand; detailed help available for curated terms.",
         "merit",
         {"operandType": _string("Operand mnemonic")},
         ("operandType",),
@@ -801,7 +832,7 @@ _SPECS: list[ToolSpec] = [
     ),
     _spec(
         "zemax_set_variable_constraints",
-        "Set hard min/max constraints on optimization variables.",
+        "Set session LDE bounds for Python constrained and multistart optimization only.",
         "optimization",
         {
             "constraints": _array(
@@ -834,7 +865,7 @@ _SPECS: list[ToolSpec] = [
     ),
     _spec(
         "zemax_constrained_optimize",
-        "Run the custom bound-constrained Levenberg-Marquardt optimizer.",
+        "Run projected LM on continuous sequential LDE variables; edits the in-memory design.",
         "optimization",
         {
             "maxIterations": _integer("Maximum iterations", 200),
@@ -872,7 +903,7 @@ _SPECS: list[ToolSpec] = [
     ),
     _spec(
         "zemax_multistart_optimize",
-        "Start non-blocking randomized multistart constrained optimization.",
+        "Start standalone multistart LM. Poll status for completion or errors. Does not save.",
         "optimization",
         {
             "maxTrials": _integer("Random trials", 100),
@@ -1356,6 +1387,7 @@ _SPECS: list[ToolSpec] = [
         "tolerancing",
         {
             "monteCarloRuns": _integer("Number of Monte Carlo runs (1-100)", 20),
+            "saveReport": _boolean("Write a uniquely named report beside the saved lens", False),
             "timeoutSeconds": _number("Hard timeout in seconds (maximum 300)", 30),
         },
         provenance=(WEBWORN,),

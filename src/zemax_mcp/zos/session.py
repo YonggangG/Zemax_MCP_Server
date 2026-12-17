@@ -10,6 +10,7 @@ from zemax_mcp.config import RuntimeConfig
 from zemax_mcp.errors import SessionClosedError, SessionError
 
 from .executor import ZOSExecutor
+from .jobs import Job
 from .protocol import ApplicationOwnership, ConnectionMode, ZOSBackend
 from .real_backend import RealZOSBackend
 from .state import LifecycleState, SessionState, StateSnapshot
@@ -34,6 +35,7 @@ class ZOSSession:
         self._backend: ZOSBackend | None = None
         self._state = SessionState()
         self._lock = RLock()
+        self._job = Job()
 
     @property
     def snapshot(self) -> StateSnapshot:
@@ -104,9 +106,33 @@ class ZOSSession:
         self._ensure_open()
         if operation.strip().lower() in {"connect", "disconnect", "close"}:
             raise SessionError(f"{operation!r} is a lifecycle operation, not a dispatch operation")
-        if not self.connected:
-            self.connect()
-        return self._executor.call(self._dispatch_on_worker, operation, params)
+        if operation == "multistart_status":
+            return self._job.snapshot()
+        if operation == "multistart_stop":
+            return self._job.stop()
+        with self._lock:
+            if not self.connected:
+                self.connect()
+            if self._job.snapshot()["running"]:
+                raise SessionError("multistart is running; stop it before other optical operations")
+            if operation == "multistart_optimize":
+                if self.snapshot.ownership != ApplicationOwnership.OWNED:
+                    raise SessionError("multistart requires an owned standalone connection")
+                started = self._job.start()
+                try:
+                    self._executor.submit(self._run_multistart, params)
+                except Exception as exc:
+                    self._job.update(state="failed", running=False, error=str(exc))
+                    raise
+                return started
+            return self._executor.call(self._dispatch_on_worker, operation, params)
+
+    def _run_multistart(self, params: dict[str, Any]) -> None:
+        try:
+            result = self._dispatch_on_worker("multistart_optimize", {**params, "job": self._job})
+            self._job.update(running=False, **result)
+        except Exception as exc:
+            self._job.update(state="failed", running=False, error=str(exc))
 
     def _dispatch_on_worker(self, operation: str, params: dict[str, Any]) -> Any:
         return self._get_backend_on_worker().dispatch(operation, **params)
@@ -125,6 +151,9 @@ class ZOSSession:
             "error": snapshot.error,
             "worker_thread_id": self._executor.thread_id,
         }
+        job = self._job.snapshot()
+        if job["running"]:
+            return {**result, "multistart": job}
         if snapshot.lifecycle is LifecycleState.CONNECTED:
             try:
                 backend_status = self._executor.call(self._dispatch_on_worker, "status", {})
@@ -160,6 +189,8 @@ class ZOSSession:
                     "saved": False,
                     "released": False,
                 }
+            # The queued disconnect runs only after the solver has restored its incumbent.
+            self._job.stop()
             self._state.transition(
                 LifecycleState.DISCONNECTING,
                 mode=current.mode,

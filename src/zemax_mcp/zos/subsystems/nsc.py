@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterable
+from contextlib import ExitStack
 from typing import Any
 
 from zemax_mcp.errors import BackendError, UnsupportedOperationError
@@ -253,26 +254,40 @@ class NSCSubsystem:
         if callable(close):
             close()
 
-    def _bound_source_rays(self, total_limit: int) -> list[tuple[Any, Any]]:
+    def _bound_source_rays(self, total_limit: int, cleanup: ExitStack) -> int:
         """Temporarily divide a total analysis-ray limit across enabled NSC sources."""
         nce = self._nce()
-        candidates: list[Any] = []
+        candidates: list[tuple[Any, int]] = []
         for number in range(1, int(getattr(nce, "NumberOfObjects", 0)) + 1):
             obj = get_member(nce, "GetObjectAt")(number)
-            if not str(getattr(obj, "TypeName", "")).casefold().startswith("source"):
+            kind = enum_name(getattr(obj, "Type", getattr(obj, "TypeName", "")))
+            if not kind.casefold().startswith("source"):
                 continue
-            data = getattr(obj, "ObjectData", None)
-            if data is not None and hasattr(data, "NumberOfAnalysisRays"):
-                candidates.append(data)
+            # INCERow.ObjectData is an IObject proxy, not the derived source interface.
+            data = obj.ObjectData
+            if not hasattr(data, "NumberOfAnalysisRays"):
+                data = self._api().Editors.NCE.IObjectSources(data)
+            original = int(data.NumberOfAnalysisRays)
+            if original > 0:
+                candidates.append((data, original))
         if not candidates:
-            return []
-        per_source = max(1, total_limit // len(candidates))
-        originals: list[tuple[Any, Any]] = []
-        for data in candidates:
-            original = data.NumberOfAnalysisRays
-            originals.append((data, original))
-            data.NumberOfAnalysisRays = min(int(original), per_source)
-        return originals
+            return 0
+        per_source = total_limit // len(candidates)
+        if not per_source:
+            raise BackendError("nsc_ray_trace", "rays must cover each active source")
+        for data, original in candidates:
+            if original > per_source:
+                cleanup.callback(setattr, data, "NumberOfAnalysisRays", original)
+                data.NumberOfAnalysisRays = per_source
+                if data.NumberOfAnalysisRays != per_source:
+                    raise BackendError("nsc_ray_trace", "could not limit source rays")
+        return len(candidates)
+
+    @staticmethod
+    def _check_clear(result: Any) -> None:
+        # ZOS-API returns Analysis.ErrorType (Success == 0), not a boolean.
+        if enum_name(result) not in {"Success", "0", "None"}:
+            raise BackendError("nsc_clear_detectors", f"detector clear failed: {result}")
 
     def clear_detectors(self, *, object_number: int = 0) -> dict[str, Any]:
         if object_number < 0:
@@ -292,6 +307,7 @@ class NSCSubsystem:
                     if callable(clear_one)
                     else tool.ClearDetectors(object_number)
                 )
+            self._check_clear(result)
             return {"cleared": True, "object_number": object_number, "result": enum_name(result)}
         finally:
             self._close(tool)
@@ -329,12 +345,12 @@ class NSCSubsystem:
             resolved_zrd = Path(system_file).resolve().parent / str(zrd_file)
         elif zrd_file is not None:
             raise BackendError("nsc_ray_trace", "zrd_file requires save_zrd=true")
-        tool = get_member(get_member(system, "Tools"), "OpenNSCRayTrace")()
-        if tool is None:
-            raise BackendError("nsc_ray_trace", "NSC ray trace tool is unavailable")
-        source_rays: list[tuple[Any, Any]] = []
-        try:
-            source_rays = self._bound_source_rays(rays)
+        with ExitStack() as cleanup:
+            bounded_sources = self._bound_source_rays(rays, cleanup)
+            tool = get_member(get_member(system, "Tools"), "OpenNSCRayTrace")()
+            if tool is None:
+                raise BackendError("nsc_ray_trace", "NSC ray trace tool is unavailable")
+            cleanup.callback(self._close, tool)
             tool.SplitNSCRays = split
             tool.ScatterNSCRays = scatter
             tool.UsePolarization = use_polarization
@@ -344,9 +360,9 @@ class NSCSubsystem:
                 tool.SaveRaysFile = zrd_file
                 tool.ZRDFormat = enum_member(self._api().Tools.RayTrace.ZRDFormatType, zrd_format)
             if clear_detectors:
-                tool.ClearDetectors(0)
-            get_member(tool, "RunAndWaitForCompletion")()
-            if not bool(getattr(tool, "Succeeded", True)):
+                self._check_clear(tool.ClearDetectors(0))
+            ran = get_member(tool, "RunAndWaitForCompletion")()
+            if ran is False or not bool(getattr(tool, "Succeeded", True)):
                 raise BackendError(
                     "nsc_ray_trace", str(getattr(tool, "ErrorMessage", "ray trace failed"))
                 )
@@ -360,7 +376,7 @@ class NSCSubsystem:
                 "ignore_errors": ignore_errors,
                 "detectors_cleared": clear_detectors,
                 "ray_count_limit": rays,
-                "bounded_sources": len(source_rays),
+                "bounded_sources": bounded_sources,
                 "saved_zrd": save_zrd,
                 "zrd_file": zrd_file,
                 "zrd_path": str(resolved_zrd) if resolved_zrd is not None else None,
@@ -369,10 +385,6 @@ class NSCSubsystem:
                 if callable(getattr(tool, "GetTotalRayEnergy", None))
                 else None,
             }
-        finally:
-            for data, original in source_rays:
-                data.NumberOfAnalysisRays = original
-            self._close(tool)
 
     @staticmethod
     def _flatten(data: Any) -> tuple[list[Any], list[int]]:
@@ -401,6 +413,24 @@ class NSCSubsystem:
             "max": max(numeric),
         }
 
+    @staticmethod
+    def _detector_quantity(data_type: int, quantity: str | None) -> tuple[int, str, str | None]:
+        if data_type not in {1, 2, 3}:
+            raise BackendError("nsc_detector", "data_type must be 1, 2, or 3")
+        choices = {
+            "incoherentflux": (1, "incoherent_flux", None),
+            "coherentreal": (2, "coherentreal", "Real"),
+            "coherentimaginary": (2, "coherentimaginary", "Imaginary"),
+            "coherentamplitude": (2, "coherentamplitude", "Amplitude"),
+            "coherentpower": (2, "coherent_power", "Power"),
+            "coherentphasedegrees": (3, "coherent_phase_degrees", None),
+        }
+        default = {1: "incoherentflux", 2: "coherentpower", 3: "coherentphasedegrees"}
+        key = quantity.casefold() if quantity is not None else default[data_type]
+        if key not in choices:
+            raise BackendError("nsc_detector", f"invalid detector quantity: {quantity}")
+        return choices[key]
+
     def detector_data(
         self,
         object_number: int,
@@ -410,37 +440,21 @@ class NSCSubsystem:
         quantity: str | None = None,
     ) -> dict[str, Any]:
         self._object(object_number)
-        if data_type not in {1, 2, 3}:
-            raise BackendError("nsc_detector_data", "data_type must be 1, 2, or 3")
+        data_type, kind, component = self._detector_quantity(data_type, quantity)
         if max_values < 0 or max_values > self.MAX_DETECTOR_VALUES:
             raise BackendError(
                 "nsc_detector_data", f"max_values must be in 0..{self.MAX_DETECTOR_VALUES}"
             )
         nce = self._nce()
-        quantity_key = quantity.casefold() if quantity else None
-        coherent_names = {
-            "coherentreal": "Real",
-            "coherentimaginary": "Imaginary",
-            "coherentamplitude": "Amplitude",
-            "coherentpower": "Power",
-        }
-        if quantity_key in coherent_names:
-            detector_type = enum_member(
-                self._api().Editors.NCE.DetectorDataType, coherent_names[quantity_key]
+        if data_type == 1:
+            values, shape = self._flatten(
+                get_member(nce, "GetAllDetectorDataSafe")(object_number, 0)
             )
-            data = get_member(nce, "GetAllCoherentDataSafe")(object_number, detector_type)
-            kind = quantity_key
-        elif quantity_key == "coherentphasedegrees":
-            data_type = 3
-            data = None
-            kind = quantity_key
-        elif quantity_key in {None, "incoherentflux"} and data_type == 1:
-            data = get_member(nce, "GetAllDetectorDataSafe")(object_number, 0)
-            kind = "incoherent_flux"
-        elif data_type == 2:
-            detector_type = enum_member(self._api().Editors.NCE.DetectorDataType, "Power")
-            data = get_member(nce, "GetAllCoherentDataSafe")(object_number, detector_type)
-            kind = "coherent_power"
+        elif component is not None:
+            detector_type = enum_member(self._api().Editors.NCE.DetectorDataType, component)
+            values, shape = self._flatten(
+                get_member(nce, "GetAllCoherentDataSafe")(object_number, detector_type)
+            )
         else:
             real_type = enum_member(self._api().Editors.NCE.DetectorDataType, "Real")
             imaginary_type = enum_member(self._api().Editors.NCE.DetectorDataType, "Imaginary")
@@ -452,12 +466,10 @@ class NSCSubsystem:
             )
             if shape != imaginary_shape or len(real) != len(imaginary):
                 raise BackendError("nsc_detector_data", "coherent detector arrays do not match")
-            data = [
+            values = [
                 math.degrees(math.atan2(float(y), float(x)))
                 for x, y in zip(real, imaginary, strict=True)
             ]
-            kind = "coherent_phase_degrees"
-        values, shape = self._flatten(data)
         total = len(values)
         return {
             "object_number": object_number,
@@ -472,42 +484,29 @@ class NSCSubsystem:
         }
 
     def detector_pixel(
-        self, object_number: int, pixel: int, *, data_type: int = 1
+        self, object_number: int, pixel: int, *, data_type: int = 1, quantity: str | None = None
     ) -> dict[str, Any]:
         self._object(object_number)
+        data_type, kind, component = self._detector_quantity(data_type, quantity)
         nce = self._nce()
         if data_type == 1:
             result = get_member(nce, "GetDetectorData")(object_number, pixel, 0, 0.0)
-            kind = "incoherent_flux"
-        elif data_type == 2:
-            detector_type = enum_member(self._api().Editors.NCE.DetectorDataType, "Power")
+        elif component is not None:
+            detector_type = enum_member(self._api().Editors.NCE.DetectorDataType, component)
             result = get_member(nce, "GetCoherentData")(object_number, pixel, detector_type, 0.0)
-            kind = "coherent_power"
-        elif data_type == 3:
-            real_type = enum_member(self._api().Editors.NCE.DetectorDataType, "Real")
-            imaginary_type = enum_member(self._api().Editors.NCE.DetectorDataType, "Imaginary")
-            real_result = get_member(nce, "GetCoherentData")(object_number, pixel, real_type, 0.0)
-            imaginary_result = get_member(nce, "GetCoherentData")(
-                object_number, pixel, imaginary_type, 0.0
-            )
-            real_values = (
-                list(real_result) if isinstance(real_result, (list, tuple)) else [real_result]
-            )
-            imaginary_values = (
-                list(imaginary_result)
-                if isinstance(imaginary_result, (list, tuple))
-                else [imaginary_result]
-            )
-            if not bool(real_values[0]) or not bool(imaginary_values[0]):
-                raise BackendError("nsc_detector_pixel", "OpticStudio could not read phase data")
-            result = (
-                True,
-                math.degrees(math.atan2(float(imaginary_values[-1]), float(real_values[-1]))),
-            )
-            kind = "coherent_phase_degrees"
         else:
-            raise BackendError("nsc_detector_pixel", "data_type must be 1, 2, or 3")
-        values = list(result) if isinstance(result, (list, tuple)) else [result]
+            get_coherent = get_member(nce, "GetCoherentData")
+            types = self._api().Editors.NCE.DetectorDataType
+            real = _result_values(
+                get_coherent(object_number, pixel, enum_member(types, "Real"), 0.0)
+            )
+            imaginary = _result_values(
+                get_coherent(object_number, pixel, enum_member(types, "Imaginary"), 0.0)
+            )
+            if any(len(part) > 1 and not part[0] for part in (real, imaginary)):
+                raise BackendError("nsc_detector_pixel", "OpticStudio could not read phase data")
+            result = (True, math.degrees(math.atan2(float(imaginary[-1]), float(real[-1]))))
+        values = _result_values(result)
         success = bool(values[0]) if len(values) > 1 else True
         value = values[-1]
         if not success:

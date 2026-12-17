@@ -16,6 +16,8 @@ from .handles import HandleStore
 from .interop import compatible_radius, get_member, to_python
 from .loader import LoadedZOSAPI, load_zosapi
 from .protocol import ApplicationOwnership, ConnectionMode
+from .subsystems import merit_builders, operand_docs, zar
+from .subsystems.bounded import BoundedOptimization
 
 Loader = Callable[[ZOSInstallation], LoadedZOSAPI]
 Discoverer = Callable[[RuntimeConfig | None], ZOSInstallation]
@@ -23,8 +25,11 @@ Discoverer = Callable[[RuntimeConfig | None], ZOSInstallation]
 PRODUCTION_OPERATION_METHODS: dict[str, str] = {
     "add_surface": "add_surface",
     "close_file": "close_file",
+    "create_zar": "create_zar",
+    "restore_zar": "restore_zar",
     "get_surface": "get_surface",
     "get_system": "get_system",
+    "info": "info",
     "new_system": "new_system",
     "open_file": "open_file",
     "ray_trace": "ray_trace",
@@ -55,6 +60,8 @@ def production_operation_names() -> frozenset[str]:
     for builder in (
         build_settings_operations,
         build_mce_mfe_operations,
+        merit_builders.build_operation_map,
+        operand_docs.build_operation_map,
         build_nsc_operations,
         build_optimization_operations,
         build_analysis_operations,
@@ -92,6 +99,7 @@ class RealZOSBackend:
         self._mode: ConnectionMode | None = None
         self._thread_id: int | None = None
         self._handles = HandleStore()
+        self._bounded = BoundedOptimization(self._require_system, self._api)
         self._operations: dict[str, Callable[..., Any]] = {
             operation: getattr(self, method_name)
             for operation, method_name in PRODUCTION_OPERATION_METHODS.items()
@@ -111,13 +119,17 @@ class RealZOSBackend:
 
         self._operations.update(build_glass_operations())
         self._operations.update(
+            build_optimization_operations(self._require_system, self._api, self._bounded)
+        )
+        self._operations.update(
             build_general_operations(self._require_system, self._api, lambda: self._ownership)
         )
         for builder in (
             build_settings_operations,
             build_mce_mfe_operations,
             build_nsc_operations,
-            build_optimization_operations,
+            merit_builders.build_operation_map,
+            operand_docs.build_operation_map,
             build_analysis_operations,
             build_zrd_operations,
         ):
@@ -260,6 +272,7 @@ class RealZOSBackend:
                 "released": released,
             }
         finally:
+            self._bounded.reset()
             self._handles.clear()
             self._system = None
             self._application = None
@@ -276,12 +289,51 @@ class RealZOSBackend:
                 operation,
                 "operation is not verified for the installed ZOS-API version",
             )
+        if normalized in {
+            "add_surface",
+            "remove_surface",
+            "lde_insert_surface",
+            "set_surface_type",
+            "set_system_units",
+            "scale_lens",
+            "design_lockdown",
+            "set_surface_solve",
+            "set_variable",
+            "nsc_convert_to_sequential",
+            "nsc_convert_to_nonsequential",
+        }:
+            self._bounded.reset()
+        elif normalized not in {
+            "status",
+            "info",
+            "multistart_optimize",
+            "merit_value",
+        } and not normalized.startswith("get_"):
+            self._bounded.checkpoint = None
         try:
             return to_python(handler(**params))
         except (BackendError, ConnectionError, UnsupportedOperationError):
             raise
         except Exception as exc:
             raise BackendError(operation, str(exc)) from exc
+
+    def info(self) -> dict[str, Any]:
+        app = self._application
+        if app is None:
+            raise ConnectionError("no OpticStudio application is connected")
+        system = self._system
+        mode = str(system.Mode) if system is not None else None
+        return {
+            "ok": True,
+            "mode": self._mode.value if self._mode else None,
+            "ownership": self._ownership.value,
+            "opticstudio_version": str(app.OpticStudioVersion),
+            "system_connected": system is not None,
+            "system_mode": mode,
+            "mode_is_sequential": mode == "Sequential" if mode else None,
+            "system_file": str(system.SystemFile or "") if system is not None else None,
+            "samples_dir": str(getattr(app, "SamplesDir", "")),
+        }
 
     def status(self) -> dict[str, Any]:
         self._bind_thread()
@@ -307,6 +359,7 @@ class RealZOSBackend:
             if result is False:
                 raise BackendError("close_file", "OpticStudio did not close the current system")
         finally:
+            self._bounded.reset()
             self._handles.clear()
             self._system = None
         return {
@@ -327,6 +380,7 @@ class RealZOSBackend:
         application = self._application
         if application is None:
             raise ConnectionError("no OpticStudio application is connected")
+        self._bounded.reset()
         selected_path = file_path or path
         if not selected_path:
             raise BackendError("open_file", "provide file_path or path")
@@ -369,10 +423,30 @@ class RealZOSBackend:
             raise BackendError("save_file", f"OpticStudio did not save {output_path}")
         return {"path": output_path, "saved": True}
 
+    def create_zar(
+        self, *, file_path: str, use_data_compression: bool = True, timeout_seconds: float = 60
+    ) -> dict[str, Any]:
+        return zar.create(self._require_system(), file_path, use_data_compression, timeout_seconds)
+
+    def restore_zar(
+        self, *, file_path: str, output_folder: str, timeout_seconds: float = 60
+    ) -> dict[str, Any]:
+        if self._ownership != ApplicationOwnership.OWNED or self._application is None:
+            raise BackendError("restore_zar", "restore requires an owned standalone connection")
+        return zar.restore(
+            self._application,
+            self._system,
+            self._api().SystemType.Sequential,
+            file_path,
+            output_folder,
+            timeout_seconds,
+        )
+
     def new_system(self, *, sequential: bool = True) -> dict[str, Any]:
         application = self._application
         if application is None:
             raise ConnectionError("no OpticStudio application is connected")
+        self._bounded.reset()
         create = getattr(application, "CreateNewSystem", None)
         if callable(create):
             api = self._api()

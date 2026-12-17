@@ -308,6 +308,8 @@ def test_global_and_hammer_cancel_after_timeout(environment: tuple[Any, Tools, T
     global_result = operations["global_search"](solutions_to_save=10, timeout_seconds=0.01)
     hammer_result = operations["hammer"](timeout_seconds=0.01, target_runtime_minutes=0.1)
     assert global_result["saved_merit_functions"] == [float(i) for i in range(1, 11)]
+    assert global_result["run_status"] == "TimedOut"
+    assert global_result["stopped_at_limit"] and not global_result["running"]
     assert hammer_result["run_status"] == "TimedOut"
     assert tools.opened[-2].cancelled and tools.opened[-2].closed
     assert tools.opened[-1].cancelled and tools.opened[-1].closed

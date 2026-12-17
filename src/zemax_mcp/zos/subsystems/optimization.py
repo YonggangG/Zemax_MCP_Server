@@ -8,12 +8,17 @@ timeouts.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Mapping
 from contextlib import suppress
+from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from zemax_mcp.errors import BackendError
 from zemax_mcp.zos.adapters.enums import enum_member, enum_name
+
+from .bounded import BoundedOptimization
 
 Accessor = Callable[[], Any]
 Operation = Callable[..., Any]
@@ -59,7 +64,7 @@ def _call(obj: Any, names: tuple[str, ...], *args: Any) -> Any:
 def _bounded_timeout(value: float, operation: str, *, allow_zero: bool = True) -> float:
     timeout = float(value)
     minimum = 0.0 if allow_zero else 0.001
-    if timeout < minimum or timeout > _MAX_TIMEOUT_SECONDS:
+    if not math.isfinite(timeout) or not minimum <= timeout <= _MAX_TIMEOUT_SECONDS:
         detail = f"timeout_seconds must be between {minimum:g} and {_MAX_TIMEOUT_SECONDS:g}"
         raise BackendError(operation, detail)
     return timeout
@@ -80,7 +85,7 @@ def _set_cores(tool: Any, cores: int, operation: str) -> int:
 
 def _tool_result(tool: Any, **extra: Any) -> dict[str, Any]:
     result = {
-        "succeeded": bool(_member(tool, "Succeeded", default=True)),
+        "succeeded": bool(_member(tool, "Succeeded", default=False)),
         "status": str(_member(tool, "Status", default="")),
         "error_message": str(_member(tool, "ErrorMessage", default="")),
     }
@@ -96,10 +101,9 @@ def _finish_tool(tool: Any, *, cancel: bool) -> None:
         if callable(method):
             with suppress(Exception):
                 method()
-        wait = _member(tool, "WaitForCompletion", default=None)
-        if callable(wait):
-            with suppress(Exception):
-                wait()
+        wait = _member(tool, "WaitWithTimeout", default=None)
+        if callable(wait) and tool.IsRunning:
+            wait(5.0)
     close = _member(tool, "Close", default=None)
     if callable(close):
         with suppress(Exception):
@@ -111,15 +115,6 @@ def _run_tool(tool: Any, operation: str, timeout_seconds: float = 0.0) -> Any:
     if timeout > 0:
         return _call(tool, ("RunAndWaitWithTimeout",), timeout)
     return _call(tool, ("RunAndWaitForCompletion",))
-
-
-def _cell_value(cell: Any) -> Any:
-    data_type = enum_name(_member(cell, "DataType", default="")).casefold()
-    if "integer" in data_type:
-        return int(_member(cell, "IntegerValue", default=0))
-    if "double" in data_type or "float" in data_type:
-        return float(_member(cell, "DoubleValue", default=0.0))
-    return str(_member(cell, "Value", default=""))
 
 
 class OptimizationTolerancingOperations:
@@ -137,48 +132,6 @@ class OptimizationTolerancingOperations:
 
     def _tools(self) -> Any:
         return self._system().Tools
-
-    def get_variables(self) -> dict[str, Any]:
-        lde = self._system().LDE
-        columns = self._api().Editors.LDE.SurfaceColumn
-        first = int(_member(lde, "FirstColumn", default=1))
-        last = int(_member(lde, "LastColumn", default=first + 9))
-        variables: list[dict[str, Any]] = []
-        number = 0
-        for surface_number in range(int(lde.NumberOfSurfaces)):
-            surface = lde.GetSurfaceAt(surface_number)
-            for raw_column in range(first, last + 1):
-                column = enum_member(columns, raw_column)
-                try:
-                    cell = surface.GetSurfaceCell(column)
-                except Exception:
-                    continue
-                if not bool(_member(cell, "IsActive", default=True)):
-                    continue
-                if enum_name(_member(cell, "Solve", default="")).casefold() != "variable":
-                    continue
-                number += 1
-                variables.append(
-                    {
-                        "variable_number": number,
-                        "surface_number": surface_number,
-                        "column": enum_name(column),
-                        "header": str(_member(cell, "Header", default="")),
-                        "value": _cell_value(cell),
-                        "constraint": "Unconstrained",
-                        "minimum": None,
-                        "maximum": None,
-                    }
-                )
-        return {
-            "number_of_variables": len(variables),
-            "variables": variables,
-            "native_hard_constraints_supported": False,
-            "constraint_note": (
-                "ZOS-API 2025 R1.01 exposes variable solves but no public per-variable "
-                "hard-bound API; use merit-function boundary operands for native optimization."
-            ),
-        }
 
     def quick_focus(
         self, criterion: str = "SpotSizeRadial", use_centroid: bool = True
@@ -263,6 +216,19 @@ class OptimizationTolerancingOperations:
             selected_cores = _set_cores(tool, int(cores), operation)
             initial = float(_member(tool, "InitialMeritFunction", default=0.0))
             run_status = _run_tool(tool, operation, float(timeout_seconds))
+            # Global is open-ended. Capture counters before cancellation, then wait for
+            # the native worker to commit its best result before reading the merits.
+            systems = int(_member(tool, "Systems", default=0))
+            cycles = int(_member(tool, "Cycles", default=0))
+            stopped = False
+            if enum_name(run_status) == "TimedOut" and tool.IsRunning:
+                if tool.Cancel() is False and tool.IsRunning:
+                    raise BackendError(operation, "native global search rejected cancellation")
+                if tool.IsRunning:
+                    tool.WaitWithTimeout(5.0)
+                if tool.IsRunning:
+                    raise BackendError(operation, "global search still running after cancellation")
+                stopped = True
             merits = []
             current = _member(tool, "CurrentMeritFunction", default=None)
             if callable(current):
@@ -278,8 +244,10 @@ class OptimizationTolerancingOperations:
                 run_status=enum_name(run_status),
                 initial_merit_function=initial,
                 saved_merit_functions=merits,
-                systems=int(_member(tool, "Systems", default=0)),
-                cycles=int(_member(tool, "Cycles", default=0)),
+                systems=systems,
+                cycles=cycles,
+                stopped_at_limit=stopped,
+                running=bool(tool.IsRunning),
             )
         finally:
             _finish_tool(tool, cancel=True)
@@ -384,7 +352,7 @@ class OptimizationTolerancingOperations:
         return result
 
     def run_tolerancing(
-        self, monte_carlo_runs: int = 20, timeout_seconds: float = 30.0
+        self, monte_carlo_runs: int = 20, timeout_seconds: float = 30.0, save_report: bool = False
     ) -> dict[str, Any]:
         operation = "run_tolerancing"
         runs = int(monte_carlo_runs)
@@ -393,6 +361,8 @@ class OptimizationTolerancingOperations:
                 operation, f"monte_carlo_runs must be between 1 and {_MAX_TOLERANCE_RUNS}"
             )
         timeout = _bounded_timeout(float(timeout_seconds), operation, allow_zero=False)
+        if save_report and not Path(str(self._system().SystemFile)).is_file():
+            raise BackendError(operation, "save the lens before requesting a tolerance report")
         tool = self._tools().OpenTolerancing()
         if tool is None:
             raise BackendError(operation, "OpenTolerancing returned no tool")
@@ -406,9 +376,17 @@ class OptimizationTolerancingOperations:
             tool.CriterionField = enum_member(namespace.CriterionFields, "UserDefined")
             tool.NumberOfRuns = runs
             tool.NumberToSave = 0
+            if save_report:
+                tool.OutputFile = f"tolerance-{uuid4().hex}.txt"
             if hasattr(tool, "OpenDataViewer"):
                 tool.OpenDataViewer = False
             run_status = _run_tool(tool, operation, timeout)
+            if save_report and enum_name(run_status) == "Completed":
+                report = Path(str(tool.ResultFilename))
+                if not report.is_file() or not report.stat().st_size:
+                    raise BackendError(
+                        operation, "OpticStudio did not produce the requested report"
+                    )
             return _tool_result(
                 tool,
                 run_status=enum_name(run_status),
@@ -422,10 +400,16 @@ class OptimizationTolerancingOperations:
             _finish_tool(tool, cancel=True)
 
 
-def build_operation_map(require_system: Accessor, api: Accessor) -> dict[str, Operation]:
+def build_operation_map(
+    require_system: Accessor, api: Accessor, bounded: BoundedOptimization | None = None
+) -> dict[str, Operation]:
+    bounded = bounded or BoundedOptimization(require_system, api)
     ops = OptimizationTolerancingOperations(require_system, api)
     return {
-        "get_variables": ops.get_variables,
+        "get_variables": bounded.get_variables,
+        "set_variable_constraints": bounded.set_variable_constraints,
+        "constrained_optimize": bounded.constrained_optimize,
+        "multistart_optimize": bounded.multistart_optimize,
         "quick_focus": ops.quick_focus,
         "optimize": ops.optimize,
         "global_search": ops.global_search,

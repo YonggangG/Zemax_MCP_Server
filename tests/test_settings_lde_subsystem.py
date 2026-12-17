@@ -151,8 +151,8 @@ class Cell:
 
 class SurfaceData:
     def __init__(self) -> None:
-        self.even = {index: 0.0 for index in range(1, 9)}
-        self.even_cells = {index: Cell() for index in range(1, 9)}
+        self.even = {order: 0.0 for order in range(2, 17, 2)}
+        self.even_cells = {order: Cell() for order in range(2, 17, 2)}
         self.extra: dict[int, float] = {}
 
     def SetNthEvenOrderTerm(self, index: int, value: float) -> None:

@@ -1,0 +1,62 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_get_variables": {
+      "count": 9,
+      "first_column": "Radius"
+    },
+    "zemax_global_search": {
+      "after": 0.005508431081088644,
+      "before": 0.005508431081088644,
+      "native_status": "TimedOut",
+      "reopened_merit": 0.005508431081088644,
+      "solutions": 10,
+      "stopped_at_limit": true,
+      "systems": 8845
+    },
+    "zemax_hammer": {
+      "after": 0.00535529643464173,
+      "before": 0.005508431081088644,
+      "systems": 395
+    },
+    "zemax_optimize": {
+      "after": 0.005400781422803008,
+      "before": 0.005508431081088644,
+      "targets": 84
+    },
+    "zemax_quick_focus": {
+      "rms_after": 11.998254706235672,
+      "rms_before": 146.26034497689164
+    },
+    "zemax_run_tolerancing": {
+      "completed_trials": 2,
+      "criterion_values": [
+        0.0224054,
+        0.03054074
+      ]
+    },
+    "zemax_tde_summary": {
+      "operands": 78,
+      "types": [
+        "COMP",
+        "TEDX",
+        "TEDY",
+        "TETX",
+        "TETY",
+        "TFRN",
+        "TIRX",
+        "TIRY",
+        "TRAD",
+        "TSDX",
+        "TSDY",
+        "TTHI",
+        "TWAV"
+      ]
+    },
+    "zemax_tolerance_wizard": {
+      "operands": 78
+    }
+  },
+  "version": "250115"
+}

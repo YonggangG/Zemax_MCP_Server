@@ -1,0 +1,59 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_constrained_optimize": {
+      "final_merit": 3.0,
+      "initial_merit": 6.0,
+      "thickness": 7.0
+    },
+    "zemax_forbes_merit_function": {
+      "configurations": 2,
+      "merit": 18.728320444250507,
+      "opdc_rows": 24,
+      "weight_sum": 1.0
+    },
+    "zemax_info": {
+      "mode": "standalone",
+      "opticstudio_version": "250115",
+      "ownership": "owned"
+    },
+    "zemax_merit_wizard": {
+      "spot_rows": 41
+    },
+    "zemax_multistart_optimize": {
+      "best_merit": 3.0,
+      "glass_trials": 2,
+      "material_restored": true,
+      "resumed": true,
+      "stale_resume_rejected": true
+    },
+    "zemax_multistart_status": {
+      "in_progress": 1
+    },
+    "zemax_multistart_stop": {
+      "state": "stopped",
+      "trials": 1
+    },
+    "zemax_operand_help": {
+      "mnemonic": "EFFL",
+      "wave_parameter": "int2"
+    },
+    "zemax_optimization_wizard": {
+      "wavefront_rows_added": 13
+    },
+    "zemax_search_operands": {
+      "matches": [
+        "EFFL",
+        "EFLA"
+      ]
+    },
+    "zemax_set_variable_constraints": {
+      "bounds": [
+        2,
+        7
+      ],
+      "column": "Thickness"
+    }
+  }
+}

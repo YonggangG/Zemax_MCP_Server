@@ -18,7 +18,7 @@ The manifest is intended to include:
 
 Each tool entry includes its name, description, category, backend operation, input schema, source provenance, and `implementationStatus`.
 
-At the current development snapshot, the generated catalog reports **143 tools** in 13 categories: advanced (1), advanced-analysis (8), analysis (21), configuration (10), glass (6), lifecycle (9), merit (11), non-sequential (23), optimization (10), sequential (16), settings (23), tolerancing (3), and xdat (2). The production dispatcher exposes 131 public handlers, and the MCP server also advertises 3 resources and 3 prompts. Live stdio evidence against OpticStudio 2025 R1.01 verifies 34 tools; 97 other production handlers have offline-only evidence, 11 catalog entries remain scaffolded, and `zemax_eval` is intentionally unsupported. See `live-test-report.md` and the source-generated `tool-coverage.json` for exact lists and evidence. Run `uv run zemax-mcp report --check` to prevent report drift.
+The catalog reports **145 tools** in 13 categories: advanced (1), advanced-analysis (8), analysis (21), configuration (10), glass (6), lifecycle (11), merit (11), non-sequential (23), optimization (10), sequential (16), settings (23), tolerancing (3), and xdat (2). The dispatcher and session expose 144 public handlers. See the [optimization and lookup results](optimization-live-results.json) for the last 11 implementations. MCP also advertises 3 resources and 3 prompts. The two new lifecycle tools, `zemax_create_zar` and `zemax_restore_zar`, have [standalone round-trip results](zar-live-results.json). See `live-test-report.md` and `tool-coverage.json` for the complete inventory. Run `uv run zemax-mcp report --check` to prevent report drift.
 
 ## Status model
 
@@ -75,4 +75,4 @@ live-verified: <generated>
 unsupported: <generated>
 ```
 
-The current source-derived counts are `live-verified: 34`, `offline-implemented: 97`, `scaffolded: 11`, and `unsupported: 1`. Documentation must still avoid phrases such as “all tools work,” “fully validated,” or “production ready”; only the tools named in the recorded core and batch evidence have live verification.
+The current source-derived counts are `live-verified: 144`, `offline-implemented: 0`, `scaffolded: 0`, and `unsupported: 1`. The [97-tool standalone run](../live-test-report.md) adds five [sanitized result files](live-inventory/) to the earlier 47 records by tool. Verification covers the specific scenarios in each record, not all modes or parameter combinations. Global Search was verified for a bounded run, cancellation and reopening a saved solution, not convergence.

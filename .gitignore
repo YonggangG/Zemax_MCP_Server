@@ -29,6 +29,12 @@ logs/
 output/
 live-output/
 
+# Local screenshots and sample analysis outputs
+/docs/cherryStudio_MCP_Setting_Example.png
+/double_gauss_*
+/zemax_mcp_tools.txt
+/zemax_mcp_spot_test.py
+
 # Local generated reports
 coverage-report.md
 offline-test-report.md
@@ -39,6 +45,7 @@ offline-test-report.md
 *.[zZ][oO][sS]
 *.[zZ][dD][aA]
 *.[zZ][rR][dD]
+*.[zZ][aA][rR]
 *.[aA][gG][fF]
 *.[mM][fF]
 *.[dD][dD][pP]

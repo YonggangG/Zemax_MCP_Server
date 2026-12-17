@@ -25,7 +25,7 @@ The roadmap is evidence-driven. Catalog parity, offline implementation, and live
 - Implement multi-configuration and merit-function operations.
 - Implement analysis families: spot, ray/OPD fans, MTF, encircled energy, aberrations, illumination, color, field curvature, and distortion.
 - Implement glass catalog discovery, filtering, and export without redistributing catalogs.
-- Implement optimization, constrained optimization, multistart, global search, and Hammer wrappers with cancellation and time bounds.
+- Expand the [custom optimizer](optimization.md) beyond continuous sequential LDE variables and test additional substitution catalogs and multi-configuration cases.
 - Implement non-sequential-component operations represented by the union catalog.
 - Keep advanced real operations explicit when unsupported rather than adding speculative ZOS-API calls.
 

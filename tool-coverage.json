@@ -1,6 +1,6 @@
 {
   "capabilities": {
-    "productionHandlerCount": 131,
+    "productionHandlerCount": 144,
     "productionTools": [
       "zemax_add_configuration_operand",
       "zemax_add_material_catalog",
@@ -12,6 +12,8 @@
       "zemax_chromatic_focal_shift",
       "zemax_close_file",
       "zemax_connect",
+      "zemax_constrained_optimize",
+      "zemax_create_zar",
       "zemax_delete_configuration_operand",
       "zemax_design_lockdown",
       "zemax_diffraction_encircled_energy",
@@ -23,6 +25,7 @@
       "zemax_fft_psf",
       "zemax_field_curvature_distortion",
       "zemax_filter_glasses",
+      "zemax_forbes_merit_function",
       "zemax_geometric_encircled_energy",
       "zemax_geometric_image_analysis",
       "zemax_geometric_mtf",
@@ -50,6 +53,7 @@
       "zemax_hammer",
       "zemax_huygens_mtf",
       "zemax_huygens_psf",
+      "zemax_info",
       "zemax_lateral_color",
       "zemax_lde_insert_surface",
       "zemax_lde_set_surface",
@@ -61,6 +65,10 @@
       "zemax_mce_add_operand",
       "zemax_mce_summary",
       "zemax_merit_value",
+      "zemax_merit_wizard",
+      "zemax_multistart_optimize",
+      "zemax_multistart_status",
+      "zemax_multistart_stop",
       "zemax_new_system",
       "zemax_nsc_add_object",
       "zemax_nsc_clear_detectors",
@@ -85,6 +93,8 @@
       "zemax_nsc_summary",
       "zemax_opd_fan",
       "zemax_open_file",
+      "zemax_operand_help",
+      "zemax_optimization_wizard",
       "zemax_optimize",
       "zemax_pop",
       "zemax_pupil_aberration_fan",
@@ -96,12 +106,14 @@
       "zemax_remove_operand",
       "zemax_remove_surface",
       "zemax_restart",
+      "zemax_restore_zar",
       "zemax_rms_spot",
       "zemax_run_analysis",
       "zemax_run_tolerancing",
       "zemax_save_file",
       "zemax_save_merit_function_file",
       "zemax_scale_lens",
+      "zemax_search_operands",
       "zemax_seidel_coefficients",
       "zemax_set_afocal_mode",
       "zemax_set_aperture",
@@ -125,6 +137,7 @@
       "zemax_set_system_units",
       "zemax_set_title_notes",
       "zemax_set_variable",
+      "zemax_set_variable_constraints",
       "zemax_set_wavelengths",
       "zemax_spot_diagram",
       "zemax_spot_rms",
@@ -134,23 +147,10 @@
       "zemax_zrd_read",
       "zemax_zrd_summary"
     ],
-    "scaffoldedRemainderCount": 11,
-    "scaffoldedTools": [
-      "zemax_constrained_optimize",
-      "zemax_forbes_merit_function",
-      "zemax_info",
-      "zemax_merit_wizard",
-      "zemax_multistart_optimize",
-      "zemax_multistart_status",
-      "zemax_multistart_stop",
-      "zemax_operand_help",
-      "zemax_optimization_wizard",
-      "zemax_search_operands",
-      "zemax_set_variable_constraints"
-    ],
+    "scaffoldedRemainderCount": 0,
+    "scaffoldedTools": [],
     "statuses": {
-      "production": 131,
-      "scaffolded": 11,
+      "production": 144,
       "unsupported": 1
     },
     "unsupportedCount": 1,
@@ -164,7 +164,7 @@
     "analysis": 21,
     "configuration": 10,
     "glass": 6,
-    "lifecycle": 9,
+    "lifecycle": 11,
     "merit": 11,
     "non-sequential": 23,
     "optimization": 10,
@@ -213,40 +213,150 @@
     }
   },
   "evidence": {
-    "liveCoreRepresentativeCount": 34,
+    "liveCoreRepresentativeCount": 144,
     "liveVerifiedTools": [
+      "zemax_add_configuration_operand",
       "zemax_add_material_catalog",
+      "zemax_add_operand",
       "zemax_add_surface",
+      "zemax_analysis_series",
+      "zemax_batch_ray_trace",
+      "zemax_cardinal_points",
+      "zemax_chromatic_focal_shift",
       "zemax_close_file",
       "zemax_connect",
+      "zemax_constrained_optimize",
+      "zemax_create_zar",
+      "zemax_delete_configuration_operand",
       "zemax_design_lockdown",
+      "zemax_diffraction_encircled_energy",
       "zemax_disconnect",
+      "zemax_export_analysis",
+      "zemax_export_glass_catalog",
+      "zemax_fft_mtf",
+      "zemax_fft_mtf_vs_field",
+      "zemax_fft_psf",
+      "zemax_field_curvature_distortion",
+      "zemax_filter_glasses",
+      "zemax_forbes_merit_function",
+      "zemax_geometric_encircled_energy",
+      "zemax_geometric_image_analysis",
+      "zemax_geometric_mtf",
+      "zemax_geometric_mtf_vs_field",
+      "zemax_get_afocal_mode",
+      "zemax_get_apodization",
+      "zemax_get_aspheric_surface",
+      "zemax_get_clear_semi_diameter_margin",
+      "zemax_get_configuration",
+      "zemax_get_configuration_operands",
+      "zemax_get_extra_data",
+      "zemax_get_glass_catalogs",
+      "zemax_get_glasses",
+      "zemax_get_merit_function",
+      "zemax_get_mtf_units",
       "zemax_get_polarization",
+      "zemax_get_ray_aiming",
       "zemax_get_surface",
+      "zemax_get_surface_solves",
       "zemax_get_system",
       "zemax_get_system_units",
       "zemax_get_title_notes",
+      "zemax_get_variables",
+      "zemax_global_search",
+      "zemax_hammer",
       "zemax_huygens_mtf",
+      "zemax_huygens_psf",
+      "zemax_info",
+      "zemax_lateral_color",
+      "zemax_lde_insert_surface",
+      "zemax_lde_set_surface",
+      "zemax_lde_summary",
+      "zemax_list_surface_types",
+      "zemax_load_merit_function_file",
+      "zemax_longitudinal_aberration",
+      "zemax_mce_add_config",
+      "zemax_mce_add_operand",
+      "zemax_mce_summary",
+      "zemax_merit_value",
+      "zemax_merit_wizard",
+      "zemax_multistart_optimize",
+      "zemax_multistart_status",
+      "zemax_multistart_stop",
       "zemax_new_system",
+      "zemax_nsc_add_object",
+      "zemax_nsc_clear_detectors",
+      "zemax_nsc_convert_to_nonsequential",
+      "zemax_nsc_convert_to_sequential",
+      "zemax_nsc_detector_data",
+      "zemax_nsc_detector_pixel",
       "zemax_nsc_detector_viewer",
+      "zemax_nsc_get_object",
+      "zemax_nsc_get_object_parameter",
       "zemax_nsc_get_source_spectrum",
+      "zemax_nsc_insert_object",
       "zemax_nsc_load_detector",
       "zemax_nsc_polar_detector_data",
       "zemax_nsc_polar_detector_pixel",
+      "zemax_nsc_ray_trace",
+      "zemax_nsc_remove_object",
       "zemax_nsc_save_detector",
+      "zemax_nsc_set_object",
+      "zemax_nsc_set_object_parameter",
       "zemax_nsc_set_source_spectrum",
+      "zemax_nsc_summary",
+      "zemax_opd_fan",
       "zemax_open_file",
+      "zemax_operand_help",
+      "zemax_optimization_wizard",
+      "zemax_optimize",
+      "zemax_pop",
+      "zemax_pupil_aberration_fan",
+      "zemax_quick_focus",
+      "zemax_ray_fan",
       "zemax_ray_trace",
+      "zemax_relative_illumination",
       "zemax_remove_material_catalog",
+      "zemax_remove_operand",
+      "zemax_remove_surface",
       "zemax_restart",
+      "zemax_restore_zar",
       "zemax_rms_spot",
+      "zemax_run_analysis",
+      "zemax_run_tolerancing",
       "zemax_save_file",
+      "zemax_save_merit_function_file",
       "zemax_scale_lens",
+      "zemax_search_operands",
+      "zemax_seidel_coefficients",
+      "zemax_set_afocal_mode",
+      "zemax_set_aperture",
+      "zemax_set_apodization",
+      "zemax_set_aspheric_surface",
+      "zemax_set_clear_semi_diameter_margin",
+      "zemax_set_configuration_operand_value",
+      "zemax_set_current_configuration",
+      "zemax_set_extra_data",
+      "zemax_set_fields",
+      "zemax_set_mtf_units",
+      "zemax_set_number_of_configurations",
+      "zemax_set_number_of_fields",
+      "zemax_set_number_of_wavelengths",
       "zemax_set_polarization",
+      "zemax_set_ray_aiming",
       "zemax_set_surface",
+      "zemax_set_surface_parameter",
+      "zemax_set_surface_solve",
+      "zemax_set_surface_type",
       "zemax_set_system_units",
       "zemax_set_title_notes",
+      "zemax_set_variable",
+      "zemax_set_variable_constraints",
+      "zemax_set_wavelengths",
+      "zemax_spot_diagram",
+      "zemax_spot_rms",
       "zemax_status",
+      "zemax_tde_summary",
+      "zemax_tolerance_wizard",
       "zemax_zrd_read",
       "zemax_zrd_summary"
     ],
@@ -357,31 +467,243 @@
           "zemax_zrd_read",
           "zemax_zrd_summary"
         ]
+      },
+      {
+        "artifactPath": "docs/zar-live-results.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-zar-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_create_zar",
+          "zemax_restore_zar"
+        ]
+      },
+      {
+        "artifactPath": "docs/optimization-live-results.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-optimization-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_constrained_optimize",
+          "zemax_forbes_merit_function",
+          "zemax_info",
+          "zemax_merit_wizard",
+          "zemax_multistart_optimize",
+          "zemax_multistart_status",
+          "zemax_multistart_stop",
+          "zemax_operand_help",
+          "zemax_optimization_wizard",
+          "zemax_search_operands",
+          "zemax_set_variable_constraints"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/analysis.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_analysis_series",
+          "zemax_batch_ray_trace",
+          "zemax_cardinal_points",
+          "zemax_chromatic_focal_shift",
+          "zemax_diffraction_encircled_energy",
+          "zemax_export_analysis",
+          "zemax_fft_mtf",
+          "zemax_fft_mtf_vs_field",
+          "zemax_fft_psf",
+          "zemax_field_curvature_distortion",
+          "zemax_geometric_encircled_energy",
+          "zemax_geometric_image_analysis",
+          "zemax_geometric_mtf",
+          "zemax_geometric_mtf_vs_field",
+          "zemax_huygens_psf",
+          "zemax_lateral_color",
+          "zemax_longitudinal_aberration",
+          "zemax_opd_fan",
+          "zemax_pop",
+          "zemax_pupil_aberration_fan",
+          "zemax_ray_fan",
+          "zemax_relative_illumination",
+          "zemax_run_analysis",
+          "zemax_seidel_coefficients",
+          "zemax_spot_diagram",
+          "zemax_spot_rms"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/native.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_get_variables",
+          "zemax_global_search",
+          "zemax_hammer",
+          "zemax_optimize",
+          "zemax_quick_focus",
+          "zemax_run_tolerancing",
+          "zemax_tde_summary",
+          "zemax_tolerance_wizard"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/nsc.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_nsc_add_object",
+          "zemax_nsc_clear_detectors",
+          "zemax_nsc_convert_to_nonsequential",
+          "zemax_nsc_convert_to_sequential",
+          "zemax_nsc_detector_data",
+          "zemax_nsc_detector_pixel",
+          "zemax_nsc_get_object",
+          "zemax_nsc_get_object_parameter",
+          "zemax_nsc_insert_object",
+          "zemax_nsc_ray_trace",
+          "zemax_nsc_remove_object",
+          "zemax_nsc_set_object",
+          "zemax_nsc_set_object_parameter",
+          "zemax_nsc_summary"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/settings.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_get_afocal_mode",
+          "zemax_get_apodization",
+          "zemax_get_aspheric_surface",
+          "zemax_get_clear_semi_diameter_margin",
+          "zemax_get_extra_data",
+          "zemax_get_mtf_units",
+          "zemax_get_ray_aiming",
+          "zemax_get_surface_solves",
+          "zemax_lde_insert_surface",
+          "zemax_lde_set_surface",
+          "zemax_lde_summary",
+          "zemax_list_surface_types",
+          "zemax_remove_surface",
+          "zemax_set_afocal_mode",
+          "zemax_set_aperture",
+          "zemax_set_apodization",
+          "zemax_set_aspheric_surface",
+          "zemax_set_clear_semi_diameter_margin",
+          "zemax_set_extra_data",
+          "zemax_set_fields",
+          "zemax_set_mtf_units",
+          "zemax_set_number_of_fields",
+          "zemax_set_number_of_wavelengths",
+          "zemax_set_ray_aiming",
+          "zemax_set_surface_parameter",
+          "zemax_set_surface_solve",
+          "zemax_set_surface_type",
+          "zemax_set_variable",
+          "zemax_set_wavelengths"
+        ]
+      },
+      {
+        "artifactPath": "docs/live-inventory/editors.json",
+        "environment": {
+          "connectionMode": "standalone",
+          "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+          "os": "Windows 11 Pro x64",
+          "python": "3.11.3 x64",
+          "transport": "stdio"
+        },
+        "id": "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16",
+        "reportPath": "live-test-report.md",
+        "testedOn": "2026-12-16",
+        "tools": [
+          "zemax_add_configuration_operand",
+          "zemax_add_operand",
+          "zemax_delete_configuration_operand",
+          "zemax_export_glass_catalog",
+          "zemax_filter_glasses",
+          "zemax_get_configuration",
+          "zemax_get_configuration_operands",
+          "zemax_get_glass_catalogs",
+          "zemax_get_glasses",
+          "zemax_get_merit_function",
+          "zemax_load_merit_function_file",
+          "zemax_mce_add_config",
+          "zemax_mce_add_operand",
+          "zemax_mce_summary",
+          "zemax_merit_value",
+          "zemax_remove_operand",
+          "zemax_save_merit_function_file",
+          "zemax_set_configuration_operand_value",
+          "zemax_set_current_configuration",
+          "zemax_set_number_of_configurations"
+        ]
       }
     ],
     "statuses": {
-      "live-verified": 34,
-      "none": 12,
-      "offline-only": 97
+      "live-verified": 144,
+      "none": 1
     }
   },
   "implementationStatuses": {
-    "live-verified": 34,
-    "offline-implemented": 97,
-    "scaffolded": 11,
+    "live-verified": 144,
     "unsupported": 1
   },
   "name": "zemax-mcp",
-  "toolCount": 143,
+  "toolCount": 145,
   "tools": [
     {
       "aliases": [],
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Add an MCE operand.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -391,7 +713,7 @@
             "type": "integer"
           },
           "operandType": {
-            "description": "THIC, CURV, CONI, PRAM, MOFF, and so on",
+            "description": "THIC, CRVT, CONN, PRAM, MOFF, and so on",
             "type": "string"
           },
           "param1": {
@@ -454,9 +776,11 @@
       "capabilityStatus": "production",
       "category": "merit",
       "description": "Add an optimization operand to the merit function.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -579,9 +903,11 @@
       "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Run an arbitrary series analysis and return decimated curves.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -612,9 +938,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Trace a batch of normalized sequential rays.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -662,9 +990,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate focal lengths, principal planes, and other cardinal points.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -689,9 +1019,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate longitudinal chromatic focal shift versus wavelength.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -776,12 +1108,14 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "optimization",
-      "description": "Run the custom bound-constrained Levenberg-Marquardt optimizer.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "description": "Run projected LM on continuous sequential LDE variables; edits the in-memory design.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -819,17 +1153,58 @@
       "operation": "constrained_optimize",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "lifecycle",
+      "description": "Archive the saved, unmodified non-project lens as a new OpticStudio .zar file.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-zar-2026-12-16"
       ],
-      "unsupportedReason": "No existing pure bound-constrained optimizer service is present in this codebase, and the installed ZOS-API exposes only native local/global/Hammer tools. A numerical optimizer was not invented without a verified variable-vector and rollback contract."
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "New absolute .zar path in an existing folder; no overwrite",
+            "type": "string"
+          },
+          "timeoutSeconds": {
+            "default": 60,
+            "description": "Async tools only: wait (0, 300] seconds; sync calls block",
+            "type": "number"
+          },
+          "useDataCompression": {
+            "default": true,
+            "description": "Use OpticStudio archive compression",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "filePath"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_create_zar",
+      "operation": "create_zar",
+      "provenance": [
+        "compatibility-union"
+      ]
     },
     {
       "aliases": [],
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Delete an MCE operand row.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -915,9 +1290,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate FFT diffraction encircled energy versus radius.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1006,9 +1383,11 @@
       "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Export an analysis result as text, bitmap, or structured data.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1044,9 +1423,11 @@
       "capabilityStatus": "production",
       "category": "glass",
       "description": "Export filtered glasses to a new AGF catalog.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1167,9 +1548,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate diffraction FFT MTF curves for all fields.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1205,9 +1588,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate polychromatic FFT MTF versus Y field for up to six frequencies.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1262,9 +1647,11 @@
       "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Calculate a diffraction FFT point-spread function.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1304,9 +1691,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate tangential/sagittal field curvature and distortion.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1331,9 +1720,11 @@
       "capabilityStatus": "production",
       "category": "glass",
       "description": "Filter glasses by preferred state, optical coordinates, cost, TCE, coverage, and melt frequency.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1442,12 +1833,14 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "merit",
-      "description": "Build explicit OPD operands using Forbes 1988 Gaussian quadrature sampling.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "description": "Build explicit Forbes OPD samples. Replaces existing merit rows by default.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1517,9 +1910,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate ray-based geometric encircled energy versus radius.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1564,9 +1959,11 @@
       "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Run geometric image analysis and return/export the image grid.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1609,9 +2006,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate geometric MTF curves for all fields.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1646,9 +2045,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate geometric MTF versus field for up to six frequencies.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1698,9 +2099,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Get the sequential afocal-mode setting.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -1719,9 +2122,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Get aperture apodization settings.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -1740,9 +2145,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Get Even Asphere conic and alpha1-alpha8 coefficients.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1768,9 +2175,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Get the clear semi-diameter margin.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -1789,9 +2198,11 @@
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Get number of configurations and current configuration.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -1810,9 +2221,11 @@
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Get MCE operands and values across configurations.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1842,9 +2255,11 @@
       "capabilityStatus": "production",
       "category": "xdat",
       "description": "Read surface Extra Data (XDAT) values.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1880,9 +2295,11 @@
       "capabilityStatus": "production",
       "category": "glass",
       "description": "List glass catalog names installed in Glasscat.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -1901,9 +2318,11 @@
       "capabilityStatus": "production",
       "category": "glass",
       "description": "List glasses and optical/manufacturing properties from catalogs.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1929,9 +2348,11 @@
       "capabilityStatus": "production",
       "category": "merit",
       "description": "Retrieve merit-function operands and optional calculated values.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1966,9 +2387,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Get MTF spatial-frequency units.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2010,9 +2433,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Get the ray-aiming setting.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2061,9 +2486,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Get solve, pickup, and variable states for all surface properties.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2174,9 +2601,11 @@
       "capabilityStatus": "production",
       "category": "optimization",
       "description": "Scan the system for optimization variables and constraint states.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2195,9 +2624,11 @@
       "capabilityStatus": "production",
       "category": "optimization",
       "description": "Run native global optimization with optional glass substitution.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2237,9 +2668,11 @@
       "capabilityStatus": "production",
       "category": "optimization",
       "description": "Run native Hammer optimization.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2354,9 +2787,11 @@
       "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Calculate a Huygens point-spread function.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2393,12 +2828,14 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "lifecycle",
       "description": "Report the current session and optical-system information.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2417,9 +2854,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate lateral color versus field.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2438,9 +2877,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Insert a surface at a zero-based LDE position.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2466,9 +2907,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Legacy wrapper for editing common surface properties.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2514,9 +2957,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Return a compact sequential Lens Data Editor prescription.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2535,9 +2980,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "List surface types supported by the installed OpticStudio build.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2556,9 +3003,11 @@
       "capabilityStatus": "production",
       "category": "merit",
       "description": "Load a .MF merit-function file.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2584,9 +3033,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate longitudinal aberration versus pupil position.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2605,9 +3056,11 @@
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Legacy wrapper to append a configuration.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2632,9 +3085,11 @@
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Legacy wrapper to append an MCE operand.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2672,9 +3127,11 @@
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Legacy compact MCE summary.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2693,9 +3150,11 @@
       "capabilityStatus": "production",
       "category": "merit",
       "description": "Calculate the current merit-function value.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2711,18 +3170,20 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "merit",
-      "description": "Legacy merit-function wizard wrapper.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "description": "Legacy sequential merit wizard; replaces existing merit rows.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "optimizationGoal": {
             "default": "RMS_Spot",
-            "description": "Informational goal",
+            "description": "RMS_Spot, RMS_Wavefront, RMS_Angular or PTV",
             "type": "string"
           }
         },
@@ -2738,12 +3199,14 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "optimization",
-      "description": "Start non-blocking randomized multistart constrained optimization.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "description": "Start standalone multistart LM. Poll status for completion or errors. Does not save.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2816,17 +3279,18 @@
       "operation": "multistart_optimize",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
-      ],
-      "unsupportedReason": "No existing pure multistart service is present; safely implementing it requires the same verified variable-vector, hard-bound, cancellation, and rollback contracts as the constrained optimizer."
+      ]
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "optimization",
       "description": "Poll multistart progress without blocking.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2838,17 +3302,18 @@
       "operation": "multistart_status",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
-      ],
-      "unsupportedReason": "Multistart execution is intentionally not started, so there is no truthful background job state to report."
+      ]
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "optimization",
       "description": "Request graceful stop of multistart optimization.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2860,8 +3325,7 @@
       "operation": "multistart_stop",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
-      ],
-      "unsupportedReason": "Multistart execution is intentionally not started, so there is no background job to stop."
+      ]
     },
     {
       "aliases": [],
@@ -2898,9 +3362,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Append a non-sequential object.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2928,9 +3394,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Clear all or one non-sequential detector.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2955,9 +3423,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Convert or make the current optical system non-sequential.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -2976,9 +3446,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Convert an eligible NSC group to sequential mode.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3006,9 +3478,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Read full detector data and aggregate statistics.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3057,9 +3531,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Read one detector pixel or aggregate index.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3166,9 +3642,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Get a non-sequential object and its common/type-specific data.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3194,9 +3672,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Get a type-specific NSC object parameter.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3257,9 +3737,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Insert a non-sequential object.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3409,9 +3891,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Run a non-sequential ray trace.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3481,9 +3965,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Remove a non-sequential object.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3549,9 +4035,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Set common placement, material, comment, and reference properties of an NSC object.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3617,9 +4105,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "Set a type-specific NSC object parameter.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3696,9 +4186,11 @@
       "capabilityStatus": "production",
       "category": "non-sequential",
       "description": "List non-sequential objects and common properties.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-nsc-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -3718,9 +4210,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate optical-path-difference fans for all fields and wavelengths.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -3769,12 +4263,14 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "merit",
-      "description": "Get detailed documentation for an optimization operand.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "description": "Look up an installed merit operand; detailed help available for curated terms.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3797,12 +4293,14 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "merit",
-      "description": "Construct a merit function using Optimization Wizard criteria.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "description": "Run the native sequential merit wizard. Replaces existing rows by default.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3865,7 +4363,7 @@
           },
           "wavelength": {
             "default": 0,
-            "description": "0 for polychromatic",
+            "description": "Native wizard: only 0 (all wavelengths)",
             "type": "integer"
           }
         },
@@ -3884,9 +4382,11 @@
       "capabilityStatus": "production",
       "category": "optimization",
       "description": "Run native local optimization.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3926,9 +4426,11 @@
       "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Run Physical Optics Propagation (POP).",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3997,9 +4499,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate entrance-pupil aberration fans.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -4018,9 +4522,11 @@
       "capabilityStatus": "production",
       "category": "optimization",
       "description": "Run Quick Focus to adjust back focal distance.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4050,9 +4556,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate transverse ray aberration fans for all fields and wavelengths.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -4125,9 +4633,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate relative illumination and effective F-number versus field.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -4176,9 +4686,11 @@
       "capabilityStatus": "production",
       "category": "merit",
       "description": "Remove a merit-function operand.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4204,9 +4716,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Remove a sequential surface.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4248,6 +4762,46 @@
       "operation": "restart",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
+      ]
+    },
+    {
+      "aliases": [],
+      "capabilityStatus": "production",
+      "category": "lifecycle",
+      "description": "Restore a trusted .zar into an isolated lens project without opening it in the active system. Standalone only. Returns restored lens paths.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-zar-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filePath": {
+            "description": "Absolute path to an existing trusted .zar archive",
+            "type": "string"
+          },
+          "outputFolder": {
+            "description": "Absolute path to a new or empty folder; no overwrite",
+            "type": "string"
+          },
+          "timeoutSeconds": {
+            "default": 60,
+            "description": "Async tools only: wait (0, 300] seconds; sync calls block",
+            "type": "number"
+          }
+        },
+        "required": [
+          "filePath",
+          "outputFolder"
+        ],
+        "type": "object"
+      },
+      "metadata": {},
+      "name": "zemax_restore_zar",
+      "operation": "restore_zar",
+      "provenance": [
+        "compatibility-union"
       ]
     },
     {
@@ -4309,9 +4863,11 @@
       "capabilityStatus": "production",
       "category": "advanced-analysis",
       "description": "Run an arbitrary AnalysisIDM by name and extract sample results.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4337,9 +4893,11 @@
       "capabilityStatus": "production",
       "category": "tolerancing",
       "description": "Run bounded Monte Carlo tolerancing.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4347,6 +4905,11 @@
             "default": 20,
             "description": "Number of Monte Carlo runs (1-100)",
             "type": "integer"
+          },
+          "saveReport": {
+            "default": false,
+            "description": "Write a uniquely named report beside the saved lens",
+            "type": "boolean"
           },
           "timeoutSeconds": {
             "default": 30,
@@ -4402,9 +4965,11 @@
       "capabilityStatus": "production",
       "category": "merit",
       "description": "Save the merit function to a .MF file.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4488,12 +5053,14 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "merit",
       "description": "Search operand names and descriptions.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4528,9 +5095,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate third-order Seidel and chromatic aberration coefficients.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4555,9 +5124,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Enable or disable sequential afocal mode.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4583,9 +5154,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Set the system aperture type and value.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4617,9 +5190,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Set aperture apodization type and factor.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4650,9 +5225,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Convert to Even Asphere and set conic and alpha coefficients.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4750,9 +5327,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Set the clear semi-diameter margin.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4778,9 +5357,11 @@
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Set a value or pickup solve for one configuration operand cell.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4829,9 +5410,11 @@
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Set the active configuration.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4857,9 +5440,11 @@
       "capabilityStatus": "production",
       "category": "xdat",
       "description": "Set one or more surface Extra Data (XDAT) values.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4908,9 +5493,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Set all field points and the field coordinate type.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4974,9 +5561,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Set MTF spatial-frequency units.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5002,9 +5591,11 @@
       "capabilityStatus": "production",
       "category": "configuration",
       "description": "Set the number of configurations.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-editors-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5030,9 +5621,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Set the number of field rows.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5058,9 +5651,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Set the number of wavelength rows.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5143,9 +5738,11 @@
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Set ray aiming to Off, Paraxial, or Real.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5254,9 +5851,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Set a type-specific surface parameter.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5292,9 +5891,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Set the solve type for a surface property.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5388,9 +5989,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Change a surface to a named Zemax surface type.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5493,9 +6096,11 @@
       "capabilityStatus": "production",
       "category": "sequential",
       "description": "Legacy wrapper to make a surface cell variable.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5528,12 +6133,14 @@
     },
     {
       "aliases": [],
-      "capabilityStatus": "scaffolded",
+      "capabilityStatus": "production",
       "category": "optimization",
-      "description": "Set hard min/max constraints on optimization variables.",
-      "evidence": [],
-      "evidenceStatus": "none",
-      "implementationStatus": "scaffolded",
+      "description": "Set session LDE bounds for Python constrained and multistart optimization only.",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-optimization-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5578,22 +6185,22 @@
       "operation": "set_variable_constraints",
       "provenance": [
         "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
-      ],
-      "unsupportedReason": "OpticStudio 2025 R1.01 exposes variable solves but no public ZOS-API method for per-variable hard bounds. Native optimization must use merit-function boundary operands instead, so this mutating compatibility tool is not emulated."
+      ]
     },
     {
       "aliases": [],
       "capabilityStatus": "production",
       "category": "settings",
       "description": "Replace wavelength definitions and select the primary wavelength.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-settings-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "primary": {
-            "default": 1,
             "description": "Legacy one-based primary wavelength",
             "type": "integer"
           },
@@ -5648,9 +6255,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Calculate spot-size analysis for one field.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -5685,9 +6294,11 @@
       "capabilityStatus": "production",
       "category": "analysis",
       "description": "Legacy RMS spot radius analysis for every field.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-analysis-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -5729,9 +6340,11 @@
       "capabilityStatus": "production",
       "category": "tolerancing",
       "description": "Return tolerance operands and bounds.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -5750,9 +6363,11 @@
       "capabilityStatus": "production",
       "category": "tolerancing",
       "description": "Populate default sequential tolerances.",
-      "evidence": [],
-      "evidenceStatus": "offline-only",
-      "implementationStatus": "offline-implemented",
+      "evidence": [
+        "opticstudio-2025-r1.01-stdio-inventory-native-2026-12-16"
+      ],
+      "evidenceStatus": "live-verified",
+      "implementationStatus": "live-verified",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {},
@@ -5855,5 +6470,5 @@
       ]
     }
   ],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
