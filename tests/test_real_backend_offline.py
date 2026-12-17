@@ -139,7 +139,7 @@ def backend(tmp_path: Path) -> RealZOSBackend:
         ZOSAPI_Connection=Connection,
         SystemType=SimpleNamespace(Sequential="Sequential"),
         Editors=SimpleNamespace(
-            MFE=SimpleNamespace(MeritOperandType=SimpleNamespace(RSCE="RSCE", RSRE="RSRE"))
+            MFE=SimpleNamespace(MeritOperandType=SimpleNamespace(RSCE="RSCE", RSCH="RSCH"))
         ),
     )
     loaded = LoadedZOSAPI(
@@ -315,7 +315,7 @@ def test_offline_backend_rms_spot_and_handle_release(backend: RealZOSBackend) ->
     assert result == {
         "rms_spot_radius": 4.25,
         "units": "lens units",
-        "field": 1,
+        "field": None,
         "wavelength": 1,
         "sampling": 4,
         "reference": "chief",

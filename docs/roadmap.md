@@ -1,6 +1,6 @@
 # Roadmap
 
-The roadmap is evidence-driven. Catalog parity, offline implementation, and live verification are tracked separately.
+Start with the [v0.3.0 native API assessment and priorities](tool-reference.md#native-api-coverage-and-future-work). The phases below record the original project plan, not a list of missing tools. Catalog parity, offline implementation, and live verification are tracked separately.
 
 ## Phase 1: offline foundation
 

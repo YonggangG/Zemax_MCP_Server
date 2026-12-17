@@ -1,0 +1,59 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_image_simulation": {
+      "edition": "PremiumEdition",
+      "overwrite_rejected": true,
+      "runs": [
+        {
+          "dimensions": [
+            120,
+            100
+          ],
+          "green_blue_mm": 11.829477438956639,
+          "pitch_mm": 0.4,
+          "rgb_centroids_xy": [
+            [
+              59.5,
+              34.25730180806676
+            ],
+            [
+              43.706777316735824,
+              55.051867219917014
+            ],
+            [
+              73.28047091412742,
+              53.81094182825485
+            ]
+          ]
+        },
+        {
+          "dimensions": [
+            160,
+            128
+          ],
+          "green_blue_mm": 11.824789637911369,
+          "pitch_mm": 0.32,
+          "rgb_centroids_xy": [
+            [
+              79.5,
+              44.40619469026549
+            ],
+            [
+              59.766947275144,
+              70.44882587505538
+            ],
+            [
+              96.71941489361703,
+              68.84308510638297
+            ]
+          ]
+        }
+      ],
+      "source_unchanged": true,
+      "temporary_image_removed": true
+    }
+  },
+  "version": "250115"
+}

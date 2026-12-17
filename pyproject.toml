@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "zemax-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Windows MCP server for sequential and non-sequential Ansys Zemax OpticStudio automation through ZOS-API"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
@@ -12,7 +12,6 @@ license = { file = "LICENSE" }
 authors = [{ name = "Zemax MCP Python contributors" }]
 keywords = ["mcp", "zemax", "opticstudio", "optics", "zos-api"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: MIT License",
   "Operating System :: Microsoft :: Windows",
   "Programming Language :: Python :: 3.11",
@@ -55,6 +54,9 @@ Issues = "https://github.com/YonggangG/Zemax_MCP_Server/issues"
 [tool.hatch.build.targets.wheel]
 core-metadata-version = "2.4"
 packages = ["src/zemax_mcp"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"docs/tool-reference.md" = "zemax_mcp/tool-reference.md"
 
 [tool.hatch.build.targets.sdist]
 core-metadata-version = "2.4"

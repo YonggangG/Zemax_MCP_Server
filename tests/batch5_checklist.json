@@ -1,0 +1,4 @@
+{
+  "queries": ["get_first_order_data", "get_pupil", "get_global_matrix", "get_refractive_indices", "evaluate_operand"],
+  "imaging": ["through_focus_mtf", "wavefront_map", "grid_distortion"]
+}

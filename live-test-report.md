@@ -4,7 +4,44 @@ Updated: 2026-12-16
 
 ## Current rollup
 
-The catalog advertises **145 tools, 3 resources, and 3 prompts**. The manifest records 144 live-verified handlers, 0 offline-only and 0 scaffolded. `zemax_eval` is intentionally unsupported. The latest run covered the 97 formerly offline-only tools, not the previous 47. These results apply to the cases tested, not all options, releases or connection modes.
+The [v0.3.0 tool reference](docs/tool-reference.md) covers the same handlers as the final development build. The catalog advertises **201 tools, 3 resources, and 3 prompts**. There are 200 cumulatively live-verified handlers, 0 offline-only and 0 scaffolded. `zemax_eval` is intentionally unsupported. These results apply to the cases tested, not all options, releases or connection modes.
+
+## Native design and exchange utilities — 2026-12-16
+
+Eight [new wrappers](docs/native-tools.md) verified on OpticStudio Premium 2025 R1.01 (250115), Windows x64, Python 3.11.3, standalone MCP stdio. Three independent groups passed replay. This is not a fresh run of the other 192 handlers.
+
+- [Design](docs/live-inventory/native_design.json): Quick Adjust improved the singlet on-axis RMS from 135.27 to 13.62 µm. Conic and fourth-order searches chose S2 and reproduced their native merit after save/reload. Even → Extended → Even checked 65 radial samples per conversion and five independent rays. The wizard recommended Off on this singlet while the original remained Real. An initial additional-system reload approach had intermittent native remoting failures; the verified implementation reopens the staged lens on the same isolated copy instead. Both final runs disconnected and cleaned up.
+- [Files](docs/live-inventory/native_files.json): 45 critical rays, including nine chief targets matched to separate traces. The project preflight found five files and three potential shared-file conflicts. No conversion or dependency write was attempted.
+- [NSC](docs/live-inventory/native_nsc.json): LightningTrace at 16× and 64× delivered about 1.99646 W versus 2 W from a 32,768-ray reference; centroid (0.75, −0.50) mm. Reopened mixed-mode singlet retained its geometry and tested ray positions (maximum error below 1e-12 mm). No claim for more general systems.
+
+## Premium retest — 2026-12-16
+
+[Path Analysis](docs/live-inventory/premium.json) passed on OpticStudio Premium build 250115 in two independent standalone MCP sessions. All 128 object/face sequences agreed with the corresponding ZRD segments. Sources 1 and 3 delivered 1 W and 2 W respectively to detector 2, 64 branches each. No filter files were generated. The five previous Batch 10 tools also passed replay. [Image Simulation](docs/expansion-guide.md) at this earlier stage returned no isolated image. The later file-based test below supersedes that result.
+
+## Image Simulation — 2026-12-16
+
+[Image Simulation evidence](docs/live-inventory/simulation.json) — Premium build 250115, standalone MCP stdio, disposable Double Gauss copy with Real aiming, installed RGB circles, full source height 20°. Native `OutputFile` produced 120×100 and 160×128 PNGs at 0.40 and 0.32 mm/pixel. Green-to-blue horizontal centroid spacing was 11.82948 and 11.82479 mm. Red was above both, green left of blue. The independent replay reproduced the recorded measurements exactly. The original prescription, clean flag and saved lens bytes did not change. Temporary PNGs were removed and attempted overwrites rejected. The other four Batch 11 tools passed replay as well. This is not a complete recertification of the cumulative catalog.
+
+## Batches 6–11 — 2026-12-16
+
+Windows Python 3.11.3 x64, OpticStudio Professional 2025 R1.01 (250115), standalone MCP stdio. 38 new tools plus extensions were checked on disposable systems. [Scope and replay commands](docs/expansion-guide.md). At that stage neither Path Analysis nor Image Simulation was registered. No GUI session or customer model was used.
+
+| Evidence | New | Independent check |
+|---|---:|---|
+| [Image quality](docs/live-inventory/batch6.json) | 8 | Huygens matched on-axis at 10 and 20 cycles/mm. Z4 −0.03922082 vs −0.039221 waves with matched 37-term fits. FFT section max difference 0.000047. |
+| [Geometry](docs/live-inventory/batch7.json) | 8 | Analytical sag, three 33×33 maps, restored apertures/frames and environment; adjusted vacuum index 1.517242 at 35 °C. |
+| [Tolerancing](docs/live-inventory/batch8.json) | 7 | TTHI, native TOL backup/reload, 76 sensitivity entries, two explicit ZTD runs checked against native criterion and compensator text. |
+| [Coatings and transformations](docs/live-inventory/batch9.json) | 6 | 401 angle samples, independent 30° R/T check, thermal configurations and downstream coordinate return. |
+| [NSC](docs/live-inventory/batch10.json) | 5 | Native two-segment trace, three paired ZRD formats, coherent quantities, 256 RGB cells, 5000 K source, face isolation and normalized MTF. |
+| [Exchange](docs/live-inventory/batch11.json) | 4 | 800×480 PNG, STEP solid shell, compressed ZPRJ round trip with three matching local dependencies and original lens still active. |
+| [Additional modes](docs/live-inventory/extensions.json) | 0 | Four ray variants, 25 transmission samples, normalized chief RMS, field and vignetting readback, visible preset and six quadrature orders. |
+
+## Batch 5 — 2026-12-16
+
+On OpticStudio 2025 R1.01 (250115), Windows 11 x64, Python 3.11.3, two standalone MCP stdio groups passed and were independently replayed with new processes. Only the eight [camera diagnostics](docs/camera-diagnostics.md) were recertified. The only primary/replay numerical difference was approximately 1.1e-16 in one geometric fixed-focus reference.
+
+- [Five queries](docs/live-inventory/queries.json): EFL 99.500679 mm matched EFFL and Cardinal Points; 10 mm front-stop pupil; translated and rotated nested NSC frame; matching F/d/C N-BK7 indices in both modes; REAY matched a direct ray. No merit row change.
+- [Three analyses](docs/live-inventory/imaging.json): FFT, Huygens and geometric zero-shift MTF agreed with corresponding fixed-focus analyses within 0.015 absolute at 50 cycles/mm. The 32, 64 and 128 grids matched 15,903 valid wavefront listing cells in total. Two distortion grids matched selected chief rays to within 0.000033 mm. Copy isolation preserved the original prescription and clean flag. The 64-sample Huygens test failed the optical tolerance; that mode is not offered.
 
 ## Remaining 97 tools — 2026-12-16
 

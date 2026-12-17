@@ -1,0 +1,113 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_add_tolerance_operand": {
+      "appended_row": 79,
+      "inserted_row": 2,
+      "invalid_unchanged": true,
+      "type": "TTHI"
+    },
+    "zemax_load_tolerance_file": {
+      "backup_bytes": 13604,
+      "restored_count": 79,
+      "rows_match": true
+    },
+    "zemax_quick_sensitivity": {
+      "compensation": "ParaxialFocus",
+      "criterion": "RMSSpotRadius",
+      "nominal": 0.007925357735561859,
+      "operand_count": 76,
+      "ranked_changes": [
+        0.019596088598098593,
+        0.017593894618507713,
+        0.011434598808633213,
+        0.009864897635631649
+      ]
+    },
+    "zemax_read_tolerance_data": {
+      "explicit_selection": true,
+      "native_report_match": true,
+      "runs": [
+        {
+          "compensation": "OptimizeAll_DLS",
+          "criterion": "RMSSpotRadius",
+          "criterion_sampling": 3,
+          "criterion_units": "Millimeters",
+          "monte_carlo_runs": 2,
+          "nominal": 0.007922404166813378,
+          "thickness_compensator": {
+            "Code": 0,
+            "MaximumValue": 2.0,
+            "MinimumValue": -2.0,
+            "NominalValue": 57.31272591904653,
+            "Surface": 11
+          },
+          "trials": [
+            {
+              "compensator": 57.242968361297734,
+              "criterion": 0.02506623279486115,
+              "trial": 1
+            },
+            {
+              "compensator": 56.82153319321418,
+              "criterion": 0.02659879841547024,
+              "trial": 2
+            }
+          ]
+        },
+        {
+          "compensation": "OptimizeAll_DLS",
+          "criterion": "RMSWavefront",
+          "criterion_sampling": 2,
+          "criterion_units": "waves",
+          "monte_carlo_runs": 3,
+          "nominal": 0.41410454575523414,
+          "thickness_compensator": {
+            "Code": 0,
+            "MaximumValue": 2.0,
+            "MinimumValue": -2.0,
+            "NominalValue": 57.31646146008751,
+            "Surface": 11
+          },
+          "trials": [
+            {
+              "compensator": 57.173101792988,
+              "criterion": 0.7426083809989549,
+              "trial": 1
+            },
+            {
+              "compensator": 57.84684464062736,
+              "criterion": 1.654456457703911,
+              "trial": 2
+            },
+            {
+              "compensator": 57.8360783015643,
+              "criterion": 0.5405669708417531,
+              "trial": 3
+            }
+          ]
+        }
+      ]
+    },
+    "zemax_remove_tolerance_operand": {
+      "adjacent_unchanged": true,
+      "number_of_operands": 78,
+      "operand_type": "TTHI",
+      "removed_row": 2
+    },
+    "zemax_save_tolerance_file": {
+      "scratch_verified": true,
+      "size_bytes": 13758
+    },
+    "zemax_set_tolerance_operand": {
+      "do_not_adjust": true,
+      "ignore": true,
+      "maximum": 0.09,
+      "minimum": -0.04,
+      "param1": 2,
+      "param2": 3
+    }
+  },
+  "version": "250115"
+}

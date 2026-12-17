@@ -1,0 +1,67 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_evaluate_operand": {
+      "CTVA": 5.0,
+      "EFFL": 99.50067904919331,
+      "REAY": 12.174032628301209,
+      "traced_y": 12.174032628301209,
+      "unchanged_mfe": true
+    },
+    "zemax_get_first_order_data": {
+      "cardinal_efl": 99.500679,
+      "configuration": 1,
+      "efl": 99.50067904919331,
+      "lens_units": "Millimeters",
+      "needs_save": false,
+      "paraxial_image_height": 24.808305588875683,
+      "paraxial_magnification": 0.0,
+      "paraxial_working_f_number": 2.9853189033829763,
+      "primary_wavelength": 2,
+      "real_working_f_number": 2.97828265960038
+    },
+    "zemax_get_global_matrix": {
+      "determinant": 1.0,
+      "nested_origin": [
+        3.0,
+        3.0,
+        20.0
+      ],
+      "sequential_z": 5.0
+    },
+    "zemax_get_pupil": {
+      "aperture_type": "EntrancePupilDiameter",
+      "aperture_value": 10.0,
+      "apodization_factor": 0.0,
+      "apodization_type": "None",
+      "configuration": 1,
+      "entrance_pupil_diameter": 10.0,
+      "entrance_pupil_position": 0.0,
+      "exit_pupil_diameter": 10.352735617734629,
+      "exit_pupil_position": -50.412689650067236,
+      "lens_units": "Millimeters",
+      "needs_save": true,
+      "position_convention": "OpticStudio System Data signed positions",
+      "primary_wavelength": 2
+    },
+    "zemax_get_refractive_indices": {
+      "air": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "nsc": [
+        1.5223762897312287,
+        1.5168000345005883,
+        1.5143223472613747
+      ],
+      "sequential": [
+        1.5223762897312287,
+        1.5168000345005883,
+        1.5143223472613747
+      ]
+    }
+  },
+  "version": "250115"
+}

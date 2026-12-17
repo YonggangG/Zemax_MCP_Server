@@ -93,3 +93,9 @@ The release CI targets Windows CPython 3.11 and 3.12. On the Linux publication h
 The wheel and source archive are rebuilt from the release source after documentation edits, inspected for prohibited contents and checked with strict Twine validation. Their SHA-256 values are published in `SHA256SUMS.txt`; supplied update-kit hashes are not reused. Historical licensed OpticStudio evidence remains separately documented in `live-test-report.md`.
 
 CI passes its matrix Python version explicitly to mypy. The project default remains 3.11 for development, but Python 3.12 environments install NumPy stubs containing Python 3.12 type statements; checking those dependencies with a forced 3.11 grammar fails before project analysis. This changes only the CI type-check target, not runtime code or supported versions.
+
+## v0.3.0 publication validation
+
+The supplied update kit and all three supplied payload hashes were verified. On the Linux publication host, Ruff formatting/lint, Windows-target strict mypy, version 0.3.0 and the capability-report check passed. Offline pytest recorded 375 passed, one skipped and 31 live tests deselected, with the same Windows-only loader test failure described above; coverage was 74.36%. Native Windows Python 3.11/3.12 CI remains the release gate. No licensed OpticStudio suite was rerun during publication; cumulative live evidence remains in `live-test-report.md`.
+
+Publication rebuilds wheel and source distributions after the README edits, includes the identical `docs/tool-reference.md` as a standalone attachment and wheel resource, and generates fresh checksums for all three payloads. Do not reuse the upload-kit checksums for rebuilt packages.

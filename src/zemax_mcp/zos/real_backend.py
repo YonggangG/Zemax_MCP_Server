@@ -16,7 +16,7 @@ from .handles import HandleStore
 from .interop import compatible_radius, get_member, to_python
 from .loader import LoadedZOSAPI, load_zosapi
 from .protocol import ApplicationOwnership, ConnectionMode
-from .subsystems import merit_builders, operand_docs, zar
+from .subsystems import camera_analysis, diagnostics, expansion, merit_builders, operand_docs, zar
 from .subsystems.bounded import BoundedOptimization
 
 Loader = Callable[[ZOSInstallation], LoadedZOSAPI]
@@ -55,11 +55,14 @@ def production_operation_names() -> frozenset[str]:
         return None
 
     operations = set(PRODUCTION_OPERATION_METHODS)
+    operations.update(expansion.build_operation_map(unavailable, unavailable, unavailable))
     operations.update(build_glass_operations())
     operations.update(build_general_operations(unavailable, unavailable, unavailable))
     for builder in (
         build_settings_operations,
         build_mce_mfe_operations,
+        camera_analysis.build_operation_map,
+        diagnostics.build_operation_map,
         merit_builders.build_operation_map,
         operand_docs.build_operation_map,
         build_nsc_operations,
@@ -117,9 +120,25 @@ class RealZOSBackend:
         from .subsystems.settings_lde import build_operation_map as build_settings_operations
         from .subsystems.zrd import build_operation_map as build_zrd_operations
 
-        self._operations.update(build_glass_operations())
+        glass_ops = build_glass_operations()
+        self._operations.update(glass_ops)
+
+        def get_glasses(catalogs: str, native_material: str | None = None) -> dict[str, Any]:
+            if native_material is not None:
+                from .subsystems.extensions import native_glass
+
+                return native_glass(self._require_system(), catalogs, native_material)
+            result: dict[str, Any] = glass_ops["get_glasses"](catalogs)
+            return result
+
+        self._operations["get_glasses"] = get_glasses
         self._operations.update(
-            build_optimization_operations(self._require_system, self._api, self._bounded)
+            expansion.build_operation_map(self._require_system, self._api, lambda: self._ownership)
+        )
+        self._operations.update(
+            build_optimization_operations(
+                self._require_system, self._api, self._bounded, lambda: self._ownership
+            )
         )
         self._operations.update(
             build_general_operations(self._require_system, self._api, lambda: self._ownership)
@@ -128,6 +147,8 @@ class RealZOSBackend:
             build_settings_operations,
             build_mce_mfe_operations,
             build_nsc_operations,
+            camera_analysis.build_operation_map,
+            diagnostics.build_operation_map,
             merit_builders.build_operation_map,
             operand_docs.build_operation_map,
             build_analysis_operations,
@@ -294,6 +315,12 @@ class RealZOSBackend:
             "remove_surface",
             "lde_insert_surface",
             "set_surface_type",
+            "set_surface_aperture",
+            "set_surface_tilt_decenter",
+            "set_environment",
+            "make_thermal",
+            "tilt_decenter_elements",
+            "set_surface_coating",
             "set_system_units",
             "scale_lens",
             "design_lockdown",
@@ -308,6 +335,15 @@ class RealZOSBackend:
             "info",
             "multistart_optimize",
             "merit_value",
+            # Scratch-only analyses and exports do not invalidate an optimizer checkpoint.
+            "quick_adjust",
+            "find_best_asphere",
+            "convert_asphere_types",
+            "ray_aiming_wizard",
+            "lightning_trace",
+            "convert_to_nsc_group",
+            "generate_critical_rayset",
+            "project_conversion_preflight",
         } and not normalized.startswith("get_"):
             self._bounded.checkpoint = None
         try:
@@ -328,6 +364,7 @@ class RealZOSBackend:
             "mode": self._mode.value if self._mode else None,
             "ownership": self._ownership.value,
             "opticstudio_version": str(app.OpticStudioVersion),
+            "edition": str(getattr(app, "LicenseStatus", "Unknown")),
             "system_connected": system is not None,
             "system_mode": mode,
             "mode_is_sequential": mode == "Sequential" if mode else None,
@@ -344,6 +381,9 @@ class RealZOSBackend:
             "mode": self._mode.value if self._mode else None,
             "ownership": self._ownership.value,
             "worker_thread_id": self._thread_id,
+            "edition": str(getattr(self._application, "LicenseStatus", "Unknown"))
+            if self._application is not None
+            else None,
             "install_dir": str(self._installation.install_dir)
             if self._installation is not None
             else None,
@@ -491,6 +531,8 @@ class RealZOSBackend:
             fields = getattr(system_data, "Fields", None)
             count = int(getattr(fields, "NumberOfFields", 0)) if fields else 0
             get_field = getattr(fields, "GetField", None)
+            if fields is not None and hasattr(fields, "Normalization"):
+                data["field_normalization"] = str(fields.Normalization)
             data["fields"] = (
                 [self._read_field(get_field(index)) for index in range(1, count + 1)]
                 if callable(get_field)
@@ -517,6 +559,11 @@ class RealZOSBackend:
             "x": float(getattr(field, "X", 0.0)),
             "y": float(getattr(field, "Y", 0.0)),
             "weight": float(getattr(field, "Weight", 1.0)),
+            **{
+                n.lower(): float(getattr(field, n))
+                for n in ("VDX", "VDY", "VCX", "VCY", "VAN")
+                if hasattr(field, n)
+            },
         }
 
     @staticmethod
@@ -684,36 +731,20 @@ class RealZOSBackend:
         if reference_key not in {"centroid", "chief"}:
             raise BackendError("rms_spot", "reference must be 'centroid' or 'chief'")
         system = self._require_system()
-        system_data = getattr(system, "SystemData", None)
-        fields = getattr(system_data, "Fields", None)
-        get_field = getattr(fields, "GetField", None)
-        field_row = get_field(1) if callable(get_field) else None
-        original_field: tuple[Any, Any, Any] | None = None
-        if field_row is not None:
-            original_field = (field_row.X, field_row.Y, field_row.Weight)
-        field = 1
-        try:
-            if field_row is not None:
-                field_row.X = hx
-                field_row.Y = hy
-            operand_name = "RSCE" if reference_key == "centroid" else "RSRE"
-            mfe = get_member(system, "MFE")
-            editors = get_member(self._api(), "Editors")
-            mfe_namespace = get_member(editors, "MFE")
-            operand_enum = get_member(mfe_namespace, "MeritOperandType")
-            operand = get_member(operand_enum, operand_name)
-            # GetOperandValue is the stable, non-mutating ZOS-API route. RSCE/RSRE
-            # use Int1=sampling, Int2=wavelength and Data1=field.
-            value = get_member(mfe, "GetOperandValue")(
-                operand, sampling, wavelength, float(field), 0.0, 0.0, 0.0, 0.0, 0.0
-            )
-        finally:
-            if field_row is not None and original_field is not None:
-                field_row.X, field_row.Y, field_row.Weight = original_field
+        if not (-1 <= hx <= 1 and -1 <= hy <= 1 and 1 <= sampling <= 20):
+            raise BackendError("rms_spot", "invalid normalized coordinates or ring count")
+        if not 0 <= wavelength <= system.SystemData.Wavelengths.NumberOfWavelengths:
+            raise BackendError("rms_spot", "invalid wavelength")
+        # RSCE and RSCH take normalized Hx and Hy directly. Do not rewrite field 1.
+        operand_name = "RSCE" if reference_key == "centroid" else "RSCH"
+        operand = getattr(self._api().Editors.MFE.MeritOperandType, operand_name)
+        value = system.MFE.GetOperandValue(
+            operand, sampling, wavelength, hx, hy, 0.0, 0.0, 0.0, 0.0
+        )
         return {
             "rms_spot_radius": float(value),
             "units": "lens units",
-            "field": field,
+            "field": None,
             "wavelength": wavelength,
             "sampling": sampling,
             "reference": reference_key,

@@ -1,0 +1,81 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_get_environment": {
+      "adjusted": true,
+      "pressure_atm": 0.0,
+      "temperature_c": 35.0
+    },
+    "zemax_get_sag": {
+      "alternate": 99.86983055916821,
+      "plane": 0.0,
+      "sphere": 0.13016944083326845
+    },
+    "zemax_get_surface_aperture": {
+      "initial_type": "None",
+      "picked_up": false
+    },
+    "zemax_get_surface_tilt_decenter": {
+      "after_mode": "Explicit",
+      "after_order": "Decenter_Tilt",
+      "after_y": 0.35,
+      "before_order": "Decenter_Tilt",
+      "before_y": -0.2,
+      "coordinate_return": "None"
+    },
+    "zemax_set_environment": {
+      "n_initial": 1.5168000345005883,
+      "n_vacuum": 1.517242167480176,
+      "restored": true,
+      "temp_conflict_rejected": true
+    },
+    "zemax_set_surface_aperture": {
+      "CircularAperture": {
+        "decenter_x": 0.15,
+        "decenter_y": -0.25,
+        "maximum_radius": 4.8,
+        "minimum_radius": 0.2
+      },
+      "RectangularAperture": {
+        "decenter_x": 0.15,
+        "decenter_y": -0.25,
+        "x_half_width": 4.0,
+        "y_half_width": 3.0
+      },
+      "restored": true
+    },
+    "zemax_set_surface_tilt_decenter": {
+      "downstream_origin": [
+        0.6240541359990444,
+        -1.470674148101534,
+        51.97136886989751
+      ],
+      "origin": [
+        0.4,
+        -0.2,
+        5.0
+      ],
+      "restored": true
+    },
+    "zemax_surface_map": {
+      "sag": {
+        "at_x_2_5_mm": 0.06253911140409654,
+        "units": "mm",
+        "valid_samples": 797
+      },
+      "saved_lens_unchanged": true,
+      "tangentialCurvature": {
+        "at_x_2_5_mm": 0.019999999693690457,
+        "units": "1/mm",
+        "valid_samples": 797
+      },
+      "xSlope": {
+        "at_x_2_5_mm": 0.05006261768356193,
+        "units": "dimensionless",
+        "valid_samples": 797
+      }
+    }
+  },
+  "version": "250115"
+}

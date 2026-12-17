@@ -1,4 +1,4 @@
-"""Opt-in end-to-end checks for the frozen 97-tool inventory, one owned server per group."""
+"""Opt-in checks for the frozen inventories, one owned standalone server per group."""
 
 from __future__ import annotations
 
@@ -18,6 +18,39 @@ from mcp.client.stdio import StdioServerParameters
 CHECKLIST: dict[str, list[str]] = json.loads(
     Path(__file__).with_name("live_checklist.json").read_text(encoding="utf-8")
 )
+
+
+BATCH5: dict[str, list[str]] = json.loads(
+    Path(__file__).with_name("batch5_checklist.json").read_text(encoding="utf-8")
+)
+EXPANSION: dict[str, list[str]] = json.loads(
+    Path(__file__).with_name("expansion_checklist.json").read_text(encoding="utf-8")
+)
+# Keep the historical batch records intact. Shared image output requires separate opt-in.
+SEPARATE = {"nsc_path_analysis", "image_simulation"}
+GROUPS = {
+    **CHECKLIST,
+    **BATCH5,
+    **{k: [n for n in v if n not in SEPARATE] for k, v in EXPANSION.items()},
+    "premium": ["nsc_path_analysis"],
+    "simulation": ["image_simulation"],
+    "native_files": ["generate_critical_rayset", "project_conversion_preflight"],
+    "native_nsc": ["lightning_trace", "convert_to_nsc_group"],
+    "native_design": [
+        "quick_adjust",
+        "find_best_asphere",
+        "convert_asphere_types",
+        "ray_aiming_wizard",
+    ],
+    "extensions": [
+        "batch_ray_trace",
+        "rms_spot",
+        "set_fields",
+        "get_system",
+        "set_wavelengths",
+        "get_glasses",
+    ],
+}
 
 
 async def run_group(group: str, root: Path) -> dict[str, Any]:
@@ -46,13 +79,23 @@ async def run_group(group: str, root: Path) -> dict[str, Any]:
             return data
 
         advertised = {t.name for t in (await client.list_tools()).tools}
-        assert {"zemax_" + name for name in CHECKLIST[group]} <= advertised
+        assert {"zemax_" + name for name in GROUPS[group]} <= advertised
         await call("connect", mode="standalone")
         try:
             info = await call("info")
             assert info["mode"] == "standalone" and info["ownership"] == "owned"
+            if group in ("premium", "native_files") and info["edition"] not in (
+                "PremiumEdition",
+                "EnterpriseEdition",
+            ):
+                return {"unavailable": True}
+            if group == "extensions":
+                resource = await client.read_resource("zemax://catalog/capabilities")
+                capabilities = json.loads(resource.contents[0].text)  # type: ignore[union-attr]
+                assert capabilities["connectedEdition"] == info["edition"] != "Unknown"
+                assert len(capabilities["verifiedModes"]["batchRayTrace"]) == 4
             facts = await exercise(call, root)
-            assert set(facts) == set(CHECKLIST[group]) <= called
+            assert set(facts) == set(GROUPS[group]) <= called
             assert all(isinstance(v, dict) and v for v in facts.values())
             assert (await call("status"))["connected"]
         finally:
@@ -66,14 +109,18 @@ async def run_group(group: str, root: Path) -> dict[str, Any]:
 
 
 @pytest.mark.live_zemax
-@pytest.mark.parametrize("group", sorted(CHECKLIST))
+@pytest.mark.parametrize("group", sorted(GROUPS))
 def test_inventory(group: str) -> None:
     if os.environ.get("ZEMAX_MCP_LIVE") != "1":
         pytest.skip("requires a standalone OpticStudio license")
+    if group == "simulation" and os.environ.get("ZEMAX_MCP_TEMP_IMAGE") != "1":
+        pytest.skip("requires explicit opt-in to temporary output in Zemax Images")
     with TemporaryDirectory(prefix="zemax-cert-") as temporary:
         root = Path(temporary).resolve()
         result = asyncio.run(run_group(group, root))
     assert not root.exists()
+    if result.get("unavailable"):
+        pytest.skip(f"{group} requires a Premium or Enterprise license")
     result["temporary_files_removed"] = True
     payload = json.dumps(result, sort_keys=True, indent=2, allow_nan=False)
     assert str(root).replace("\\", "\\\\") not in payload and ":\\\\" not in payload

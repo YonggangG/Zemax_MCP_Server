@@ -1,0 +1,41 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_create_zprj": {
+      "archive_file_count": 5,
+      "compression": true,
+      "size_bytes": 166574,
+      "source_unchanged": true
+    },
+    "zemax_export_cad": {
+      "format": "STEP",
+      "geometry_entities": {
+        "ADVANCED_FACE": 4,
+        "CLOSED_SHELL": 1,
+        "MANIFOLD_SOLID_BREP": 1
+      },
+      "rays": 0,
+      "source_unchanged": true,
+      "surfaces": [
+        1,
+        2
+      ]
+    },
+    "zemax_export_layout": {
+      "format": "PNG",
+      "height": 480,
+      "nonwhite_pixels": 14767,
+      "source_unchanged": true,
+      "width": 800
+    },
+    "zemax_restore_zprj": {
+      "matching_local_dependencies": 3,
+      "original_still_active": true,
+      "restored_file_count": 6,
+      "restored_radius": 42.5,
+      "restored_thickness": 6.25
+    }
+  },
+  "version": "250115"
+}

@@ -214,6 +214,92 @@ LIVE_OPTIMIZATION_EVIDENCE = LiveEvidenceRecord(
 # Freeze the individually exercised tool names. Never infer evidence from the
 # current dispatcher or category membership, which change as handlers are added.
 _INVENTORY_TOOLS = {
+    "native_design": (
+        "zemax_convert_asphere_types",
+        "zemax_find_best_asphere",
+        "zemax_quick_adjust",
+        "zemax_ray_aiming_wizard",
+    ),
+    "native_files": (
+        "zemax_generate_critical_rayset",
+        "zemax_project_conversion_preflight",
+    ),
+    "native_nsc": (
+        "zemax_convert_to_nsc_group",
+        "zemax_lightning_trace",
+    ),
+    "premium": ("zemax_nsc_path_analysis",),
+    "simulation": ("zemax_image_simulation",),
+    "batch6": (
+        "zemax_huygens_mtf_vs_field",
+        "zemax_line_edge_spread",
+        "zemax_mtf_map",
+        "zemax_psf_cross_section",
+        "zemax_rms_vs_field",
+        "zemax_rms_vs_focus",
+        "zemax_zernike_coefficients",
+        "zemax_zernike_vs_field",
+    ),
+    "batch7": (
+        "zemax_get_environment",
+        "zemax_get_sag",
+        "zemax_get_surface_aperture",
+        "zemax_get_surface_tilt_decenter",
+        "zemax_set_environment",
+        "zemax_set_surface_aperture",
+        "zemax_set_surface_tilt_decenter",
+        "zemax_surface_map",
+    ),
+    "batch8": (
+        "zemax_add_tolerance_operand",
+        "zemax_load_tolerance_file",
+        "zemax_quick_sensitivity",
+        "zemax_read_tolerance_data",
+        "zemax_remove_tolerance_operand",
+        "zemax_save_tolerance_file",
+        "zemax_set_tolerance_operand",
+    ),
+    "batch9": (
+        "zemax_coating_response",
+        "zemax_get_surface_coating",
+        "zemax_make_thermal",
+        "zemax_search_lens_catalogs",
+        "zemax_set_surface_coating",
+        "zemax_tilt_decenter_elements",
+    ),
+    "batch10": (
+        "zemax_nsc_geometric_mtf",
+        "zemax_nsc_get_face_properties",
+        "zemax_nsc_list_object_types",
+        "zemax_nsc_set_face_properties",
+        "zemax_nsc_single_ray_trace",
+    ),
+    "batch11": (
+        "zemax_create_zprj",
+        "zemax_export_cad",
+        "zemax_export_layout",
+        "zemax_restore_zprj",
+    ),
+    "extensions": (
+        "zemax_batch_ray_trace",
+        "zemax_get_glasses",
+        "zemax_get_system",
+        "zemax_rms_spot",
+        "zemax_set_fields",
+        "zemax_set_wavelengths",
+    ),
+    "queries": (
+        "zemax_get_first_order_data",
+        "zemax_get_pupil",
+        "zemax_get_global_matrix",
+        "zemax_get_refractive_indices",
+        "zemax_evaluate_operand",
+    ),
+    "imaging": (
+        "zemax_through_focus_mtf",
+        "zemax_wavefront_map",
+        "zemax_grid_distortion",
+    ),
     "analysis": (
         "zemax_analysis_series",
         "zemax_batch_ray_trace",
@@ -331,6 +417,11 @@ LIVE_INVENTORY_EVIDENCE = tuple(
         environment={
             "connectionMode": "standalone",
             "opticStudio": "Ansys Zemax OpticStudio 2025 R1.01",
+            **(
+                {"edition": "PremiumEdition"}
+                if group in ("premium", "simulation", "native_nsc", "native_design", "native_files")
+                else {}
+            ),
             "transport": "stdio",
             "python": "3.11.3 x64",
             "os": "Windows 11 Pro x64",

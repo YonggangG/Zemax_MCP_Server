@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Until the first stable release, security fixes are applied to the current default branch only. Published alpha versions may change without backward-compatibility guarantees.
+Security fixes are applied to the current default branch only. The 0.x releases may change behavior between minor versions. Check the release notes and test on a disposable design before upgrading.
 
 ## Reporting a vulnerability
 

@@ -1,0 +1,59 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_nsc_geometric_mtf": {
+      "coherent_power": 3.0000000000000004,
+      "endpoint": 0.75,
+      "paired_zrd_formats": [
+        "UncompressedFullData",
+        "CompressedBasicData",
+        "CompressedFullData"
+      ],
+      "sagittal_endpoints": [
+        0.6955771036591433,
+        0.7458118441616742
+      ],
+      "samples": 300,
+      "viewer_sums": [
+        1199.9999999999998,
+        399.9999999999999,
+        799.9999999999998
+      ]
+    },
+    "zemax_nsc_get_face_properties": {
+      "editable": true,
+      "faces": [
+        0,
+        1,
+        2
+      ],
+      "scatter_model": "None"
+    },
+    "zemax_nsc_list_object_types": {
+      "detectors": 5,
+      "objects": 121,
+      "rgb_cells": 256,
+      "sources": 20,
+      "temperature_k": 5000.0
+    },
+    "zemax_nsc_set_face_properties": {
+      "coating": "AR",
+      "restored": true,
+      "transmitted_power": 2.83638901204447,
+      "unchanged_neighbors": 2
+    },
+    "zemax_nsc_single_ray_trace": {
+      "end": [
+        0.125,
+        0.0,
+        10.0
+      ],
+      "hit_object": 2,
+      "segments": 2,
+      "status": "Terminated",
+      "wavelength_um": 0.55
+    }
+  },
+  "version": "250115"
+}

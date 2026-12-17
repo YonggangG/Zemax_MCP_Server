@@ -13,11 +13,11 @@ from collections.abc import Callable, Mapping
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 from zemax_mcp.errors import BackendError
 from zemax_mcp.zos.adapters.enums import enum_member, enum_name
 
+from . import tolerances
 from .bounded import BoundedOptimization
 
 Accessor = Callable[[], Any]
@@ -120,9 +120,12 @@ def _run_tool(tool: Any, operation: str, timeout_seconds: float = 0.0) -> Any:
 class OptimizationTolerancingOperations:
     """Bound native tool operations for one sequential optical system."""
 
-    def __init__(self, require_system: Accessor, api: Accessor) -> None:
+    def __init__(
+        self, require_system: Accessor, api: Accessor, ownership: Accessor | None = None
+    ) -> None:
         self._require_system = require_system
         self._get_api = api
+        self._ownership = ownership
 
     def _system(self) -> Any:
         return self._require_system()
@@ -352,59 +355,110 @@ class OptimizationTolerancingOperations:
         return result
 
     def run_tolerancing(
-        self, monte_carlo_runs: int = 20, timeout_seconds: float = 30.0, save_report: bool = False
+        self,
+        monte_carlo_runs: int = 20,
+        timeout_seconds: float = 30.0,
+        save_report: bool = False,
+        save_tol_data_file: bool = False,
+        tol_data_file: str | None = None,
+        criterion: str = "RMSSpotRadius",
+        criterion_sampling: int = 3,
     ) -> dict[str, Any]:
         operation = "run_tolerancing"
-        runs = int(monte_carlo_runs)
-        if runs < 1 or runs > _MAX_TOLERANCE_RUNS:
+        runs = monte_carlo_runs
+        if type(runs) is not int or not 1 <= runs <= _MAX_TOLERANCE_RUNS:
             raise BackendError(
                 operation, f"monte_carlo_runs must be between 1 and {_MAX_TOLERANCE_RUNS}"
             )
         timeout = _bounded_timeout(float(timeout_seconds), operation, allow_zero=False)
-        if save_report and not Path(str(self._system().SystemFile)).is_file():
-            raise BackendError(operation, "save the lens before requesting a tolerance report")
+        if criterion not in ("RMSSpotRadius", "RMSWavefront") or criterion_sampling not in (2, 3):
+            raise BackendError(operation, "use RMSSpotRadius or RMSWavefront and sampling 2 or 3")
+        if tol_data_file is not None and not save_tol_data_file:
+            raise BackendError(operation, "tolDataFile requires saveTolDataFile")
+        system = self._system()
+        staged = destination = report = None
+        if save_tol_data_file:
+            tolerances.owned(system, self._ownership)
+            folder = tolerances.lens_folder(system)
+            staged = tolerances.fresh(folder, ".ztd")
+            destination = (
+                tolerances.checked_path(tol_data_file, ".ztd", new=True)
+                if tol_data_file is not None
+                else tolerances.fresh(folder, ".ztd")
+            )
+            if destination.parent != folder:
+                raise BackendError(operation, "new ZTD must be beside the saved lens")
+        if save_report:
+            report = tolerances.fresh(tolerances.lens_folder(system), ".txt")
         tool = self._tools().OpenTolerancing()
         if tool is None:
             raise BackendError(operation, "OpenTolerancing returned no tool")
         try:
             namespace = self._api().Tools.Tolerancing
             tool.SetupMode = enum_member(namespace.SetupModes, "Sensitivity")
-            tool.Criterion = enum_member(namespace.Criterions, "RMSSpotRadius")
-            tool.CriterionSampling = 3
+            tool.Criterion = enum_member(namespace.Criterions, criterion)
+            tool.CriterionSampling = criterion_sampling
             tool.CriterionComp = enum_member(namespace.CriterionComps, "OptimizeAll_DLS")
             tool.CriterionCycle = 1
             tool.CriterionField = enum_member(namespace.CriterionFields, "UserDefined")
             tool.NumberOfRuns = runs
             tool.NumberToSave = 0
-            if save_report:
-                tool.OutputFile = f"tolerance-{uuid4().hex}.txt"
-            if hasattr(tool, "OpenDataViewer"):
-                tool.OpenDataViewer = False
-            run_status = _run_tool(tool, operation, timeout)
-            if save_report and enum_name(run_status) == "Completed":
-                report = Path(str(tool.ResultFilename))
-                if not report.is_file() or not report.stat().st_size:
-                    raise BackendError(
-                        operation, "OpticStudio did not produce the requested report"
-                    )
-            return _tool_result(
+            tool.IsSaveBestWorstUsed = False
+            tool.IsOverlayGraphicsUsed = False
+            tool.OpenDataViewer = False
+            tool.OutputFile = report.name if report else ""
+            tool.SaveTolDataFile = save_tol_data_file
+            if staged:
+                tool.SetupCache = namespace.SetupCaches.RecomputeAll
+                tool.IsShowCompensatorsUsed = True
+                tool.TolDataFile = staged.name
+            if (
+                tool.SaveTolDataFile != save_tol_data_file
+                or (staged and tool.TolDataFile != staged.name)
+                or tool.OutputFile != (report.name if report else "")
+                or tool.Criterion != enum_member(namespace.Criterions, criterion)
+                or tool.CriterionSampling != criterion_sampling
+                or tool.NumberOfRuns != runs
+                or tool.NumberToSave != 0
+                or tool.IsSaveBestWorstUsed
+                or tool.OpenDataViewer
+            ):
+                raise BackendError(operation, "native tolerance settings rejected")
+            status = enum_name(_run_tool(tool, operation, timeout))
+            complete = status == "Completed" and tool.Succeeded and not tool.IsRunning
+            if staged and not complete:
+                raise BackendError(operation, f"{status}: no verified tolerance data")
+            if report and complete:
+                if Path(str(tool.ResultFilename)) != report:
+                    raise BackendError(operation, "native report path mismatch")
+                tolerances.checked_path(str(report), ".txt", new=False)
+            result = _tool_result(
                 tool,
-                run_status=enum_name(run_status),
+                run_status=status,
                 monte_carlo_runs=runs,
                 timeout_seconds=timeout,
                 setup_mode=enum_name(tool.SetupMode),
                 criterion=enum_name(tool.Criterion),
-                result_filename=str(_member(tool, "ResultFilename", default="")),
+                criterion_sampling=int(tool.CriterionSampling),
+                result_filename=str(report) if report and complete else "",
             )
+            result["succeeded"] = bool(complete)
         finally:
             _finish_tool(tool, cancel=True)
+        if staged and destination:
+            result["tol_data_bytes"] = tolerances.publish(staged, destination)
+            result["tol_data_file"] = str(destination)
+        return result
 
 
 def build_operation_map(
-    require_system: Accessor, api: Accessor, bounded: BoundedOptimization | None = None
+    require_system: Accessor,
+    api: Accessor,
+    bounded: BoundedOptimization | None = None,
+    ownership: Accessor | None = None,
 ) -> dict[str, Operation]:
     bounded = bounded or BoundedOptimization(require_system, api)
-    ops = OptimizationTolerancingOperations(require_system, api)
+    ops = OptimizationTolerancingOperations(require_system, api, ownership)
     return {
         "get_variables": bounded.get_variables,
         "set_variable_constraints": bounded.set_variable_constraints,

@@ -1,0 +1,45 @@
+{
+  "disconnected": true,
+  "temporary_files_removed": true,
+  "tools": {
+    "zemax_convert_asphere_types": {
+      "radial_samples": 65,
+      "round_trip": {
+        "EvenAsphere": {
+          "max_ray_error_mm": 3.389860747660123e-08,
+          "max_sag_error_mm": 1.860847254064879e-09
+        },
+        "ExtendedAsphere": {
+          "max_ray_error_mm": 1.4511518919846367e-07,
+          "max_sag_error_mm": 1.7242489658286786e-09
+        }
+      }
+    },
+    "zemax_find_best_asphere": {
+      "source_unchanged": true,
+      "start": 0.09564886139922041,
+      "winners": {
+        "Conic": {
+          "merit": 3.2666027366679746e-10,
+          "surface": 2
+        },
+        "Polynomial_4thOrder": {
+          "merit": 1.4207071549882514e-07,
+          "surface": 2
+        }
+      }
+    },
+    "zemax_quick_adjust": {
+      "radius_mm": 46.430036781555316,
+      "rms_after_mm": 0.013615718965089655,
+      "rms_before_mm": 0.13526791701506036,
+      "thickness_mm": 46.84846398782046
+    },
+    "zemax_ray_aiming_wizard": {
+      "original": "Real",
+      "original_unchanged": true,
+      "recommended": "Off"
+    }
+  },
+  "version": "250115"
+}
