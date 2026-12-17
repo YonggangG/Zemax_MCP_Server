@@ -46,7 +46,7 @@ jobs:
         run: uv run ruff check .
 
       - name: Type check
-        run: uv run mypy src tests
+        run: uv run mypy --python-version ${{ matrix.python-version }} src tests
 
       - name: Run offline tests
         run: uv run pytest -m "not live_zemax" --cov=zemax_mcp --cov-report=term-missing --cov-report=xml

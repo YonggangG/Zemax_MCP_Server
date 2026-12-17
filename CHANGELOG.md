@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Add README version comparisons and fixed-tag installation/upgrade instructions, plus a Chinese download, checksum, client migration and rollback guide. Remove the obsolete workstation screenshot from the current source tree; historical commits remain unchanged.
 
+### CI
+
+- Match mypy’s Python target to each Windows matrix environment so Python 3.12 NumPy type declarations are parsed correctly.
+
 ### Packaging
 
 - Emit Core Metadata 2.4 for both distributions for compatibility with Twine 6.2. Omit the workstation screenshot and future expansion proposals from the source archive.
