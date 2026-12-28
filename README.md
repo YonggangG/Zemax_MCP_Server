@@ -214,6 +214,8 @@ From the repository root:
 
 ```powershell
 uv sync --frozen --no-dev --python 3.11
+# Install Pillow for Image Simulation and layout PNG export.
+uv pip install --python .venv\Scripts\python.exe "Pillow>=11,<13"
 uv run --frozen --no-dev zemax-mcp version
 uv run zemax-mcp doctor
 uv run zemax-mcp report --check
