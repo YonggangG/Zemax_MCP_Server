@@ -306,15 +306,15 @@ Ready-to-edit templates are in [`examples/`](examples/):
 
 For a source checkout, enter each argument on its own line. Replace the project and OpticStudio paths with your own. After enabling the server, check for **Connected**, version **0.5.0**, and **Tools (226)**. This confirms MCP discovery, not a live OpticStudio connection.
 
-In **Settings → MCP Servers**, add a local command/stdio server:
+In recent versions of Cherry Studio, open **Extensions → MCP** or search for **MCP** in **Settings**. Add a local stdio server:
 
 - **Name:** `zemax`
 - **Type/transport:** `stdio` or local command
 - **Command:** `uv`
-- **Arguments:** `--directory`, `C:\path\to\Zemax_MCP_Server`, `run`, `zemax-mcp`, `serve`
-- **Environment:** at minimum, choose the intended connection mode
+- **Arguments:** `--directory`, `C:\Zemax_MCP_Server`, `run`, `zemax-mcp`, `serve`
+- **Environment:** enter the variables from the `env` section below
 
-Equivalent JSON-shaped configuration:
+Equivalent JSON configuration:
 
 ```json
 {
@@ -323,24 +323,27 @@ Equivalent JSON-shaped configuration:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\path\\to\\Zemax_MCP_Server",
+        "C:\\Zemax_MCP_Server",
         "run",
         "zemax-mcp",
         "serve"
       ],
       "env": {
         "ZEMAX_MCP_CONNECTION_MODE": "standalone",
-        "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2025 R1.01",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2025 R1.01\\ZOSAPI.dll"
+        "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04",
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll",
+        "ZEMAX_MCP_WORKSPACE": "C:\\ZemaxWork\\MCP_Recovery",
+        "PYTHONUTF8": "1",
+        "PYTHONUNBUFFERED": "1"
       }
     }
   }
 }
 ```
 
-If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\path\\to\\Zemax_MCP_Server\\.venv\\Scripts\\zemax-mcp.exe` path and set `args` to `["serve"]`.
+If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\Zemax_MCP_Server\\.venv\\Scripts\\zemax-mcp.exe` path and set `args` to `["serve"]`.
 
-> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
+> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Check the checkout directory, OpticStudio version, DLL location, and writable recovery workspace on your computer.
 
 Save and enable the entry. For v0.5.0, expect 226 tools after restart, including `zemax_quick_adjust` and `zemax_image_simulation`. A connected MCP client alone does not establish a licensed OpticStudio connection.
 
@@ -361,22 +364,25 @@ Add the server under `mcpServers`:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\path\\to\\Zemax_MCP_Server",
+        "C:\\Zemax_MCP_Server",
         "run",
         "zemax-mcp",
         "serve"
       ],
       "env": {
         "ZEMAX_MCP_CONNECTION_MODE": "standalone",
-        "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2025 R1.01",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2025 R1.01\\ZOSAPI.dll"
+        "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04",
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll",
+        "ZEMAX_MCP_WORKSPACE": "C:\\ZemaxWork\\MCP_Recovery",
+        "PYTHONUTF8": "1",
+        "PYTHONUNBUFFERED": "1"
       }
     }
   }
 }
 ```
 
-> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
+> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Check the checkout directory, OpticStudio version, DLL location, and writable recovery workspace on your computer.
 
 Alternatively, set `command` to the absolute `.venv\Scripts\zemax-mcp.exe` path and set `args` to `["serve"]`.
 
