@@ -1,7 +1,7 @@
-# Zemax MCP v0.3.0 — tool reference for optical engineers
+# Zemax MCP v0.5.0 — tool reference for optical engineers
 
-**201 names · 200 executable tools · 13 categories · Windows x64**  
-[Installation and upgrade](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.3.0/docs/releases/v0.3.0.md) · [Machine-readable contracts](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.3.0/tool-coverage.json) · [Live measurements](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.3.0/live-test-report.md)
+**226 names · 225 executable tools · 13 categories · Windows x64**  
+[Installation and upgrade](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.5.0/docs/releases/v0.5.0.md) · [Machine-readable contracts](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.5.0/tool-coverage.json) · [Live measurements](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.5.0/live-test-report.md)
 
 Use the tool name as the MCP `name` and the JSON block below its entry as **arguments**, not as a command to paste into PowerShell. In a chat client, you can instead describe the optical question and name the tool. The examples are independent; they are not a script to run from top to bottom. The one disabled name has a rejection example and a supported alternative.
 
@@ -9,17 +9,17 @@ Use the tool name as the MCP `name` and the JSON block below its entry as **argu
 
 | Section | Entries |
 | --- | ---: |
-| [Sessions and files](#sessions-and-files) | 14 |
+| [Sessions and files](#sessions-and-files) | 19 |
 | [System settings](#system-settings) | 26 |
 | [Sequential optics and surfaces](#sequential-optics-and-surfaces) | 29 |
 | [Extra data](#extra-data) | 2 |
 | [Configurations](#configurations) | 11 |
-| [Glasses and stock lenses](#glasses-and-stock-lenses) | 8 |
-| [Rays and optical performance](#rays-and-optical-performance) | 25 |
+| [Glasses and stock lenses](#glasses-and-stock-lenses) | 9 |
+| [Rays and optical performance](#rays-and-optical-performance) | 29 |
 | [Imaging and exchange](#imaging-and-exchange) | 20 |
 | [Merit functions and operands](#merit-functions-and-operands) | 12 |
-| [Optimization](#optimization) | 12 |
-| [Tolerancing](#tolerancing) | 10 |
+| [Optimization](#optimization) | 14 |
+| [Tolerancing](#tolerancing) | 12 |
 | [Non-sequential optics](#non-sequential-optics) | 31 |
 | [Disabled compatibility entry](#disabled-compatibility-entry) | 1 |
 
@@ -77,7 +77,65 @@ When finished, save anything you intend to keep to a new location. Use `zemax_di
 
 ## Sessions and files
 
-[close_file](#zemax_close_file) · [connect](#zemax_connect) · [create_zar](#zemax_create_zar) · [create_zprj](#zemax_create_zprj) · [disconnect](#zemax_disconnect) · [info](#zemax_info) · [new_system](#zemax_new_system) · [open_file](#zemax_open_file) · [project_conversion_preflight](#zemax_project_conversion_preflight) · [restart](#zemax_restart) · [restore_zar](#zemax_restore_zar) · [restore_zprj](#zemax_restore_zprj) · [save_file](#zemax_save_file) · [status](#zemax_status)
+[close_file](#zemax_close_file) · [connect](#zemax_connect) · [create_zar](#zemax_create_zar) · [create_zprj](#zemax_create_zprj) · [disconnect](#zemax_disconnect) · [info](#zemax_info) · [new_system](#zemax_new_system) · [open_file](#zemax_open_file) · [project_conversion_preflight](#zemax_project_conversion_preflight) · [redact_license](#zemax_redact_license) · [restart](#zemax_restart) · [restore_zar](#zemax_restore_zar) · [restore_zprj](#zemax_restore_zprj) · [save_file](#zemax_save_file) · [status](#zemax_status)
+
+[snapshot](#zemax_snapshot) · [diff](#zemax_diff) · [restore](#zemax_restore) · [snapshot_cleanup](#zemax_snapshot_cleanup)
+
+### zemax_snapshot
+
+**Standalone, limited live scenarios.** Save a private lens-only checkpoint from a scratch system, reload it and compare optical state. Requires owned standalone, existing private absolute ZEMAX_MCP_WORKSPACE and supported non-project lens. Returns snapshotId, SHA-256, engine, dependencies and UTC timestamp. No shared files bundled.
+
+| Argument | Meaning |
+| --- | --- |
+| `label` | Optional text, at most 80 characters |
+| `parentId` | Optional existing checkpoint ID |
+
+```json
+{"label": "baseline"}
+```
+
+### zemax_diff
+
+**Standalone, limited live scenarios.** Compare recorded editor state without loading either file. Positions are zero-based; ambiguous rows and truncation flagged. Non-numeric values hashed. No performance comparison. Use the 64-character ID returned by snapshot, not a filename.
+
+| Argument | Meaning |
+| --- | --- |
+| `leftId` | Required snapshot ID |
+| `rightId` | Optional second ID; otherwise current |
+| `absTolerance` | Absolute, default 1e-9 |
+| `relTolerance` | Relative, default 1e-10 |
+
+```json
+{"leftId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+```
+
+### zemax_restore
+
+**Standalone, limited live scenarios.** Preview by default. Only after explicit approval, repeat with apply true and the single-use confirmation within five minutes. Saves a recovery checkpoint first. Loads a new working file, not the immutable checkpoint. Standalone Standard sequential only. Preserve recovery ID if rollback fails; disconnect without saving.
+
+| Argument | Meaning |
+| --- | --- |
+| `snapshotId` | Required ID |
+| `apply` | Boolean, false by default |
+| `confirmation` | Preview token, apply only |
+
+```json
+{"snapshotId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+```
+
+### zemax_snapshot_cleanup
+
+**Standalone, limited live scenarios.** List IDs with empty arguments. Select one for preview. Only after approval repeat with apply true and its confirmation to permanently remove that checkpoint. Working files are not removed. Limit 32 checkpoints, 64 MiB each.
+
+| Argument | Meaning |
+| --- | --- |
+| `snapshotId` | Optional ID for preview |
+| `apply` | Boolean, false by default |
+| `confirmation` | Single-use preview token |
+
+```json
+{}
+```
 
 ### zemax_close_file
 
@@ -227,6 +285,23 @@ No arguments. Pass an empty JSON object.
 {}
 ```
 
+### zemax_redact_license
+
+**Export.** In owned standalone mode, zero the license digits in the first VERS line of a ZMX or the primary text lens in a trusted single-lens ZAR. Use a private local folder. For a plain lens, use `.zmx` for both paths and omit `trusted`. Never overwrites files. Limits: 32 MiB lens, 128 MiB archive; supported ZAR layouts 1004 and 1005. The primary member is written uncompressed; companion records are preserved. Both archive versions (input and output) are restored separately and compared before publication.
+
+`changed` compares file bytes (including compression); `native_restore_verified` applies only to archives. No license value is returned. This does not scrub notes, filenames, or companion data. Saving or restoring can reintroduce a local license. Share the output directly rather than resaving it.
+
+| Argument | Type | Use · default | Meaning / limits |
+| --- | --- | --- | --- |
+| `source` | string | Required | Existing absolute local ZMX or ZAR |
+| `destination` | string | Required | New absolute path with matching extension |
+| `trusted` | boolean | Optional · `false` | Must be true for a trusted ZAR |
+
+**Example arguments**
+```json
+{"source": "C:/Optics/Trial/design.zar", "destination": "C:/Optics/Trial/share.zar", "trusted": true}
+```
+
 ### zemax_restart
 
 **Session.** Restart the OpticStudio connection when the current session is unhealthy.
@@ -337,6 +412,7 @@ Work only on a disposable sequential copy in an owned standalone session; both e
 | `fixModelGlasses` | boolean | Optional · `false` | Replace model glasses |
 | `timeoutSeconds` | number | Optional · `0` | Bounded timeout in seconds |
 | `usePrecisionRounding` | boolean | Optional · `false` | Round prescription values |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -1668,6 +1744,18 @@ Set the total number of MCE columns, including the original configuration, befor
 
 [add_material_catalog](#zemax_add_material_catalog) · [export_glass_catalog](#zemax_export_glass_catalog) · [filter_glasses](#zemax_filter_glasses) · [get_glass_catalogs](#zemax_get_glass_catalogs) · [get_glasses](#zemax_get_glasses) · [get_refractive_indices](#zemax_get_refractive_indices) · [remove_material_catalog](#zemax_remove_material_catalog) · [search_lens_catalogs](#zemax_search_lens_catalogs)
 
+### zemax_glass_trial
+
+Owned standalone non-project, single configuration, centered Standard air-spaced optics in mm, infinite axial and final +Y fields, at least two wavelengths. Select a fixed glass surface and up to six candidate names in one active catalog. Supply optional ndMin/Max, vdMin/Max, preferredOnly, maxCost and minCenterMm. Catalog wavelength limits are not measured throughput or supplier stock. Control and each trial use the same 0, 1 or 5 DLS cycles, no separate refocus. Reports signed short-minus-long paraxial BFL and chief Y differences (mm), isolated thin-lens chromatic power proxy, thicknesses, polychromatic 60 cycles/mm FFT and RMS WFE at first/last fields, and spec verdict. Trial records retained in response only.
+
+| Argument | Meaning |
+| --- | --- |
+| `request` | Required study settings and inline spec |
+
+```json
+{"request": {"surface": 1, "catalog": "SCHOTT", "candidates": ["N-BK7", "N-F2"], "spec": {"requirements": [{"metric": "efl", "id": "f", "min": 38, "max": 42}]}}}
+```
+
 ### zemax_add_material_catalog
 
 **Edit.** Add a material catalog to the current optical system.
@@ -1870,7 +1958,55 @@ Use one installed vendor and strictly increasing EFL and positive EPD intervals 
 
 ## Rays and optical performance
 
-[batch_ray_trace](#zemax_batch_ray_trace) · [cardinal_points](#zemax_cardinal_points) · [chromatic_focal_shift](#zemax_chromatic_focal_shift) · [coating_response](#zemax_coating_response) · [diffraction_encircled_energy](#zemax_diffraction_encircled_energy) · [fft_mtf](#zemax_fft_mtf) · [fft_mtf_vs_field](#zemax_fft_mtf_vs_field) · [field_curvature_distortion](#zemax_field_curvature_distortion) · [geometric_encircled_energy](#zemax_geometric_encircled_energy) · [geometric_mtf](#zemax_geometric_mtf) · [geometric_mtf_vs_field](#zemax_geometric_mtf_vs_field) · [grid_distortion](#zemax_grid_distortion) · [lateral_color](#zemax_lateral_color) · [longitudinal_aberration](#zemax_longitudinal_aberration) · [opd_fan](#zemax_opd_fan) · [pupil_aberration_fan](#zemax_pupil_aberration_fan) · [ray_fan](#zemax_ray_fan) · [ray_trace](#zemax_ray_trace) · [relative_illumination](#zemax_relative_illumination) · [rms_spot](#zemax_rms_spot) · [seidel_coefficients](#zemax_seidel_coefficients) · [spot_diagram](#zemax_spot_diagram) · [spot_rms](#zemax_spot_rms) · [through_focus_mtf](#zemax_through_focus_mtf) · [wavefront_map](#zemax_wavefront_map)
+[design_audit](#zemax_design_audit) · [performance_summary](#zemax_performance_summary) · [verify_spec](#zemax_verify_spec) · [batch_ray_trace](#zemax_batch_ray_trace) · [cardinal_points](#zemax_cardinal_points) · [chromatic_focal_shift](#zemax_chromatic_focal_shift) · [coating_response](#zemax_coating_response) · [diffraction_encircled_energy](#zemax_diffraction_encircled_energy) · [fft_mtf](#zemax_fft_mtf) · [fft_mtf_vs_field](#zemax_fft_mtf_vs_field) · [field_curvature_distortion](#zemax_field_curvature_distortion) · [geometric_encircled_energy](#zemax_geometric_encircled_energy) · [geometric_mtf](#zemax_geometric_mtf) · [geometric_mtf_vs_field](#zemax_geometric_mtf_vs_field) · [grid_distortion](#zemax_grid_distortion) · [lateral_color](#zemax_lateral_color) · [longitudinal_aberration](#zemax_longitudinal_aberration) · [opd_fan](#zemax_opd_fan) · [pupil_aberration_fan](#zemax_pupil_aberration_fan) · [ray_fan](#zemax_ray_fan) · [ray_trace](#zemax_ray_trace) · [relative_illumination](#zemax_relative_illumination) · [rms_spot](#zemax_rms_spot) · [seidel_coefficients](#zemax_seidel_coefficients) · [spot_diagram](#zemax_spot_diagram) · [spot_rms](#zemax_spot_rms) · [through_focus_mtf](#zemax_through_focus_mtf) · [wavefront_map](#zemax_wavefront_map)
+
+### zemax_thermal_study
+
+Standalone screening, single unconfigured centered Standard lens in mm. Fixed radii and gaps, no cemented pairs. Include current referenceC (default 20) in up to nine temperaturesC. Apply catalog TCE to glass radii and centers, native environment index adjustment at constant pressure, housingPpmPerK to air spaces except detector. Optional gaps list of surface and ppmPerK overrides. Detector fixed means constant final air space; housing scales it. Report mounted and radial centroid quick-focus spec results separately. Travel in mm is relative to mounted position at that temperature; compensated values outside travel are hypothetical. Missing thermal coefficients mean UNKNOWN; validity intervals and physical mounts unverified. No thermal optimization.
+
+| Argument | Meaning |
+| --- | --- |
+| `request` | Required study settings and inline spec |
+
+```json
+{"request": {"catalog": "SCHOTT", "temperaturesC": [20, 40], "housingPpmPerK": 23, "detector": "housing", "travelLimitMm": 0.5, "spec": {"requirements": [{"metric": "efl", "id": "f", "min": 38, "max": 42}]}}}
+```
+
+### zemax_design_audit
+
+**Read.** Owned standalone sequential copy, mm, up to 64 surfaces and 16 fields. Checks center and common-radius edge thickness, air clearance and overlap at 33 radii, slope, footprint, incidence, vignetting, tracing, axial paraxial focus offset and afocal intent. Primary wave, chief and four 95% pupil samples. Severity overrides keyed by check ID (info/warning/error). `NOT_EVALUATED` includes unknown first-surface incidence, dummy/stop splits and unsupported geometry (folds, mirrors, negative spaces, transforms, explicit apertures, aspheres). Findings are sampled warnings, not proof of interference or manufacturing clearance. No refocus.
+
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `policy` | object | No | configuration, minCenterMm, minEdgeMm, minAirMm, minApertureMarginMm, maxSlopeDeg, maxIncidenceDeg, maxVignettedPercent, maxFocusMm, expectAfocal, severity |
+
+```json
+{"policy":{"configuration":1,"minEdgeMm":0.4,"severity":{"edge":"error"}}}
+```
+
+### zemax_performance_summary
+
+**Read.** Owned standalone sequential copy, existing focus and ray aiming. No optimization, saves or cache. Use focal mm designs. Defaults to current configuration, all configured fields and quick (efl, working_fno, total_track, rms_spot). Detailed adds bfl (axial infinity paraxial intercept from last vertex in air), rms_wfe, strehl (explicit extended Maréchal estimate only up to 0.1 waves monochromatic), distortion (signed F tan theta percent), relative_illumination (ratio), vignetting (percentage of five normalized pupil rays clipped after field factors; not area loss), mtf. Track is signed S1 to image; lengths mm except spot µm. Working F/# is real primary. Default polychromatic for MTF and RMS, primary otherwise. Distortion and illumination require monochromatic +Y angle fields. Sampling levels 1–3 mean 32/64/128 square grids for MTF or rings for RSCE/RWCE. MTF is unpolarized image modulation, linear interpolation inside native frequency range only. Huygens uses matching pupil and image grids. Split requests beyond 128 field measurements or 32 configured wavelengths. Missing data is not zero.
+
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `request` | object | No | profile, metrics, configurations, fields, wavelengths (one-based or primary/polychromatic), method, frequency, frequencyUnit, directions, sampling |
+
+```json
+{"request":{"metrics":["mtf"],"fields":[1,2,3],"wavelengths":[1,2,"polychromatic"],"frequency":60,"method":"fft"}}
+```
+
+### zemax_verify_spec
+
+**Read.** Same constraints. Inline only. Unique IDs; min and/or max inclusive. Optional absolute transform for distortion. Each rule takes one wavelength, all specified fields/directions and configurations. Worst signed margin is distance to nearest bound, negative outside. FAIL dominates UNKNOWN then PASS. Inspect complete, missingSamples, raw metrics and evidence. Unsupported samples are UNKNOWN; invalid configuration rejects request. For metric operand supply operand object with operandType EFFL, CTVA or REAY and validated int1/int2/data1–4 as in evaluate_operand. Fingerprints cover core prescription and sampled contexts, not complete archives or dependencies.
+
+| Parameter | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `spec` | object | Yes | Version 1.0, configurations and nonempty requirements; six contrast samples below |
+
+```json
+{"spec": {"schemaVersion": "1.0", "configurations": [1], "requirements": [{"id": "focal", "metric": "efl", "unit": "mm", "min": 15.8, "max": 16.2}, {"id": "speed", "metric": "working_fno", "unit": "1", "max": 2.9}, {"id": "contrast", "metric": "mtf", "method": "fft", "frequency": 60, "frequencyUnit": "cycles/mm", "fields": [1, 2, 3], "wavelength": "polychromatic", "directions": ["S", "T"], "aggregation": "all", "min": 0.3}, {"id": "dist", "metric": "distortion", "transform": "absolute", "unit": "percent", "fields": [2, 3], "max": 2.0}]}}
+```
 
 ### zemax_batch_ray_trace
 
@@ -2560,6 +2696,8 @@ For a demanding off-axis field, compare the directly integrated point image with
 
 | Argument | Type | Use · default | Meaning / limits |
 | --- | --- | --- | --- |
+| `includeWidths` | boolean | Optional | Measure X/Y widths on an owned scratch system |
+| `imageDeltaUm` | number | Optional | Image step for widths, um; 0 automatic |
 | `field` | integer | Optional · `1` | One-based field |
 | `imageSampling` | integer | Optional · `3` | Image sampling |
 | `pupilSampling` | integer | Optional · `3` | Pupil sampling |
@@ -2856,6 +2994,7 @@ Use this NumPy-based sequential builder when you need explicit weighted pupil sa
 | `rings` | integer | Optional · `3` | Radial rings |
 | `useRadauForAxial` | boolean | Optional · `true` | Use Radau sampling for axial fields |
 | `wavelength` | integer | Optional · `0` | Specific wavelength; 0 polychromatic |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -2898,6 +3037,7 @@ Load a previously exported native merit definition into the active MFE after sav
 | Argument | Type | Use · default | Meaning / limits |
 | --- | --- | --- | --- |
 | `filePath` | string | **Required** | Absolute .MF file path |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -2928,6 +3068,7 @@ This legacy shortcut replaces the sequential objective using centroid reference,
 | Argument | Type | Use · default | Meaning / limits |
 | --- | --- | --- | --- |
 | `optimizationGoal` | string | Optional · `"RMS_Spot"` | RMS_Spot, RMS_Wavefront, RMS_Angular or PTV |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -2972,6 +3113,7 @@ Build a sequential objective before running an optimizer; set clearExisting to f
 | `reference` | string | Optional · `"Centroid"` | Centroid or ChiefRay |
 | `rings` | integer | Optional · `3` | Gaussian rings |
 | `wavelength` | integer | Optional · `0` | Native wizard: only 0 (all wavelengths) |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -2999,6 +3141,7 @@ Read the MFE immediately before deleting a row, especially when removing tempora
 | Argument | Type | Use · default | Meaning / limits |
 | --- | --- | --- | --- |
 | `row` | integer | **Required** | One-based row |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -3044,6 +3187,37 @@ Search installed merit mnemonics and curated descriptions case-insensitively, or
 
 ## Optimization
 
+[optimization_trial](#zemax_optimization_trial) · [compare_designs](#zemax_compare_designs)
+
+### zemax_optimization_trial
+
+**Checkpoint export.** Requires private workspace, owned Standard sequential system, variables and suitable existing merit function. Start snapshots the baseline. Repeat with action step and returned runId only: one local native cycle, one core, separate checkpoint, fresh reload, verification and audit. Status and cancel are cooperative between calls, not interrupts. Wall time includes waiting between calls; native work can overrun. History is session-local. Every candidate consumes a checkpoint slot. No automatic promotion. Stop on trial failure and inspect status.
+
+| Argument | Meaning |
+| --- | --- |
+| `action` | Required: start, step, status or cancel |
+| `runId` | Required after start |
+| `spec` | Inline verify_spec contract, required on start |
+| `budget` | Start only: maxCycles 5, maxCandidates 5, maxSeconds 180, stagnation 2, algorithm DLS or Orthogonal |
+
+```json
+{"action":"start","spec":{"requirements":[{"id":"f","metric":"efl","min":38,"max":46}]},"budget":{"maxCycles":1}}
+```
+
+### zemax_compare_designs
+
+**Read on scratch copies.** Reopen local lens checkpoints, no change to source. Raw deltas are candidate minus baseline in sample order. Only comparable mandatory PASS designs with no new/worse findings or lost audit coverage qualify. Shared unsupported checks remain unverified. Maximize the smallest signed margin divided by the maximum absolute bound (floor 1e-12), earliest wins ties. No eligible result returns null bestId. Use actual IDs instead of placeholders.
+
+| Argument | Meaning |
+| --- | --- |
+| `baselineId` | Required checkpoint ID |
+| `candidateIds` | One to six distinct checkpoint IDs |
+| `spec` | Required shared inline specification |
+
+```json
+{"baselineId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "candidateIds": ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"], "spec": {"requirements": [{"id": "f", "metric": "efl", "min": 38, "max": 46}]}}
+```
+
 [constrained_optimize](#zemax_constrained_optimize) · [find_best_asphere](#zemax_find_best_asphere) · [get_variables](#zemax_get_variables) · [global_search](#zemax_global_search) · [hammer](#zemax_hammer) · [multistart_optimize](#zemax_multistart_optimize) · [multistart_status](#zemax_multistart_status) · [multistart_stop](#zemax_multistart_stop) · [optimize](#zemax_optimize) · [quick_adjust](#zemax_quick_adjust) · [quick_focus](#zemax_quick_focus) · [set_variable_constraints](#zemax_set_variable_constraints)
 
 ### zemax_constrained_optimize
@@ -3059,6 +3233,7 @@ Use projected Levenberg-Marquardt with finite continuous sequential LDE variable
 | `maxIterations` | integer | Optional · `200` | Maximum iterations |
 | `maxRestarts` | integer | Optional · `2` | Fresh-Jacobian restarts |
 | `useBroydenUpdate` | boolean | Optional · `true` | Use rank-1 Jacobian updates |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -3122,6 +3297,7 @@ Checkpoint the lens and define variables, merit targets and any material substit
 | `cores` | integer | Optional · `0` | 0 uses all cores |
 | `solutionsToSave` | integer | Optional · `20` | 10, 20, 50, or 100 |
 | `timeoutSeconds` | number | Optional · `0` | 0 means no time limit |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -3142,6 +3318,7 @@ Use Hammer to search around a locally refined prescription with the current vari
 | `cores` | integer | Optional · `0` | 0 uses all cores |
 | `targetRuntimeMinutes` | number | Optional · `1` | Automatic target runtime |
 | `timeoutSeconds` | number | Optional · `120` | Hard timeout |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -3175,6 +3352,7 @@ Start a background search on an owned standalone sequential system with continuo
 | `randomizationPercent` | number | Optional · `5` | Percent of variable bound range |
 | `resume` | boolean | Optional · `false` | Resume prior run |
 | `useBroydenUpdate` | boolean | Optional · `true` | Use Broyden updates |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -3229,6 +3407,7 @@ Set variable solves and build a meaningful MFE before starting local refinement 
 | `cores` | integer | Optional · `0` | Legacy CPU core count |
 | `cycles` | integer | Optional · `0` | 0 for automatic |
 | `method` | string | Optional | Legacy local, hammer, or global |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -3305,6 +3484,30 @@ Use the latest variable scan to bound a specific LDE value, such as a thickness 
 ## Tolerancing
 
 [add_tolerance_operand](#zemax_add_tolerance_operand) · [load_tolerance_file](#zemax_load_tolerance_file) · [quick_sensitivity](#zemax_quick_sensitivity) · [read_tolerance_data](#zemax_read_tolerance_data) · [remove_tolerance_operand](#zemax_remove_tolerance_operand) · [run_tolerancing](#zemax_run_tolerancing) · [save_tolerance_file](#zemax_save_tolerance_file) · [set_tolerance_operand](#zemax_set_tolerance_operand) · [tde_summary](#zemax_tde_summary) · [tolerance_wizard](#zemax_tolerance_wizard)
+
+### zemax_yield_study
+
+Re-evaluate all inline rules on independent uniform thickness draws using Python Random seed. Single centered fixed-thickness mm system and matching temperature. Up to 8 rows, 8 rules, 100 runs, potentially expensive. Optional requireTdeMatch checks active symmetric TTHI order and bounds, no adjust surface. Optional travelLimitMm clips radial centroid focus and remeasures. Reports nominal feasibility, ranked one-at-a-time endpoint margin losses per rule, percentiles, saturation, attempted denominator, unresolved bounds and Wilson 95% interval for complete binary outcomes. Use run_tolerancing and read_tolerance_data separately for native criterion statistics; these are not full-spec yield.
+
+| Argument | Meaning |
+| --- | --- |
+| `request` | Required versioned study |
+
+```json
+{"request": {"spec": {"requirements": [{"metric": "efl", "id": "f", "min": 40.34, "max": 40.36}]}, "temperatureC": 20, "seed": 47, "runs": 4, "minimumYield": 0.5, "table": [{"surface": 1, "halfWidthMm": 0.25}]}}
+```
+
+### zemax_compare_yield
+
+Two private checkpoints, one shared study. Use distinct validationSeed, minimumDelta as fraction (negative for non-inferiority). Paired draws, conservative 95% Hoeffding difference bounds per round. Both rounds must pass with feasible nominals, candidate meeting the threshold and no unresolved builds. Not a hardware certification. Four full studies, start small.
+
+| Argument | Meaning |
+| --- | --- |
+| `request` | Required versioned study |
+
+```json
+{"request": {"baselineId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "candidateId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "study": {"spec": {"requirements": [{"metric": "efl", "id": "f", "min": 40.34, "max": 40.36}]}, "temperatureC": 20, "seed": 47, "runs": 4, "minimumYield": 0.5, "table": [{"surface": 1, "halfWidthMm": 0.25}]}, "validationSeed": 54, "minimumDelta": 0}}
+```
 
 ### zemax_add_tolerance_operand
 
@@ -3406,11 +3609,12 @@ Check the current TDE summary on the owned standalone sequential lens before rem
 
 **Run.** Run bounded Monte Carlo tolerancing.
 
-Review the TDE and compensators first: the native sensitivity setup uses user-defined fields and one DLS compensation cycle alongside the requested Monte Carlo trials. Check completion and success before using the result; the response summarizes the run rather than listing trial values. Reports require a saved local non-project lens, and retaining a new ZTD beside it additionally requires owned standalone sequential mode. Use a single thickness compensator on a millimeter lens if you plan to read the file with `zemax_read_tolerance_data`.
+Review the TDE and compensators first: the native sensitivity setup uses user-defined fields and by default one DLS compensation cycle alongside the requested Monte Carlo trials. Check completion and success before using the result; the response summarizes the run rather than listing trial values. Reports require a saved local non-project lens, and retaining a new ZTD beside it additionally requires owned standalone sequential mode. Use a single thickness compensator on a millimeter lens if you plan to read the file with `zemax_read_tolerance_data`.
 
 | Argument | Type | Use · default | Meaning / limits |
 | --- | --- | --- | --- |
-| `criterion` | string | Optional · `"RMSSpotRadius"` | Native tolerance criterion; `RMSSpotRadius`, `RMSWavefront` |
+| `compensation` | string | Optional | `OptimizeAll_DLS`, `ParaxialFocus`, `None`; non-default requires owned report without ZTD |
+| `criterion` | string | Optional · `"RMSSpotRadius"` | Native tolerance criterion; `RMSSpotRadius`, `RMSWavefront`, `RMSSpotX`, `RMSSpotY` (directional: report only) |
 | `criterionSampling` | integer | Optional · `3` | Native criterion sampling level; `2`, `3` |
 | `monteCarloRuns` | integer | Optional · `20` | Number of Monte Carlo runs (1-100) |
 | `saveReport` | boolean | Optional · `false` | Write a uniquely named report beside the saved lens |
@@ -3497,7 +3701,9 @@ No arguments. Pass an empty JSON object.
 
 Save custom TDE inputs before applying the sequential wizard to the active table. Where supported, it sets radius, thickness and decenter entries to 0.1, tilt entries to 0.2 degrees and disables irregularity, index and Abbe variations. Review the returned defaults and generated rows against manufacturing limits before running tolerancing; this step produces no trial results.
 
-No arguments. Pass an empty JSON object.
+| Argument | Type | Use · default | Meaning / limits |
+| --- | --- | --- | --- |
+| `autoSnapshot` | boolean | Optional · `false` | Require verified workspace checkpoint before mutation (live automatic backup tested on remove_operand only). |
 
 **Example arguments**
 
@@ -4157,13 +4363,286 @@ This compatibility name has no executable backend. The harmless empty input belo
 
 [Back to the index](#find-a-tool)
 
+## Camera, authoring and engineering additions
+
+Owned standalone only. See [validation and scope](releases/v0.5.0.md). For authoring, use a private workspace, preview first, then repeat the exact request with apply=true and its single-use confirmation within 300 seconds. The new candidateId is not promoted. Fold export instead accepts an optional new request.filePath (.zos), never a checkpoint.
+
+### zemax_add_fold_mirror
+
+Preview a 90 degree air-path fold or export a new ZOS copy. Plane test trains only.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `request` | object | See example and versioned input schema. |
+
+```json
+{
+  "request": {
+    "axis": "Y",
+    "surfaceNumber": 2
+  }
+}
+```
+
+### zemax_add_operands
+
+Append ordered rows on a copy. Preview or checkpoint; explicit waves, target and weight.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `operands` | array | See example and versioned input schema. |
+| `apply` | boolean | Publish a new checkpoint only, never promote. |
+| `confirmation` | string | Single-use preview token; repeat the same request with apply=true. |
+
+```json
+{
+  "operands": [
+    {
+      "operandType": "EFFL",
+      "int2": 1,
+      "weight": 1,
+      "target": 50
+    },
+    {
+      "operandType": "CTVA",
+      "int1": 1,
+      "weight": 0,
+      "target": 0
+    }
+  ]
+}
+```
+
+### zemax_add_scan_mirror
+
+Preview or export a right-angle fold with PRAM steering in degrees. Air only.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `request` | object | See example and versioned input schema. |
+
+```json
+{
+  "request": {
+    "axis": "X",
+    "surfaceNumber": 2,
+    "scanAnglesDeg": [
+      -1,
+      0,
+      1
+    ]
+  }
+}
+```
+
+### zemax_apply_prescription
+
+Preview or checkpoint a fresh centered Standard prescription (owned sequential, mm).
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `prescription` | object | See example and versioned input schema. |
+| `apply` | boolean | Publish a new checkpoint only, never promote. |
+| `confirmation` | string | Single-use preview token; repeat the same request with apply=true. |
+
+```json
+{
+  "prescription": {
+    "lensUnits": "Millimeters",
+    "objectDistance": "Infinity",
+    "imageRadius": 1e+20,
+    "catalog": "SCHOTT",
+    "apertureType": "EPD",
+    "apertureValue": 6.0,
+    "rayAiming": "Real",
+    "surfaces": [
+      {
+        "schemaVersion": "1.0",
+        "radius": 52.0,
+        "thickness": 5.0,
+        "material": "N-BK7"
+      },
+      {
+        "schemaVersion": "1.0",
+        "radius": -52.0,
+        "thickness": 49.0,
+        "material": ""
+      }
+    ],
+    "stopSurface": 1,
+    "fieldType": "Angle",
+    "fields": [
+      {
+        "schemaVersion": "1.0",
+        "x": 0.0,
+        "y": 0.0,
+        "weight": 1.0
+      },
+      {
+        "schemaVersion": "1.0",
+        "x": 0.0,
+        "y": 3.0,
+        "weight": 1.0
+      }
+    ],
+    "wavelengths": [
+      {
+        "schemaVersion": "1.0",
+        "wavelength": 0.48613,
+        "weight": 1.0
+      },
+      {
+        "schemaVersion": "1.0",
+        "wavelength": 0.58756,
+        "weight": 2.0
+      },
+      {
+        "schemaVersion": "1.0",
+        "wavelength": 0.65627,
+        "weight": 1.0
+      }
+    ],
+    "primaryWavelength": 2
+  }
+}
+```
+
+### zemax_export_cad_prescription
+
+Write a new local JSON/CSV optical prescription, not a manufacturing drawing or STEP.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `request` | object | See example and versioned input schema. |
+
+```json
+{
+  "request": {
+    "filePath": "C:/Private/new-lens.json"
+  }
+}
+```
+
+### zemax_load_template
+
+Preview or checkpoint an original, unoptimized SCHOTT teaching seed on a fresh copy.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `template` | object | See example and versioned input schema. |
+| `apply` | boolean | Publish a new checkpoint only, never promote. |
+| `confirmation` | string | Single-use preview token; repeat the same request with apply=true. |
+
+```json
+{
+  "template": {
+    "name": "triplet",
+    "rayAiming": "Real"
+  }
+}
+```
+
+### zemax_optical_envelope
+
+Sample centered Standard optical surfaces in global mm, first to last interface.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `request` | object | See example and versioned input schema. |
+
+```json
+{}
+```
+
+### zemax_optomech_spacing
+
+Sample centered element and gap thicknesses; optional user OD and bore in mm.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `request` | object | See example and versioned input schema. |
+
+```json
+{
+  "request": {
+    "mounts": [
+      {
+        "frontSurface": 1,
+        "odMm": 12,
+        "boreMm": 12.05,
+        "glassPpmPerK": 7,
+        "housingPpmPerK": 23
+      }
+    ],
+    "referenceC": 20,
+    "temperatureC": 60
+  }
+}
+```
+
+### zemax_reflection_screen
+
+Rank inward interface power fractions at 0.15 degree grid angles, not ghost power.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `request` | object | See example and versioned input schema. |
+
+```json
+{
+  "request": {
+    "anglesDeg": [
+      0,
+      30
+    ],
+    "surfaces": [
+      1,
+      2
+    ]
+  }
+}
+```
+
+### zemax_scan_pupil_check
+
+Trace axial chief and differential pupil rays across configurations on an owned copy.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `request` | object | See example and versioned input schema. |
+
+```json
+{
+  "request": {
+    "scanSurface": 1,
+    "pupilSurface": 5
+  }
+}
+```
+
+### zemax_design_report
+
+**Private optical design review.** Generate one local static HTML file from the active configuration at existing focus. No network, scripts, automatic saving of the lens or overwriting. The file includes sensitive prescription and optical data. Owned standalone, non-project focal sequential mm system, cycles/mm, 1–6 active nonnegative Y-angle fields, ≤16 waves and ≤64 surfaces. All plots use inline SVG. Click to enlarge in current Edge/Chrome/Firefox, choose 1x, 2x, 4x or 8x; scroll to pan, Esc to close. The equal-scale global Z/Y view uses native sampled sag and primary-wave real rays, not a native bitmap. Unsupported or out-of-plane geometry may be unavailable.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `request` | object | Required: new absolute `filePath` ending in .html. Options: `label`, `pixelPitchUm`, `frequency` (explicit override in cycles/mm), `halfFocusMm` (0.05), `spec`, `policy`, `baselineId`, `thermal`, `tolerance`. |
+
+```json
+{"request":{"filePath":"C:/Private/design-review.html","label":"Camera prototype","pixelPitchUm":2,"spec":{"requirements":[{"id":"EFL","metric":"efl","min":15.8,"max":16.2}]}}}
+```
+
+Spot circles use the nominal first dark radius 1.22 λ times real working F/#, centered on the centroid. The MTF plot ends at the later first downward S/T crossing of 0.2; if either is absent it shows the native range. The field and focus charts default to 250 / pixelPitchUm cycles/mm (also accepts spec.camera.pixelPitchUm). Without pitch, use the first 0.5 crossing of the equally weighted mean of all S/T and field curves on their shared domain. No extrapolation. Omit the legacy frequency override for automatic selection.
+
+The primary wavelength plots are diagnostics. MTF vs field samples configured field positions; focus uses 11 planes. Spot diagrams use a geometric pupil grid, not a reconstruction from RMS. Results without a spec are UNKNOWN. Set `baselineId` to a private compatible checkpoint for margin comparison. Set `thermal` to the thermal-study request and/or `tolerance` to the thickness-yield request; repeat the identical `spec` inside each. Studies are opt-in and can take minutes. If absent they are labeled not requested. Unsupported requested studies or invalid baseline abort publication. Inspect `unavailable` for missing diagnostic panels. Nominal verdict covers only the supplied specification, never manufacturing approval.
+
 ## Native API coverage and future work
 
 ### What the counts mean
 
 The installed 2025 R1.01 interfaces surveyed for this project included **163 `AnalysisIDM` identifiers and 37 direct `IOpticalSystemTools.Open*` methods**. Those are two different native interfaces, not a list of 200 MCP features. The coincidence with 200 executable MCP names has no coverage significance. Several native analyses share a wrapper, several wrappers use one editor, and some functions (for example projected optimization) are Python algorithms. Editing an LDE row does not require opening a native tool. Conversely, opening a native tool or finding a .NET enum does not demonstrate usable data, licensing, safety or numerical validity.
 
-The original expansion plan is historical. The 48 proposed MCP names now have recorded scenarios, but not all the native options originally considered under those names were implemented. The subsequent eight additions include **seven executing operations and one inventory check**. Compare the following assessment with the [tagged manifest](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.3.0/tool-coverage.json) rather than treating the old proposal counts as current status.
+The original expansion plan is historical. The 48 proposed MCP names now have recorded scenarios, but not all the native options originally considered under those names were implemented. The subsequent eight additions include **seven executing operations and one inventory check**. Compare the following assessment with the [tagged manifest](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.5.0/tool-coverage.json) rather than treating the old proposal counts as current status.
 
 ### Direct optical-system tools: all 37 surveyed entry points
 

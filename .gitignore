@@ -67,3 +67,7 @@ desktop.ini
 # Local configuration
 config.local.json
 client.local.json
+
+# Private local development and lens recovery
+.zemax-snapshots/
+DEVELOPMENT_PROGRESS.md

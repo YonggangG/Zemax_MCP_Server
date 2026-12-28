@@ -1,0 +1,16 @@
+{
+  "test": "tests/test_engineering_live.py",
+  "axialColorMm": [
+    -0.6100942619174035,
+    -0.88938436367404
+  ],
+  "temperaturesC": [
+    20,
+    40
+  ],
+  "eflMm": [
+    40.48466971370578,
+    40.48600667441049
+  ],
+  "hotTravelMm": 0.4086715991431191
+}

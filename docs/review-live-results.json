@@ -1,0 +1,299 @@
+{
+  "test": "tests/test_review_live.py",
+  "frequencyCyclesPerMm": 60,
+  "sampling": 128,
+  "configuration": 1,
+  "originalConfigurationPreserved": 2,
+  "waveZero": "weighted polychromatic",
+  "auditChecksMeasured": 11,
+  "comparisons": [
+    {
+      "method": "fft",
+      "field": 1,
+      "wave": 1,
+      "direction": "T",
+      "review": 0.21255611672191702,
+      "nativeText": 0.21255
+    },
+    {
+      "method": "fft",
+      "field": 1,
+      "wave": 1,
+      "direction": "S",
+      "review": 0.21255611672191702,
+      "nativeText": 0.21255
+    },
+    {
+      "method": "fft",
+      "field": 2,
+      "wave": 1,
+      "direction": "T",
+      "review": 0.1248207588529374,
+      "nativeText": 0.124827
+    },
+    {
+      "method": "fft",
+      "field": 2,
+      "wave": 1,
+      "direction": "S",
+      "review": 0.7414996842210283,
+      "nativeText": 0.7415
+    },
+    {
+      "method": "fft",
+      "field": 3,
+      "wave": 1,
+      "direction": "T",
+      "review": 0.3498416030866139,
+      "nativeText": 0.349839
+    },
+    {
+      "method": "fft",
+      "field": 3,
+      "wave": 1,
+      "direction": "S",
+      "review": 0.5199243980135878,
+      "nativeText": 0.519925
+    },
+    {
+      "method": "fft",
+      "field": 1,
+      "wave": 2,
+      "direction": "T",
+      "review": 0.19305776297720773,
+      "nativeText": 0.193054
+    },
+    {
+      "method": "fft",
+      "field": 1,
+      "wave": 2,
+      "direction": "S",
+      "review": 0.19305776297720773,
+      "nativeText": 0.193054
+    },
+    {
+      "method": "fft",
+      "field": 2,
+      "wave": 2,
+      "direction": "T",
+      "review": 0.539332244518244,
+      "nativeText": 0.539331
+    },
+    {
+      "method": "fft",
+      "field": 2,
+      "wave": 2,
+      "direction": "S",
+      "review": 0.26423753441485837,
+      "nativeText": 0.264233
+    },
+    {
+      "method": "fft",
+      "field": 3,
+      "wave": 2,
+      "direction": "T",
+      "review": 0.20204905249962973,
+      "nativeText": 0.202041
+    },
+    {
+      "method": "fft",
+      "field": 3,
+      "wave": 2,
+      "direction": "S",
+      "review": 0.027673997608770887,
+      "nativeText": 0.027687
+    },
+    {
+      "method": "fft",
+      "field": 1,
+      "wave": 0,
+      "direction": "T",
+      "review": 0.17613465186677954,
+      "nativeText": 0.176129
+    },
+    {
+      "method": "fft",
+      "field": 1,
+      "wave": 0,
+      "direction": "S",
+      "review": 0.17613465186677954,
+      "nativeText": 0.176129
+    },
+    {
+      "method": "fft",
+      "field": 2,
+      "wave": 0,
+      "direction": "T",
+      "review": 0.2105481686940299,
+      "nativeText": 0.210548
+    },
+    {
+      "method": "fft",
+      "field": 2,
+      "wave": 0,
+      "direction": "S",
+      "review": 0.5674829608161227,
+      "nativeText": 0.567481
+    },
+    {
+      "method": "fft",
+      "field": 3,
+      "wave": 0,
+      "direction": "T",
+      "review": 0.1729993702907527,
+      "nativeText": 0.172999
+    },
+    {
+      "method": "fft",
+      "field": 3,
+      "wave": 0,
+      "direction": "S",
+      "review": 0.3062769351495848,
+      "nativeText": 0.306273
+    },
+    {
+      "method": "huygens",
+      "field": 1,
+      "wave": 1,
+      "direction": "T",
+      "review": 0.30609918860074964,
+      "nativeText": 0.306094
+    },
+    {
+      "method": "huygens",
+      "field": 1,
+      "wave": 1,
+      "direction": "S",
+      "review": 0.3060991886007494,
+      "nativeText": 0.306094
+    },
+    {
+      "method": "huygens",
+      "field": 2,
+      "wave": 1,
+      "direction": "T",
+      "review": 0.1138661948342395,
+      "nativeText": 0.113847
+    },
+    {
+      "method": "huygens",
+      "field": 2,
+      "wave": 1,
+      "direction": "S",
+      "review": 0.7965533106341612,
+      "nativeText": 0.796553
+    },
+    {
+      "method": "huygens",
+      "field": 3,
+      "wave": 1,
+      "direction": "T",
+      "review": 0.4987568577392531,
+      "nativeText": 0.498756
+    },
+    {
+      "method": "huygens",
+      "field": 3,
+      "wave": 1,
+      "direction": "S",
+      "review": 0.6358310013833629,
+      "nativeText": 0.63583
+    },
+    {
+      "method": "huygens",
+      "field": 1,
+      "wave": 2,
+      "direction": "T",
+      "review": 0.2425937388198314,
+      "nativeText": 0.242589
+    },
+    {
+      "method": "huygens",
+      "field": 1,
+      "wave": 2,
+      "direction": "S",
+      "review": 0.24259373881983165,
+      "nativeText": 0.242589
+    },
+    {
+      "method": "huygens",
+      "field": 2,
+      "wave": 2,
+      "direction": "T",
+      "review": 0.5625385555591786,
+      "nativeText": 0.562537
+    },
+    {
+      "method": "huygens",
+      "field": 2,
+      "wave": 2,
+      "direction": "S",
+      "review": 0.29704989681667815,
+      "nativeText": 0.297044
+    },
+    {
+      "method": "huygens",
+      "field": 3,
+      "wave": 2,
+      "direction": "T",
+      "review": 0.24324692928997357,
+      "nativeText": 0.24324
+    },
+    {
+      "method": "huygens",
+      "field": 3,
+      "wave": 2,
+      "direction": "S",
+      "review": 0.054279833378176545,
+      "nativeText": 0.054265
+    },
+    {
+      "method": "huygens",
+      "field": 1,
+      "wave": 0,
+      "direction": "T",
+      "review": 0.19455466353526255,
+      "nativeText": 0.194548
+    },
+    {
+      "method": "huygens",
+      "field": 1,
+      "wave": 0,
+      "direction": "S",
+      "review": 0.19455466353526274,
+      "nativeText": 0.194548
+    },
+    {
+      "method": "huygens",
+      "field": 2,
+      "wave": 0,
+      "direction": "T",
+      "review": 0.1941049128111295,
+      "nativeText": 0.1941
+    },
+    {
+      "method": "huygens",
+      "field": 2,
+      "wave": 0,
+      "direction": "S",
+      "review": 0.5837453289328012,
+      "nativeText": 0.583743
+    },
+    {
+      "method": "huygens",
+      "field": 3,
+      "wave": 0,
+      "direction": "T",
+      "review": 0.18288169955230762,
+      "nativeText": 0.182876
+    },
+    {
+      "method": "huygens",
+      "field": 3,
+      "wave": 0,
+      "direction": "S",
+      "review": 0.2908908367478392,
+      "nativeText": 0.290886
+    }
+  ]
+}

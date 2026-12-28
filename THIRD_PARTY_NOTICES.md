@@ -31,3 +31,7 @@ Users are responsible for complying with their Ansys license and ZOS-API terms. 
 ## Trademarks
 
 Ansys, Zemax, OpticStudio, and ZOS-API are trademarks or product names of Ansys, Inc. Claude is a product of Anthropic. Cherry Studio is a product of its respective maintainers. All marks remain the property of their owners. Use in this repository is descriptive and does not imply endorsement or affiliation.
+
+## Engineering workflows
+
+The engineering studies and generated demos were independently implemented from local interfaces and user-provided requirements. No reference-project code, vendor catalogs, lens files or native assemblies are included in these additions.

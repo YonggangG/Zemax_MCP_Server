@@ -16,17 +16,36 @@ from .handles import HandleStore
 from .interop import compatible_radius, get_member, to_python
 from .loader import LoadedZOSAPI, load_zosapi
 from .protocol import ApplicationOwnership, ConnectionMode
-from .subsystems import camera_analysis, diagnostics, expansion, merit_builders, operand_docs, zar
+from .subsystems import (
+    authoring,
+    camera_analysis,
+    diagnostics,
+    expansion,
+    merit_builders,
+    operand_docs,
+    zar,
+)
 from .subsystems.bounded import BoundedOptimization
+from .subsystems.candidates import Search, compare_designs
+from .subsystems.snapshots import GUARDED, Snapshots
 
 Loader = Callable[[ZOSInstallation], LoadedZOSAPI]
 Discoverer = Callable[[RuntimeConfig | None], ZOSInstallation]
 
 PRODUCTION_OPERATION_METHODS: dict[str, str] = {
+    "optimization_trial": "optimization_trial",
+    "design_report": "design_report",
+    "compare_yield": "compare_yield",
+    "compare_designs": "compare_designs",
+    "snapshot": "snapshot",
+    "diff": "diff",
+    "restore": "restore",
+    "snapshot_cleanup": "snapshot_cleanup",
     "add_surface": "add_surface",
     "close_file": "close_file",
     "create_zar": "create_zar",
     "restore_zar": "restore_zar",
+    "redact_license": "redact_license",
     "get_surface": "get_surface",
     "get_system": "get_system",
     "info": "info",
@@ -55,6 +74,7 @@ def production_operation_names() -> frozenset[str]:
         return None
 
     operations = set(PRODUCTION_OPERATION_METHODS)
+    operations.update(authoring.SPECS)
     operations.update(expansion.build_operation_map(unavailable, unavailable, unavailable))
     operations.update(build_glass_operations())
     operations.update(build_general_operations(unavailable, unavailable, unavailable))
@@ -101,7 +121,12 @@ class RealZOSBackend:
         self._ownership = ApplicationOwnership.NONE
         self._mode: ConnectionMode | None = None
         self._thread_id: int | None = None
+        from ..history import History
+
+        self._history = History()
         self._handles = HandleStore()
+        self._snapshots = Snapshots(self)
+        self._search = Search(self._snapshots)
         self._bounded = BoundedOptimization(self._require_system, self._api)
         self._operations: dict[str, Callable[..., Any]] = {
             operation: getattr(self, method_name)
@@ -131,6 +156,10 @@ class RealZOSBackend:
             result: dict[str, Any] = glass_ops["get_glasses"](catalogs)
             return result
 
+        builders = authoring.build_operation_map(self._snapshots)
+        if set(builders) != set(authoring.SPECS) or builders.keys() & self._operations.keys():
+            raise RuntimeError("inconsistent authoring operations")
+        self._operations.update(builders)
         self._operations["get_glasses"] = get_glasses
         self._operations.update(
             expansion.build_operation_map(self._require_system, self._api, lambda: self._ownership)
@@ -253,6 +282,9 @@ class RealZOSBackend:
         self._application = application
         self._system = system
         self._ownership = ownership
+        self._snapshots = Snapshots(self)
+        self._search = Search(self._snapshots)
+        self._operations.update(authoring.build_operation_map(self._snapshots))
         self._mode = selected_mode
         return self.status()
 
@@ -267,6 +299,8 @@ class RealZOSBackend:
         ownership = self._ownership
         saved = False
         released = False
+        if save and self._snapshots.blocked:
+            raise BackendError("disconnect", "recovery failed; disconnect without saving")
         if close_application is False and ownership is ApplicationOwnership.OWNED:
             raise BackendError(
                 "disconnect",
@@ -301,9 +335,66 @@ class RealZOSBackend:
             self._ownership = ApplicationOwnership.NONE
             self._mode = None
 
+    def design_report(self, **params: Any) -> dict[str, Any]:
+        from .subsystems.design_report import generate
+
+        return generate(self._snapshots, **params)
+
+    def compare_yield(self, **params: Any) -> dict[str, Any]:
+        from .subsystems.yield_study import compare_yield
+
+        return compare_yield(self._snapshots, **params)
+
+    def compare_designs(self, **params: Any) -> dict[str, Any]:
+        return compare_designs(self._snapshots, **params)
+
+    def optimization_trial(self, **params: Any) -> dict[str, Any]:
+        return self._search.dispatch(**params)
+
+    def snapshot(self, **params: Any) -> dict[str, Any]:
+        return self._snapshots.snapshot(**params)
+
+    def diff(self, **params: Any) -> dict[str, Any]:
+        return self._snapshots.diff(**params)
+
+    def restore(self, **params: Any) -> dict[str, Any]:
+        return self._snapshots.restore(**params)
+
+    def snapshot_cleanup(self, **params: Any) -> dict[str, Any]:
+        return self._snapshots.cleanup(**params)
+
     def dispatch(self, operation: str, /, **params: Any) -> Any:
+        import time
+
         self._bind_thread()
+        if (
+            not self._history.folder
+            or operation not in self._operations
+            or self._ownership != ApplicationOwnership.OWNED
+        ):
+            return self._execute(operation, **params)
+        start = time.monotonic()
+        try:
+            result = self._execute(operation, **params)
+        except Exception:
+            self._history.event(operation, params, None, start, True)
+            raise
+        self._history.event(operation, params, result, start)
+        return result
+
+    def _execute(self, operation: str, /, **params: Any) -> Any:
         normalized = operation.strip().lower().replace("-", "_").replace(".", "_")
+        if self._snapshots.blocked and normalized not in {"status", "info"}:
+            raise BackendError(operation, "recovery failed; disconnect without saving")
+        if normalized not in {
+            *authoring.SPECS,
+            "restore",
+            "snapshot_cleanup",
+            "status",
+            "info",
+            "diff",
+        }:
+            self._snapshots.pending = None
         handler = self._operations.get(normalized)
         if handler is None:
             raise UnsupportedOperationError(
@@ -336,6 +427,12 @@ class RealZOSBackend:
             "multistart_optimize",
             "merit_value",
             # Scratch-only analyses and exports do not invalidate an optimizer checkpoint.
+            "snapshot",
+            "restore",
+            "snapshot_cleanup",
+            "diff",
+            "optimization_trial",
+            "compare_designs",
             "quick_adjust",
             "find_best_asphere",
             "convert_asphere_types",
@@ -347,10 +444,34 @@ class RealZOSBackend:
         } and not normalized.startswith("get_"):
             self._bounded.checkpoint = None
         try:
-            return to_python(handler(**params))
+            backup = None
+            if normalized in GUARDED:
+                enabled = params.pop("auto_snapshot", False)
+                if type(enabled) is not bool:
+                    raise BackendError(operation, "invalid autoSnapshot")
+                if enabled:
+                    backup = self.snapshot(label="before " + normalized)
+            if normalized == "huygens_psf" and params.get("include_widths"):
+                from .subsystems.analysis import AnalysisSubsystem
+                from .subsystems.review import isolated
+
+                with isolated(self._require_system(), self.ownership) as (copy, original):
+                    result = to_python(
+                        AnalysisSubsystem(lambda: copy, self._api).huygens_psf(**params)
+                    )
+                    result["widths"]["design"] = original.model_dump()
+            else:
+                result = to_python(handler(**params))
+            if backup is not None and isinstance(result, dict):
+                result["snapshotId"] = backup["snapshotId"]
+            return result
         except (BackendError, ConnectionError, UnsupportedOperationError):
             raise
         except Exception as exc:
+            if normalized in {"snapshot", "diff", "restore", "snapshot_cleanup"}:
+                raise BackendError(
+                    operation, "checkpoint failed; check workspace and lens support"
+                ) from None
             raise BackendError(operation, str(exc)) from exc
 
     def info(self) -> dict[str, Any]:
@@ -462,6 +583,24 @@ class RealZOSBackend:
         if result is False:
             raise BackendError("save_file", f"OpticStudio did not save {output_path}")
         return {"path": output_path, "saved": True}
+
+    def redact_license(
+        self, *, source: str, destination: str, trusted: bool = False
+    ) -> dict[str, Any]:
+        from .subsystems.redaction import redact
+
+        if self._ownership != ApplicationOwnership.OWNED or self._application is None:
+            raise BackendError("redact_license", "use an owned standalone connection")
+        try:
+            return redact(self, self._application, source, destination, trusted)
+        except BackendError as exc:
+            if exc.operation == "redact_license":
+                raise
+            raise BackendError("redact_license", "native restore verification failed") from None
+        except Exception:
+            raise BackendError(
+                "redact_license", "check paths, format and native restore support"
+            ) from None
 
     def create_zar(
         self, *, file_path: str, use_data_compression: bool = True, timeout_seconds: float = 60

@@ -207,7 +207,17 @@ def test_prompts_register_expected_workflows_and_include_user_goals() -> None:
         "zemax_analyze_system",
         "zemax_optimize_system",
         "zemax_build_nsc_system",
+        "zemax_review",
+        "zemax_engineering",
     }
+    review = server.prompts["zemax_review"]("contrast")
+    for name in (
+        "contrast",
+        "zemax_performance_summary",
+        "zemax_design_audit",
+        "zemax_verify_spec",
+    ):
+        assert name in review
     assert "contrast" in server.prompts["zemax_analyze_system"]("measure contrast")
     assert "low distortion" in server.prompts["zemax_optimize_system"](
         "sharp corners", "low distortion"

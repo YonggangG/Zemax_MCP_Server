@@ -127,3 +127,7 @@ Include:
 - `doctor --json` output after removing local paths or sensitive values.
 
 Never attach proprietary assemblies, licenses, customer lens designs, private catalogs, credentials, or full logs without reviewing them.
+
+## Engineering workflows
+
+If Windows locks zemax-mcp.exe, do not terminate the client or its optical session. Use UV_PROJECT_ENVIRONMENT pointing at a new directory for checks. A native EFFL zero wavelength may normalize on reload; use an explicit valid wavelength. Never bypass a checkpoint mismatch.

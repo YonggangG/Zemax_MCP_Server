@@ -1,0 +1,13 @@
+{
+  "test": "tests/test_snapshots_live.py::test_round_trip",
+  "savedRadiusMm": 40,
+  "unsavedRadiusMm": 42,
+  "trialRadiusMm": 50,
+  "restoredRadiusMm": 42,
+  "eflBeforeMm": 40.35207249590841,
+  "restoredEflMatched": true,
+  "sourceUnchanged": true,
+  "autoSnapshot": "remove_operand",
+  "cleanupVerified": true,
+  "nscObjectDiff": true
+}

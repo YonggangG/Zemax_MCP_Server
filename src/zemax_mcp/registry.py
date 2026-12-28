@@ -13,7 +13,12 @@ from typing import Any
 from .capabilities import LIVE_EVIDENCE_RECORDS, derive_tool_capability
 from .contracts import ToolSpec, compatibility_manifest
 from .version import __version__
+from .zos.subsystems import authoring, design_report
+from .zos.subsystems.candidates import Budget
 from .zos.subsystems.expansion import MODULES
+from .zos.subsystems.review_models import Spec, schema
+from .zos.subsystems.snapshots import GUARDED
+from .zos.subsystems.yield_study import Comparison
 
 JSON = dict[str, Any]
 ZYM = "zym@8c9e3499f8d35db9a7383f7d2d0089ff92980a0a"
@@ -76,6 +81,11 @@ def _spec(
     operation: str | None = None,
 ) -> ToolSpec:
     dispatch_operation = operation or name.removeprefix("zemax_")
+    if dispatch_operation in GUARDED:
+        properties = {
+            **(properties or {}),
+            "autoSnapshot": _boolean("Require verified lens checkpoint before mutation", False),
+        }
     capability = derive_tool_capability(name, dispatch_operation)
     implementation_status = (
         "live-verified"
@@ -295,6 +305,18 @@ _SPECS: list[ToolSpec] = [
         {"save": _boolean("Save the current system if needed before closing")},
         ("save",),
         provenance=(UNION,),
+    ),
+    _spec(
+        "zemax_redact_license",
+        "Zero first-line VERS license fields in a new ZMX or trusted single-lens ZAR. "
+        "Owned standalone only; not a general metadata scrub.",
+        "lifecycle",
+        {
+            "source": _string("Existing absolute local .zmx or .zar path"),
+            "destination": _string("New absolute local path of the same type; no overwrite"),
+            "trusted": _boolean("Confirm a trusted archive for native restore verification", False),
+        },
+        ("source", "destination"),
     ),
     _spec(
         "zemax_create_zar",
@@ -1347,6 +1369,8 @@ _SPECS: list[ToolSpec] = [
             "wavelength": _integer("0 for polychromatic", 0),
             "pupilSampling": _integer("Pupil sampling", 3),
             "imageSampling": _integer("Image sampling", 3),
+            "imageDeltaUm": _number("Image step for widths, um; 0 automatic", 0),
+            "includeWidths": _boolean("Measure X/Y widths on an owned scratch system", False),
         },
         provenance=(ZYM,),
     ),
@@ -1542,8 +1566,13 @@ _SPECS: list[ToolSpec] = [
             ),
             "criterion": _string(
                 "Native tolerance criterion",
-                enum=["RMSSpotRadius", "RMSWavefront"],
+                enum=["RMSSpotRadius", "RMSWavefront", "RMSSpotX", "RMSSpotY"],
                 default="RMSSpotRadius",
+            ),
+            "compensation": _string(
+                "Native tolerance compensation; non-default requires owned report",
+                enum=["OptimizeAll_DLS", "ParaxialFocus", "None"],
+                default="OptimizeAll_DLS",
             ),
             "criterionSampling": {**_integer("Native criterion sampling level", 3), "enum": [2, 3]},
             "timeoutSeconds": _number("Hard timeout in seconds (maximum 300)", 30),
@@ -1873,7 +1902,90 @@ _SPECS: list[ToolSpec] = [
     ),
 ]
 
-for _module in MODULES:
+_SID = {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+_CONFIRM = {
+    "apply": _boolean("Apply after preview", False),
+    "confirmation": _string("Single-use preview token"),
+}
+_SPECS.extend(
+    [
+        _spec(
+            "zemax_snapshot",
+            "Checkpoint an owned non-project lens in a private workspace.",
+            "lifecycle",
+            {"label": _string("Private label"), "parentId": _SID},
+        ),
+        _spec(
+            "zemax_diff",
+            "Compare checkpoint prescription with another or current state.",
+            "lifecycle",
+            {
+                "leftId": _SID,
+                "rightId": _SID,
+                "absTolerance": _number("Absolute tolerance", 1e-9),
+                "relTolerance": _number("Relative tolerance", 1e-10),
+            },
+            ("leftId",),
+        ),
+        _spec(
+            "zemax_restore",
+            "Preview or confirm restore into a new working copy with recovery.",
+            "lifecycle",
+            {"snapshotId": _SID, **_CONFIRM},
+            ("snapshotId",),
+        ),
+        _spec(
+            "zemax_snapshot_cleanup",
+            "List IDs or preview removal of one checkpoint.",
+            "lifecycle",
+            {"snapshotId": _SID, **_CONFIRM},
+        ),
+    ]
+)
+
+_SPECS.extend(
+    [
+        _spec(
+            "zemax_compare_designs",
+            "Reopen private checkpoints, compare all spec samples and audit regressions.",
+            "optimization",
+            {
+                "baselineId": _SID,
+                "candidateIds": {
+                    "type": "array",
+                    "items": _SID,
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "uniqueItems": True,
+                },
+                "spec": schema(Spec),
+            },
+            ("baselineId", "candidateIds", "spec"),
+        ),
+        _spec(
+            "zemax_optimization_trial",
+            "Standalone trial: start with spec; step/status/cancel with runId.",
+            "optimization",
+            {
+                "action": {"type": "string", "enum": ["start", "step", "status", "cancel"]},
+                "runId": _string("Current trial token"),
+                "spec": schema(Spec),
+                "budget": schema(Budget),
+            },
+            ("action",),
+        ),
+    ]
+)
+_SPECS.append(
+    _spec(
+        "zemax_compare_yield",
+        "Paired full-spec thickness trials and independent validation on two checkpoints.",
+        "tolerancing",
+        {"request": schema(Comparison)},
+        ("request",),
+    )
+)
+for _module in (*MODULES, authoring, design_report):
     for _name, (_description, _category, _properties, _required) in _module.SPECS.items():
         _SPECS.append(
             _spec("zemax_" + _name, _description, _category, _properties, _required, _CAMERA)

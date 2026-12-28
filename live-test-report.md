@@ -1,10 +1,38 @@
 # Live OpticStudio Test Report
 
-Updated: 2026-12-16
+Updated: 2026-12-21
 
 ## Current rollup
 
-The [v0.3.0 tool reference](docs/tool-reference.md) covers the same handlers as the final development build. The catalog advertises **201 tools, 3 resources, and 3 prompts**. There are 200 cumulatively live-verified handlers, 0 offline-only and 0 scaffolded. `zemax_eval` is intentionally unsupported. These results apply to the cases tested, not all options, releases or connection modes.
+v0.5.0: 226 tools, 225 cumulatively live-tested handlers, 5 resources and 5 prompts. Evaluation remains disabled. Scenarios are not exhaustive.
+
+### 2026-12-21 — private report
+
+`tests/test_design_report.py` generated a 16-section report from a modified disposable three-field singlet with baseline comparison, 3 thickness draws and 20/40 °C. Vector layout present, no missing panels, source and verdict checked.
+
+### 2026-12-21 — engineering
+
+[Targeted standalone checks](docs/engineering-v050-live.json). Adds camera review and DFM policies, Huygens width measurements, verified prescription and merit candidates, centered optomechanics, CAD tables, reflection screening, plane fold and scan operations, and directional tolerance reports. See the [bounded scope](docs/releases/v0.5.0.md).
+
+### 2026-12-18 — full-spec thickness screening
+
+[Four draws and two paired rounds](docs/yield-live-results.json) on generated singlets demonstrate clipping and inconclusive comparison, not a production yield estimate.
+
+### 2026-12-18 — glass and thermal screening
+
+[Singlet controls](docs/studies-live-results.json): no-op reproduced control, N-F2 failed EFL. Two temperatures; no thermal optimization or hardware claim.
+
+### 2026-12-18 — candidate comparison
+
+[Generated singlet trial](docs/trial-live-results.json) used one DLS cycle on a reopened private checkpoint. Fresh comparison retained the baseline despite the lower candidate merit. Other workflows and budgets not certified.
+
+### 2026-12-18 — private checkpoints
+
+Generated singlet with unsaved radius edit, private restore, EFL and source checks, automatic MFE backup and cleanup, NSC object diff. [Results](docs/checkpoint-live-results.json). Native save normalized EFFL int2 0 to 1: checkpoint rejected the mismatch before mutation. Use explicit wavelength for this case. No native fault injection or full project dependency verification.
+
+### 2026-12-18 — review
+
+`tests/test_review_live.py` exercised summary, audit and verification via the owned backend on a disposable Double Gauss copy. See [36 native comparisons](docs/review-live-results.json). These are separate native text reports, not a second optical engine. No Extension evidence.
 
 ## Native design and exchange utilities — 2026-12-16
 
@@ -162,3 +190,7 @@ A standalone MCP stdio run on OpticStudio 2025 R1.01 advertised 131 tools and li
 ## Batch 2-4 certification
 
 Batch 2 live stdio certification succeeded for `zemax_huygens_mtf`, `zemax_scale_lens`, and guarded `zemax_design_lockdown` on disposable sequential copies. Batch 3 succeeded for typed Black Body source spectrum get/set, Detector Polar full/pixel reads, detector DDP save/load, and scalar Detector Viewer after typed settings casting. Batch 4 succeeded for bounded streaming `zemax_zrd_summary` and `zemax_zrd_read` when the paired non-sequential lens was open; the small official ZRD produced one ray and ten segments. Evidence is retained under `live-output/batch2`, `live-output/batch3`, and `live-output/batch4`. The corrected NSC ZRD writer is production/offline implemented but was not promoted by the reader-only Batch 4 evidence.
+
+## 0.3.1.dev1 — license redaction
+
+`zemax_redact_license` passed both standalone MCP cases in `tests/test_zar_live.py`. Generated ZMX and ZAR copies were reopened or restored, with source preservation and prescription checks. See [results](docs/redaction-live-results.json). Cumulative count: 201 live handlers of 202 registered names.

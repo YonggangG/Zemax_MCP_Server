@@ -363,6 +363,7 @@ class OptimizationTolerancingOperations:
         tol_data_file: str | None = None,
         criterion: str = "RMSSpotRadius",
         criterion_sampling: int = 3,
+        compensation: str = "OptimizeAll_DLS",
     ) -> dict[str, Any]:
         operation = "run_tolerancing"
         runs = monte_carlo_runs
@@ -371,8 +372,20 @@ class OptimizationTolerancingOperations:
                 operation, f"monte_carlo_runs must be between 1 and {_MAX_TOLERANCE_RUNS}"
             )
         timeout = _bounded_timeout(float(timeout_seconds), operation, allow_zero=False)
-        if criterion not in ("RMSSpotRadius", "RMSWavefront") or criterion_sampling not in (2, 3):
-            raise BackendError(operation, "use RMSSpotRadius or RMSWavefront and sampling 2 or 3")
+        if compensation not in ("OptimizeAll_DLS", "ParaxialFocus", "None"):
+            raise BackendError(operation, "invalid compensation")
+        expanded = criterion in ("RMSSpotX", "RMSSpotY") or compensation != "OptimizeAll_DLS"
+        if expanded:
+            if not save_report or save_tol_data_file:
+                raise BackendError(operation, "new options require report without ZTD")
+            tolerances.owned(self._system(), self._ownership)
+        if criterion not in (
+            "RMSSpotRadius",
+            "RMSWavefront",
+            "RMSSpotX",
+            "RMSSpotY",
+        ) or criterion_sampling not in (2, 3):
+            raise BackendError(operation, "invalid criterion or sampling")
         if tol_data_file is not None and not save_tol_data_file:
             raise BackendError(operation, "tolDataFile requires saveTolDataFile")
         system = self._system()
@@ -398,7 +411,7 @@ class OptimizationTolerancingOperations:
             tool.SetupMode = enum_member(namespace.SetupModes, "Sensitivity")
             tool.Criterion = enum_member(namespace.Criterions, criterion)
             tool.CriterionSampling = criterion_sampling
-            tool.CriterionComp = enum_member(namespace.CriterionComps, "OptimizeAll_DLS")
+            tool.CriterionComp = enum_member(namespace.CriterionComps, compensation)
             tool.CriterionCycle = 1
             tool.CriterionField = enum_member(namespace.CriterionFields, "UserDefined")
             tool.NumberOfRuns = runs
@@ -417,6 +430,10 @@ class OptimizationTolerancingOperations:
                 or (staged and tool.TolDataFile != staged.name)
                 or tool.OutputFile != (report.name if report else "")
                 or tool.Criterion != enum_member(namespace.Criterions, criterion)
+                or (
+                    expanded
+                    and tool.CriterionComp != enum_member(namespace.CriterionComps, compensation)
+                )
                 or tool.CriterionSampling != criterion_sampling
                 or tool.NumberOfRuns != runs
                 or tool.NumberToSave != 0
@@ -442,6 +459,10 @@ class OptimizationTolerancingOperations:
                 criterion_sampling=int(tool.CriterionSampling),
                 result_filename=str(report) if report and complete else "",
             )
+            if expanded:
+                # .NET aliases sequential enums to unrelated NONSEQ names.
+                result["criterion"] = criterion
+                result["compensation"] = compensation
             result["succeeded"] = bool(complete)
         finally:
             _finish_tool(tool, cancel=True)

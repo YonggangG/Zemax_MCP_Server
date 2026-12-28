@@ -1,0 +1,12 @@
+{
+  "test": "tests/test_zar_live.py::test_archive_round_trip",
+  "tool": "zemax_redact_license",
+  "standalone_stdio_cases_passed": 2,
+  "plain_zmx_reopened": true,
+  "archive_lens_sources": [".zmx", ".zos"],
+  "archive_restore_verified": true,
+  "companion_records_preserved": true,
+  "sources_unchanged": true,
+  "restored_surface_radius_mm": 42.5,
+  "restored_surface_thickness_mm": 6.25
+}

@@ -11,6 +11,7 @@ from mcp.server import MCPServer
 from .prompts import register_prompts
 from .registry import TOOL_CATALOG
 from .resources import register_resources
+from .resources.batch_a import register_batch_a_resources
 from .tools import make_tool_wrapper
 from .version import __version__
 
@@ -74,6 +75,7 @@ def create_server(session: Any | None = None) -> MCPServer[Any]:
         if registered is not None:
             registered.parameters = dict(spec.input_schema)
     register_resources(server, active_session)
+    register_batch_a_resources(server)
     register_prompts(server)
     return server
 

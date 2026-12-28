@@ -52,3 +52,13 @@ Before publishing a release, inspect both source and wheel contents and run `twi
 ## Live testing
 
 Live tests may consume a license seat and change application state. They are excluded from public CI and must require an explicit `live_zemax` selection on a licensed Windows workstation. Use disposable copies of systems and close or save user work before running extension-mode tests.
+
+## Local lens checkpoints (experimental)
+
+Use a dedicated private, access-controlled fixed-drive workspace with no other writers. Never accept untrusted checkpoints. The server checks content hashes (integrity, not authorship), rejects linked artifacts and redirected roots, and uses opaque IDs. The private `.zemax-snapshots` folder can contain unredacted lens files, license metadata, prescriptions and labels. Never redistribute or sync it. Keep an independent backup. The lens-only data does not preserve external catalogs/files, Python optimizer state, analysis windows or detector results. Use trusted project archives separately. Standard sequential restore requires the same engine version and unchanged dependencies. Projects, explicit apertures and transformed surfaces are refused. Pure NSC summaries are bounded and not restorable. Review ambiguous row alignment manually. Do not rely on checkpoint equality as a full optical performance comparison.
+
+Preview tokens expire in five minutes; a new preview or other editing operation invalidates them. Require explicit human approval before apply or deletion. Each restore creates new working files (max 64 working directories); after disconnect, inspect and archive inactive working copies manually. A failed recovery locks backend mutations. Disconnect without saving, verify the checkpoint SHA-256 against its ID, then in a separate private directory extract only lens.zos from that trusted checkpoint ZIP, verify against manifest.json and inspect in a fresh owned session. Never overwrite the source.
+
+## Engineering workflows
+
+History is disabled by default. ZEMAX_MCP_HISTORY=1 records private numeric summaries in the protected workspace; hashes are not anonymization. Keep HTML reports and generated demonstrations private. Use only trusted local JSONL files.

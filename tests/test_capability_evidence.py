@@ -259,8 +259,8 @@ def test_capability_counts_are_derived_and_truthful() -> None:
     capabilities = manifest["capabilities"]
     evidence = manifest["evidence"]
 
-    assert len(TOOL_CATALOG) == 201
-    assert capabilities["productionHandlerCount"] == 200
+    assert len(TOOL_CATALOG) == 226
+    assert capabilities["productionHandlerCount"] == 225
     assert capabilities["scaffoldedRemainderCount"] == 0
     assert capabilities["unsupportedCount"] == 1
     all_live = (
@@ -275,6 +275,25 @@ def test_capability_counts_are_derived_and_truthful() -> None:
         | BATCH5_TOOLS
         | EXPANDED_TOOLS
         | NATIVE_TOOLS
+        | {"zemax_redact_license"}
+        | {"zemax_yield_study", "zemax_compare_yield"}
+        | {"zemax_glass_trial", "zemax_thermal_study"}
+        | {"zemax_performance_summary", "zemax_verify_spec", "zemax_design_audit"}
+        | {"zemax_optimization_trial", "zemax_compare_designs"}
+        | {
+            "zemax_apply_prescription",
+            "zemax_load_template",
+            "zemax_add_operands",
+            "zemax_optical_envelope",
+            "zemax_optomech_spacing",
+            "zemax_export_cad_prescription",
+            "zemax_reflection_screen",
+            "zemax_add_fold_mirror",
+            "zemax_add_scan_mirror",
+            "zemax_scan_pupil_check",
+            "zemax_design_report",
+        }
+        | {"zemax_snapshot", "zemax_diff", "zemax_restore", "zemax_snapshot_cleanup"}
     )
     assert evidence["liveCoreRepresentativeCount"] == len(all_live)
     assert set(evidence["liveVerifiedTools"]) == all_live
@@ -330,6 +349,25 @@ def test_no_tool_claims_live_without_evidence_or_production_without_handler() ->
         | BATCH5_TOOLS
         | EXPANDED_TOOLS
         | NATIVE_TOOLS
+        | {"zemax_redact_license"}
+        | {"zemax_yield_study", "zemax_compare_yield"}
+        | {"zemax_glass_trial", "zemax_thermal_study"}
+        | {"zemax_performance_summary", "zemax_verify_spec", "zemax_design_audit"}
+        | {"zemax_optimization_trial", "zemax_compare_designs"}
+        | {
+            "zemax_apply_prescription",
+            "zemax_load_template",
+            "zemax_add_operands",
+            "zemax_optical_envelope",
+            "zemax_optomech_spacing",
+            "zemax_export_cad_prescription",
+            "zemax_reflection_screen",
+            "zemax_add_fold_mirror",
+            "zemax_add_scan_mirror",
+            "zemax_scan_pupil_check",
+            "zemax_design_report",
+        }
+        | {"zemax_snapshot", "zemax_diff", "zemax_restore", "zemax_snapshot_cleanup"}
     )
     for spec in TOOL_CATALOG:
         if spec.evidence_status == "live-verified":

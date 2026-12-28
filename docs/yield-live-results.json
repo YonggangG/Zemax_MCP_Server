@@ -1,0 +1,19 @@
+{
+  "test": "tests/test_yield_study_live.py",
+  "runs": 4,
+  "passed": 2,
+  "failed": 2,
+  "saturated": 4,
+  "wilson95": [
+    0.1500389891521544,
+    0.8499610108478456
+  ],
+  "pairedSeeds": [
+    47,
+    54
+  ],
+  "pairedVerdicts": [
+    "INCONCLUSIVE",
+    "INCONCLUSIVE"
+  ]
+}

@@ -4,13 +4,13 @@ A Windows-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 
 `zemax-mcp` exposes sequential, non-sequential, analysis, optimization, glass, tolerancing, configuration, and lifecycle operations to MCP clients such as Cherry Studio, Claude Desktop, Claude Code, and other clients that can launch a local stdio server.
 
-> **[v0.3.0 · Windows release and upgrade guide](docs/releases/v0.3.0.md)** · **[Tool reference: examples for all 201 names](docs/tool-reference.md)**
+> **[v0.5.0 · Windows release and upgrade guide](docs/releases/v0.5.0.md)** · **[Tool reference: examples for all 226 names](docs/tool-reference.md)**
 >
-> 200 executable tools have recorded live scenarios on OpticStudio 2025 R1.01. `zemax_eval` is disabled. Verification is per tool, not every option, release or connection mode. See [camera diagnostics](docs/camera-diagnostics.md), [expanded workflows](docs/expansion-guide.md) and [native utilities](docs/native-tools.md). Project-to-file conversion is inspection only.
+> v0.5.0: 225 executable tools have recorded live scenarios on OpticStudio 2025 R1.01. `zemax_eval` is disabled. Verification is per tool, not every option, release or connection mode. See [camera diagnostics](docs/camera-diagnostics.md), [expanded workflows](docs/expansion-guide.md) and [native utilities](docs/native-tools.md). Project-to-file conversion is inspection only.
 
 ## Contents
 
-- [What changed in v0.3.0](#what-changed-in-v030)
+- [What changed in v0.5.0](#what-changed-in-v050)
 - [Tool reference and examples](docs/tool-reference.md)
 - [Current MCP surface](#current-mcp-surface)
 - [Prerequisites](#prerequisites)
@@ -28,26 +28,11 @@ The package separates the public JSON/MCP surface from the proprietary .NET runt
 
 The public interface is maintained in the checked-in tool registry and capability manifest. Each tool has an explicit implementation and evidence status so users can distinguish live-verified behavior from offline-tested or scaffolded functionality.
 
-## What changed in v0.3.0
+## What changed in v0.5.0
 
-| Capability | v0.1.0 | v0.2.0 | v0.3.0 |
-| --- | ---: | ---: | ---: |
-| Registered tools | 143 | 145 | 201 |
-| Executable handlers | 131 | 144 | 200 |
-| Tools with recorded live scenarios | 34 | 144 | 200 |
-| Reserved / scaffolded tools | 11 | 0 | 0 |
+`zemax_design_report` writes a private offline HTML review with embedded charts and optional tolerance, thermal and baseline analysis. See [report options](docs/tool-reference.md#zemax_design_report).
 
-The 56 additions include through-focus MTF, wavefront and surface maps, coating response, thermal configurations, tolerance files and results, ZPRJ archives, detector path analysis, image simulation, STEP export and design trials on optical copies. See the [native API assessment](docs/tool-reference.md#native-api-coverage-and-future-work) for remaining limitations. The [v0.2.0 history](docs/releases/v0.2.0.md) covers earlier ZAR, merit and optimizer changes.
-
-**Upgrade safely.** Save designs, finish optimization and stop the old server. Keep the old installation and client settings for rollback. Install the verified release in a fresh directory or environment before switching clients. In particular, review the corrected normalized RMS calculation and paired ZRD requirement in the [upgrade guide](docs/releases/v0.3.0.md). Python bounds still do not constrain native optimizers.
-
-### Important changes when upgrading from v0.2.0
-
-- **Recompute RMS spot baselines:** `zemax_rms_spot` now evaluates normalized `hx`/`hy` directly with the corrected chief-ray reference; its result has `field: null`, not a configured field-row number.
-- **Pair detector data with the design:** filtered NSC Detector Viewer calls require a matching ZRD in the lens directory. Native material lookup and retained ZTD results are opt-in.
-- **Install image dependencies:** Image Simulation and layout PNG export need the `images` extra. Image Simulation also requires explicit consent for one temporary PNG in the Zemax Images directory.
-- **Check ownership and licensing:** use owned standalone sessions for new design previews and restricted exports. Path Analysis and critical rayset generation require Premium or Enterprise. Project conversion preflight is inspection only, not conversion.
-- **Retain a rollback installation:** stop the old server, install into a new environment, validate version `0.3.0` and 201 advertised tools, then update the client's executable path. See [wheel/source commands and rollback](docs/releases/v0.3.0.md#install-or-upgrade-on-windows).
+Compared with v0.4.0: 11 additional tools and two new resources. Adds camera review and DFM policies, Huygens width measurements, verified prescription and merit candidates, centered optomechanics, CAD tables, reflection screening, plane fold and scan operations, and directional tolerance reports. See [scope](docs/releases/v0.5.0.md).
 
 ## Current MCP surface
 
@@ -55,11 +40,11 @@ The source-derived catalog currently contains:
 
 | Surface or status | Count |
 | --- | ---: |
-| Registered tools | **201** |
-| MCP resources | **3** |
-| MCP prompts | **3** |
-| Production handlers | **200** |
-| Live-verified tools | **200** |
+| Registered tools | **226** |
+| MCP resources | **5** |
+| MCP prompts | **5** |
+| Production handlers | **225** |
+| Live-verified tools | **225** |
 | Offline-implemented tools | **0** |
 | Scaffolded tools | **0** |
 | Unsupported tools | **1** |
@@ -80,6 +65,8 @@ The server also provides these resources:
 - `zemax://session/status`
 
 And these workflow prompts:
+
+- `zemax_engineering` — [recipes, history and demos](docs/engineering-workflows.md)
 
 - `zemax_analyze_system`
 - `zemax_optimize_system`
@@ -120,6 +107,20 @@ Restore uses a temporary system, disables overwrite and extracts dependencies in
 
 Use only trusted archives: projects can contain DLLs, and project extraction is not a security sandbox. Restore rejects unsafe member names and archives over 10,000 entries. Both tools accept `timeoutSeconds` (default 60, greater than 0 and at most 300) for asynchronous native tools only. OpticStudio 2025 R1.01 uses blocking archive calls; a client timeout does not cancel them. Check for partial files before retrying a failed operation.
 
+### Controlled optimization in Cherry Studio
+
+> Start with a disposable standalone model with variables and an explicit objective. Verify the baseline with my inline spec. Start zemax_optimization_trial with the same spec. Record its baseline checkpoint and runId. Request one step at a time while running; cancel to stop. Use zemax_compare_designs to reload the baseline and retained IDs under the identical spec. Reject worse audits and failed or incomplete mandatory results. If no eligible design exists, stop. Keep the winner as a separate checkpoint. Never apply it automatically. Only after approval preview a restore, obtain separate confirmation, then reload and verify before any export.
+
+### Private checkpoints (targeted standalone verification)
+
+Set `ZEMAX_MCP_WORKSPACE` before starting the server to an existing dedicated local directory outside source, shared and synced folders. Use disposable standalone systems. Native saves can normalize editor defaults; checkpoint creation refuses a mismatched reload. `zemax_snapshot` returns a lens-only ID. Use `zemax_diff` against the current state or another ID. Preview `zemax_restore` before explicit confirmation; restored designs use a new working file. `zemax_snapshot_cleanup` lists IDs or previews removal. See SECURITY.md and the handbook. `autoSnapshot` is optional on selected mutating tools and defaults to false.
+
+### Local review
+
+Use `zemax_review` or paste this Cherry Studio recipe with the inline specification from [verify_spec](docs/tool-reference.md#zemax_verify_spec):
+
+> Confirm an owned standalone disposable sequential copy; otherwise stop. Run zemax_performance_summary for the requested fields and wavelengths, zemax_design_audit for each configuration, then zemax_verify_spec with my inline spec. List worst margins, missing samples and NOT_EVALUATED checks. Do not save, refocus, optimize or upload files. Plots are advisory and cannot override measured verdicts.
+
 ## Prerequisites
 
 ### Offline installation, development, and CI
@@ -154,7 +155,7 @@ This package does not include, grant, emulate, or bypass OpticStudio or ZOS-API 
 
 [YonggangG/Zemax_MCP_Server](https://github.com/YonggangG/Zemax_MCP_Server) · [Releases](https://github.com/YonggangG/Zemax_MCP_Server/releases) · [Report an issue](https://github.com/YonggangG/Zemax_MCP_Server/issues)
 
-For the 201-tool version, use [v0.3.0](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.3.0) rather than `main`, which can change after publication. The [tool reference](docs/tool-reference.md) is also installed as `zemax_mcp/tool-reference.md` by the wheel.
+For the 226-tool version, use [v0.5.0](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.5.0) rather than `main`, which can change after publication. The [tool reference](docs/tool-reference.md) is also installed as `zemax_mcp/tool-reference.md` by the wheel.
 
 ### Option 1: Clone with Git
 
@@ -165,7 +166,7 @@ winget install --id Git.Git --exact --source winget
 winget install --id astral-sh.uv --exact --source winget
 git --version
 uv --version
-git clone --branch v0.3.0 https://github.com/YonggangG/Zemax_MCP_Server.git
+git clone --branch v0.5.0 https://github.com/YonggangG/Zemax_MCP_Server.git
 cd Zemax_MCP_Server
 ```
 
@@ -176,23 +177,23 @@ To move an existing clean clone to this fixed release, stop the server and back 
 ```powershell
 git status --short
 git fetch origin --tags
-git switch --detach v0.3.0
-uv sync --frozen --no-dev --extra images --python 3.11
+git switch --detach v0.5.0
+uv sync --frozen --no-dev --python 3.11
 ```
 
 A release checkout is detached intentionally; do not use `git pull` there. Developers following the moving `main` branch can use `git pull --ff-only` only on a clean, non-diverged `main`. For safer upgrades and rollback, use a separate installation as described above.
 
 ### Option 2: Download the source ZIP
 
-Download the fixed v0.3.0 source tree from:
+Download the fixed v0.5.0 source tree from:
 
-<https://github.com/YonggangG/Zemax_MCP_Server/archive/refs/tags/v0.3.0.zip>
+<https://github.com/YonggangG/Zemax_MCP_Server/archive/refs/tags/v0.5.0.zip>
 
 Extract the ZIP, open PowerShell in the extracted directory, and follow the installation instructions below.
 
 ### Option 3: Use a GitHub Release
 
-Use the [v0.3.0 release](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.3.0). See the [Windows installation and upgrade guide](docs/releases/v0.3.0.md) for the wheel, locked source installation, checksum verification and rollback.
+Use the [v0.5.0 release](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.5.0). See the [Windows installation and upgrade guide](docs/releases/v0.5.0.md) for the wheel, locked source installation, checksum verification and rollback.
 
 The repository source is the normal choice for development and for the checked-in MCP client examples. The `dist/` folder is generated build output and is **not** the GitHub source repository. Do not upload an old local `dist/` blindly; rebuild and inspect release artifacts before publishing them.
 
@@ -216,17 +217,6 @@ uv run zemax-mcp serve
 ```
 
 The server waits for an MCP client on standard input/output. It may appear idle when started directly in a terminal; that is normal.
-
-For Image Simulation and layout PNG export, install and retain the image extra:
-
-```powershell
-uv sync --frozen --no-dev --extra images --python 3.11
-.\.venv\Scripts\zemax-mcp.exe version
-.\.venv\Scripts\zemax-mcp.exe doctor
-.\.venv\Scripts\zemax-mcp.exe serve
-```
-
-When launching through `uv run` instead of the direct executable, include `--frozen --no-dev --extra images` so the client uses the same runtime extras. See the [release guide](docs/releases/v0.3.0.md) for checksum verification and wheel installation.
 
 ### Development installation
 
@@ -341,7 +331,7 @@ If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\path\\t
 
 > **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
 
-Save and enable the entry. For v0.3.0, expect 201 tools after restart, including `zemax_quick_adjust` and `zemax_image_simulation`. A connected MCP client alone does not establish a licensed OpticStudio connection.
+Save and enable the entry. For v0.5.0, expect 226 tools after restart, including `zemax_quick_adjust` and `zemax_image_simulation`. A connected MCP client alone does not establish a licensed OpticStudio connection.
 
 ### Claude Desktop
 

@@ -90,3 +90,7 @@ A future upstream refresh should:
 5. Update provenance without deleting the historical pins.
 6. Run the complete offline suite.
 7. Perform live verification separately and record the exact environment.
+
+## Engineering workflows
+
+Existing clients need no new options. To use checkpoints configure a private ZEMAX_MCP_WORKSPACE. History is independently opt-in. To roll back, disconnect disposable systems without saving, retain private checkpoints separately, and restore the reviewed prior source or wheel in a separate environment. Do not mix same-version development wheels.

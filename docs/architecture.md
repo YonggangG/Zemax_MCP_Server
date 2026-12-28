@@ -101,3 +101,7 @@ It cannot prove:
 - performance and numerical output match a production environment.
 
 Only recorded live tests on licensed systems can raise a tool to `live-verified`.
+
+## Engineering workflows
+
+Review models are engine-independent. The serialized backend runs studies on scratch copies; checkpoint transactions use a private content-addressed store. Candidate scoring is distinct from native merit. Optional best-effort history records numeric summaries only, outside protocol output.

@@ -4,7 +4,22 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-17
+## [0.5.0] - 2026-12-21
+
+Includes `zemax_design_report`: 16 sections, scaled vector layout, inline SVG and optional studies.
+
+[Windows upgrade and limits](docs/releases/v0.5.0.md) · 226 tools, 225 executable, 5 prompts, 5 resources.
+
+Adds camera review and DFM policies, Huygens width measurements, verified prescription and merit candidates, centered optomechanics, CAD tables, reflection screening, plane fold and scan operations, and directional tolerance reports.
+
+## [0.4.0] - 2026-12-18
+
+[Windows upgrade guide](docs/releases/v0.4.0.md) · 215 tools, 214 executable, 5 prompts, 3 resources.
+
+- Adds license-field redaction, isolated optical reviews, inline specifications, sampled audits, lens checkpoints, controlled trials, catalog substitutions, thermal screening and paired thickness yield studies.
+- Adds opt-in local history, offline report rendering, two original demonstration systems and engineering prompts. See [workflows](docs/engineering-workflows.md). Existing checkpoint guards are optional. No version promotion.
+
+## [0.3.0] - 2026-12-16
 
 [Windows release and upgrade guide](docs/releases/v0.3.0.md) · [Tool reference and native API roadmap](docs/tool-reference.md)
 
@@ -75,7 +90,8 @@ This release adds 56 names since v0.2.0. All 200 executable handlers have record
 - Proprietary Ansys/Zemax assemblies and optical data are excluded from source, distributions, CI, and examples.
 - Live OpticStudio tests are opt-in and excluded from public CI.
 
-[Unreleased]: https://github.com/YonggangG/Zemax_MCP_Server/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/YonggangG/Zemax_MCP_Server/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.4.0
 [0.3.0]: https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.3.0
 [0.2.0]: https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.2.0
 [0.1.0]: https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.1.0

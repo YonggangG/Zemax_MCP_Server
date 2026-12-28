@@ -13,6 +13,9 @@ from zemax_mcp.errors import BackendError, UnsupportedOperationError
 from zemax_mcp.zos.adapters.analysis_runner import AnalysisRunner
 from zemax_mcp.zos.interop import get_member, to_python
 
+from .batch_a_psf import WidthRunner
+from .diagnostics import require
+
 SystemProvider = Callable[[], Any]
 ApiProvider = Callable[[], Any]
 Operation = Callable[..., Any]
@@ -591,16 +594,82 @@ class AnalysisSubsystem:
         wavelength: int = 0,
         pupil_sampling: int = 3,
         image_sampling: int = 3,
+        include_widths: bool = False,
+        image_delta_um: float = 0.0,
     ) -> dict[str, Any]:
+        require(
+            0 <= image_delta_um <= 100 and (include_widths or not image_delta_um),
+            "image step requires widths and 0..100 um",
+        )
+        require(isinstance(include_widths, bool), "includeWidths must be boolean")
+        if include_widths:
+            from .review import identity
+
+            system = self._require_system()
+            data = system.SystemData
+            require(
+                str(system.Mode) == "Sequential"
+                and not data.Aperture.AFocalImageSpace
+                and str(data.Units.LensUnits) == "Millimeters"
+                and 1 <= field <= data.Fields.NumberOfFields
+                and 0 <= wavelength <= data.Wavelengths.NumberOfWavelengths,
+                "widths require a focal sequential mm model and valid selectors",
+            )
+            before = identity(system)
+
         def configure(settings: Any) -> None:
+            if include_widths:
+                settings.Reset()
+                settings.Type = type(settings.Type).Linear
+                settings.Rotation = type(settings.Rotation).Rotate_0
+                settings.UseCentroid = False
+                settings.Normalize = True
+                settings.ImageDelta = image_delta_um
+                settings.UsePolarization = False
+                settings.Configuration = before.configuration
             settings.PupilSampleSize = self._sample_size(pupil_sampling)
             settings.ImageSampleSize = self._sample_size(image_sampling)
             self._set_selector(getattr(settings, "Field", None), field, "field")
             self._set_selector(getattr(settings, "Wavelength", None), wavelength, "wavelength")
+            if include_widths:
+                require(
+                    settings.Field.GetFieldNumber() == field
+                    and settings.Wavelength.GetWavelengthNumber() == wavelength
+                    and settings.Configuration == before.configuration
+                    and settings.Normalize
+                    and settings.Type == type(settings.Type).Linear
+                    and settings.Rotation == type(settings.Rotation).Rotate_0
+                    and not settings.UseCentroid
+                    and settings.ImageDelta == image_delta_um
+                    and not settings.UsePolarization
+                    and settings.PupilSampleSize == self._sample_size(pupil_sampling)
+                    and settings.ImageSampleSize == self._sample_size(image_sampling),
+                    "Huygens settings readback mismatch",
+                )
 
-        return self._runner().run(
+        runner = WidthRunner(system, self._api()) if include_widths else self._runner()
+        output = runner.run(
             "HuygensPsf", configure=configure, factory_name="New_HuygensPsf", include_series=False
         )
+        if include_widths:
+            grids = output["grids"]
+            size = self._sampling_dimension(image_sampling)
+            require(
+                len(grids) == 1 and grids[0]["source_shape"] == [size, size],
+                "expected one full Huygens image grid",
+            )
+            assert isinstance(runner, WidthRunner)
+            output["widths"] = {
+                **runner.measurement,
+                "field": field,
+                "wavelength": wavelength,
+                "pupilSize": self._sampling_dimension(pupil_sampling),
+                "imageSize": size,
+                "design": before.model_dump(),
+                "normalization": "native Normalize=True; widths relative to grid peak",
+            }
+            require(identity(system).fingerprint == before.fingerprint, "PSF prescription changed")
+        return output
 
     def geometric_image_analysis(
         self,

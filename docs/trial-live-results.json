@@ -1,0 +1,11 @@
+{
+  "test": "tests/test_candidates_live.py::test_candidates",
+  "initialMerit": 3.647927504091591,
+  "finalMerit": 0.0025280930915627664,
+  "eflMm": [
+    40.35207249590841,
+    44.00252809309156
+  ],
+  "baselineRetained": true,
+  "sourceUnchanged": true
+}

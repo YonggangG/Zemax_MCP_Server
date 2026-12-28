@@ -1,0 +1,39 @@
+{
+  "tools": [
+    "zemax_apply_prescription",
+    "zemax_load_template",
+    "zemax_add_operands",
+    "zemax_optical_envelope",
+    "zemax_optomech_spacing",
+    "zemax_export_cad_prescription",
+    "zemax_reflection_screen",
+    "zemax_add_fold_mirror",
+    "zemax_add_scan_mirror",
+    "zemax_scan_pupil_check",
+    "zemax_design_report"
+  ],
+  "mode": "owned standalone",
+  "edition": "PremiumEdition",
+  "version": "2025 R1.01",
+  "scenarios": {
+    "test_authoring_live.py": "Reopened prescriptions, EFL/BFL/chief rays vs individual entries; three seeds, plano and merit equality within 1e-9",
+    "test_batch_a_live.py": {
+      "field": 2,
+      "wave": 1,
+      "stepUm": 0.25,
+      "grid": [
+        128,
+        256
+      ],
+      "fwhmXUm": [
+        1.3408650861171623,
+        1.3598018780626226
+      ],
+      "reference": "separate native text matrices; X/Y peak and widths, rel/abs 1e-4; convergence rel 5%"
+    },
+    "test_optomech_live.py": "4 mm singlet, 5 mm semi-diameter, analytic edge vs STEP rims, JSON/CSV, bare exit and native AR entry 30 degree P vs point data",
+    "test_folds.py": "Right angles X and Y, PRAM -1/0/+1 degrees, exported and reopened, local walk under 1e-6 mm and absolute X ratio 1. Directional RMS X/Y reports, two traceable trials each.",
+    "test_design_report.py": "16 sections, scaled vector layout, SVG, matched spec verdict and source preservation, 3 thickness builds, 20/40 C and private snapshot baseline."
+  },
+  "limitations": "Scenario-specific. Intermittent native FRU warning. No live evidence for general folded restores, complex fiber fields or drawing compliance."
+}

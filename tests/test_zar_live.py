@@ -47,7 +47,27 @@ async def _round_trip(root: Path, suffix: str) -> dict[str, Any]:
             )
             assert archive.stat().st_size == created["size_bytes"] > 0
             assert Path(created["archive_path"]) == archive
-            restored = await call("restore_zar", filePath=str(archive), outputFolder=str(output))
+            from zemax_mcp.zos.subsystems.redaction import _archive, _redact
+
+            snapshot = archive.read_bytes()
+            clean = root / "clean.zar"
+            report = await call(
+                "redact_license", source=str(archive), destination=str(clean), trusted=True
+            )
+            assert report["native_restore_verified"] and archive.read_bytes() == snapshot
+            name, raw, end = _archive(snapshot)
+            rewritten = clean.read_bytes()
+            new_name, masked, new_end = _archive(rewritten)
+            assert name == new_name and snapshot[end:] == rewritten[new_end:]
+            assert masked == _redact(raw) and masked != raw
+            if suffix == ".zmx":
+                copy = root / "clean.zmx"
+                report = await call("redact_license", source=str(source), destination=str(copy))
+                assert report["changed"] and copy.read_bytes() == _redact(original)
+                await call("open_file", filePath=str(copy))
+                assert (await call("get_surface", surfaceNumber=1))["radius"] == 42.5
+                await call("open_file", filePath=str(source))
+            restored = await call("restore_zar", filePath=str(clean), outputFolder=str(output))
             assert source.read_bytes() == original
             assert Path((await call("get_system"))["file"]) == source
             assert (await call("get_title_notes"))["title"] == title

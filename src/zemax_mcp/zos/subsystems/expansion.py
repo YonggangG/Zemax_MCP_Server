@@ -7,7 +7,10 @@ from types import ModuleType
 from typing import Any
 
 from . import (
+    audit,
+    engineering,
     exchange,
+    folds,
     geometry,
     image_simulation,
     native_design,
@@ -15,17 +18,26 @@ from . import (
     native_nsc,
     nsc_diagnostics,
     optics,
+    optomech,
     quality,
+    review,
     tolerances,
+    yield_study,
 )
 
 MODULES: tuple[ModuleType, ...] = (
     quality,
+    review,
     geometry,
     tolerances,
+    yield_study,
     optics,
+    optomech,
     nsc_diagnostics,
+    audit,
+    engineering,
     exchange,
+    folds,
     image_simulation,
     native_design,
     native_files,
