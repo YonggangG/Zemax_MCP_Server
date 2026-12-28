@@ -8,6 +8,8 @@ A Windows-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 >
 > v0.5.0: 225 executable tools have recorded live scenarios on OpticStudio 2025 R1.01. `zemax_eval` is disabled. Verification is per tool, not every option, release or connection mode. See [camera diagnostics](docs/camera-diagnostics.md), [expanded workflows](docs/expansion-guide.md) and [native utilities](docs/native-tools.md). Project-to-file conversion is inspection only.
 
+> **Python 3.15.3 is not supported.** Use 64-bit CPython 3.11 (recommended) or 3.12 on Windows. See [Python compatibility](#python-compatibility).
+
 ## Contents
 
 - [What changed in v0.5.0](#what-changed-in-v050)
@@ -131,6 +133,12 @@ Use `zemax_review` or paste this Cherry Studio recipe with the inline specificat
 - A compatible .NET runtime for Python.NET, normally the Windows .NET Framework runtime available on supported OpticStudio workstations.
 - Git, if cloning the repository instead of downloading a ZIP archive.
 
+### Python compatibility
+
+Both the v0.5.0 wheel and the source project require `>=3.11,<3.13`. On Linux, the wheel ran `zemax-mcp version` under CPython 3.15.3, but `uv sync --frozen --python 3.15.3` rejected the interpreter. The version command does not exercise Python.NET or ZOS-API. The supplied [Windows test report](docs/engineering-v050-live.json) covers OpticStudio scenarios, not 3.15.3 compatibility.
+
+If 3.15.3 is your default Python, keep it. Run `uv python install 3.11`, then run `uv sync --frozen --no-dev --extra all --python 3.11` in the checkout. Verify the project interpreter with `.\.venv\Scripts\python.exe --version`.
+
 Confirm that the commands are available:
 
 ```powershell
@@ -155,7 +163,7 @@ This package does not include, grant, emulate, or bypass OpticStudio or ZOS-API 
 
 [YonggangG/Zemax_MCP_Server](https://github.com/YonggangG/Zemax_MCP_Server) · [Releases](https://github.com/YonggangG/Zemax_MCP_Server/releases) · [Report an issue](https://github.com/YonggangG/Zemax_MCP_Server/issues)
 
-For the 226-tool version, use [v0.5.0](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.5.0) rather than `main`, which can change after publication. The [tool reference](docs/tool-reference.md) is also installed as `zemax_mcp/tool-reference.md` by the wheel.
+For the 226-tool version, use [v0.5.0](https://github.com/YonggangG/Zemax_MCP_Server/tree/c674e52c8e353a7ed2369ad9cbc30c4337be80d9) rather than `main`, which can change after publication. The [tool reference](docs/tool-reference.md) is also installed as `zemax_mcp/tool-reference.md` by the wheel.
 
 ### Option 1: Clone with Git
 
@@ -166,8 +174,9 @@ winget install --id Git.Git --exact --source winget
 winget install --id astral-sh.uv --exact --source winget
 git --version
 uv --version
-git clone --branch v0.5.0 https://github.com/YonggangG/Zemax_MCP_Server.git
+git clone https://github.com/YonggangG/Zemax_MCP_Server.git
 cd Zemax_MCP_Server
+git switch --detach c674e52c8e353a7ed2369ad9cbc30c4337be80d9
 ```
 
 If either command is still unavailable after installation, close and reopen PowerShell before continuing.
@@ -176,8 +185,8 @@ To move an existing clean clone to this fixed release, stop the server and back 
 
 ```powershell
 git status --short
-git fetch origin --tags
-git switch --detach v0.5.0
+git fetch origin main
+git switch --detach c674e52c8e353a7ed2369ad9cbc30c4337be80d9
 uv sync --frozen --no-dev --python 3.11
 ```
 
@@ -187,13 +196,13 @@ A release checkout is detached intentionally; do not use `git pull` there. Devel
 
 Download the fixed v0.5.0 source tree from:
 
-<https://github.com/YonggangG/Zemax_MCP_Server/archive/refs/tags/v0.5.0.zip>
+<https://github.com/YonggangG/Zemax_MCP_Server/archive/c674e52c8e353a7ed2369ad9cbc30c4337be80d9.zip>
 
 Extract the ZIP, open PowerShell in the extracted directory, and follow the installation instructions below.
 
 ### Option 3: Use a GitHub Release
 
-Use the [v0.5.0 release](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.5.0). See the [Windows installation and upgrade guide](docs/releases/v0.5.0.md) for the wheel, locked source installation, checksum verification and rollback.
+If you already have the v0.5.0 wheel, see the [Windows installation and upgrade guide](docs/releases/v0.5.0.md) for the wheel, locked source installation, checksum verification and rollback.
 
 The repository source is the normal choice for development and for the checked-in MCP client examples. The `dist/` folder is generated build output and is **not** the GitHub source repository. Do not upload an old local `dist/` blindly; rebuild and inspect release artifacts before publishing them.
 
@@ -294,6 +303,8 @@ Ready-to-edit templates are in [`examples/`](examples/):
 - [`examples/extension-env.json`](examples/extension-env.json)
 
 ### Cherry Studio
+
+For a source checkout, enter each argument on its own line. Replace the project and OpticStudio paths with your own. After enabling the server, check for **Connected**, version **0.5.0**, and **Tools (226)**. This confirms MCP discovery, not a live OpticStudio connection.
 
 In **Settings → MCP Servers**, add a local command/stdio server:
 
