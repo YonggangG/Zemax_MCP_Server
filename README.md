@@ -2,7 +2,7 @@
 
 A Windows-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for automating Ansys Zemax OpticStudio through ZOS-API.
 
-`zemax-mcp` exposes sequential, non-sequential, analysis, optimization, glass, tolerancing, configuration, and lifecycle operations to MCP clients such as Cherry Studio, Claude Desktop, Claude Code, and other clients that can launch a local stdio server.
+`zemax-mcp` exposes sequential, non-sequential, analysis, optimization, glass, tolerancing, configuration, and lifecycle operations to MCP clients such as Claude Desktop, Cherry Studio, Claude Code, and other clients that can launch a local stdio server.
 
 > **[Download v0.6.1](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.6.1)** · **[Uninstall and upgrade](#uninstall-and-upgrade)** · **[235 tools](docs/tool-reference.md)**
 >
@@ -116,7 +116,7 @@ Restore uses a temporary system, disables overwrite and extracts dependencies in
 
 Use only trusted archives: projects can contain DLLs, and project extraction is not a security sandbox. Restore rejects unsafe member names and archives over 10,000 entries. Both tools accept `timeoutSeconds` (default 60, greater than 0 and at most 300) for asynchronous native tools only. OpticStudio 2025 R1.01 uses blocking archive calls; a client timeout does not cancel them. Check for partial files before retrying a failed operation.
 
-### Controlled optimization in Cherry Studio
+### Controlled optimization in Claude Desktop
 
 > Start with a disposable standalone model with variables and an explicit objective. Verify the baseline with my inline spec. Start zemax_optimization_trial with the same spec. Record its baseline checkpoint and runId. Request one step at a time while running; cancel to stop. Use zemax_compare_designs to reload the baseline and retained IDs under the identical spec. Reject worse audits and failed or incomplete mandatory results. If no eligible design exists, stop. Keep the winner as a separate checkpoint. Never apply it automatically. Only after approval preview a restore, obtain separate confirmation, then reload and verify before any export.
 
@@ -126,7 +126,7 @@ Set `ZEMAX_MCP_WORKSPACE` before starting the server to an existing dedicated lo
 
 ### Local review
 
-Use `zemax_review` or paste this Cherry Studio recipe with the inline specification from [verify_spec](docs/tool-reference.md#zemax_verify_spec):
+Use `zemax_review` or paste this Claude Desktop recipe with the inline specification from [verify_spec](docs/tool-reference.md#zemax_verify_spec):
 
 > Confirm an owned standalone disposable sequential copy; otherwise stop. Run zemax_performance_summary for the requested fields and wavelengths, zemax_design_audit for each configuration, then zemax_verify_spec with my inline spec. List worst margins, missing samples and NOT_EVALUATED checks. Do not save, refocus, optimize or upload files. Plots are advisory and cannot override measured verdicts.
 
@@ -315,7 +315,7 @@ Calling `zemax-mcp` without a subcommand also starts the stdio server.
 
 | Transport | Example | Intended use |
 | --- | --- | --- |
-| stdio | `uv run zemax-mcp serve` | Default and recommended for Cherry Studio, Claude Desktop, and Claude Code. |
+| stdio | `uv run zemax-mcp serve` | Default and recommended for Claude Desktop, Cherry Studio, and Claude Code. |
 | SSE | `uv run zemax-mcp serve --transport sse --host 127.0.0.1 --port 8000` | Local clients that specifically require the legacy SSE transport. |
 | Streamable HTTP | `uv run zemax-mcp serve --transport streamable-http --host 127.0.0.1 --port 8000` | Local HTTP MCP clients. |
 
@@ -323,14 +323,54 @@ The checked-in client examples use stdio. SSE and Streamable HTTP are supported 
 
 ## Configure MCP clients
 
+The examples use [Claude Desktop](#claude-desktop) by default. The same prompts also work in [Cherry Studio](#cherry-studio).
+
 Use absolute Windows paths. For stdio, MCP JSON-RPC owns standard input/output; diagnostics must not be inserted into stdout. Avoid wrapping the server in PowerShell, `cmd /c`, or a pipeline unless the client specifically requires a shell.
 
 Ready-to-edit templates are in [`examples/`](examples/):
 
-- [`examples/cherry-studio.json`](examples/cherry-studio.json)
 - [`examples/claude-desktop.json`](examples/claude-desktop.json)
+- [`examples/cherry-studio.json`](examples/cherry-studio.json)
 - [`examples/claude-code.mcp.json`](examples/claude-code.mcp.json)
 - [`examples/extension-env.json`](examples/extension-env.json)
+
+### Claude Desktop
+
+On Windows, edit the per-user configuration file, normally:
+
+```text
+%APPDATA%\Claude\claude_desktop_config.json
+```
+
+Add the server under `mcpServers`:
+
+```json
+{
+  "mcpServers": {
+    "zemax": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "C:\\path\\to\\Zemax_MCP_Server",
+        "run",
+        "zemax-mcp",
+        "serve"
+      ],
+      "env": {
+        "ZEMAX_MCP_CONNECTION_MODE": "standalone",
+        "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04",
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll"
+      }
+    }
+  }
+}
+```
+
+> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
+
+Alternatively, set `command` to the absolute `.venv\Scripts\zemax-mcp.exe` path and set `args` to `["serve"]`.
+
+Restart Claude Desktop completely after changing the configuration. If `uv` works in PowerShell but not in Claude Desktop, use `where.exe uv` and place the returned absolute `uv.exe` path in `command`, or use the [direct executable](#optional-direct-executable) as `command` with `args` set to `["serve"]`.
 
 ### Cherry Studio
 
@@ -371,44 +411,6 @@ If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\path\\t
 > **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
 
 Save and enable the entry. For v0.6.1 expect 235 tools including `zemax_runtime_health` after restart. A connected MCP client alone does not establish a licensed OpticStudio connection.
-
-### Claude Desktop
-
-On Windows, edit the per-user configuration file, normally:
-
-```text
-%APPDATA%\Claude\claude_desktop_config.json
-```
-
-Add the server under `mcpServers`:
-
-```json
-{
-  "mcpServers": {
-    "zemax": {
-      "command": "uv",
-      "args": [
-        "--directory",
-        "C:\\path\\to\\Zemax_MCP_Server",
-        "run",
-        "zemax-mcp",
-        "serve"
-      ],
-      "env": {
-        "ZEMAX_MCP_CONNECTION_MODE": "standalone",
-        "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll"
-      }
-    }
-  }
-}
-```
-
-> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
-
-Alternatively, set `command` to the absolute `.venv\Scripts\zemax-mcp.exe` path and set `args` to `["serve"]`.
-
-Restart Claude Desktop completely after changing the configuration. If `uv` works in PowerShell but not in Claude Desktop, use `where.exe uv` and place the returned absolute `uv.exe` path in `command`, or use the direct executable pattern above.
 
 ### Claude Code
 
