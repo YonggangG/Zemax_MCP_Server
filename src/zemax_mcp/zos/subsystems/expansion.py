@@ -8,7 +8,9 @@ from typing import Any
 
 from . import (
     audit,
+    camera26,
     engineering,
+    enterprise,
     exchange,
     folds,
     geometry,
@@ -26,6 +28,8 @@ from . import (
 )
 
 MODULES: tuple[ModuleType, ...] = (
+    camera26,
+    enterprise,
     quality,
     review,
     geometry,

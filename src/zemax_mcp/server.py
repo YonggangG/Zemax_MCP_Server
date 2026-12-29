@@ -13,12 +13,14 @@ from .registry import TOOL_CATALOG
 from .resources import register_resources
 from .resources.batch_a import register_batch_a_resources
 from .tools import make_tool_wrapper
+from .tools.diagnostics import DiagnosticServer
 from .version import __version__
 
 SERVER_INSTRUCTIONS = """Operate Ansys Zemax OpticStudio through explicit zemax_* tools.
-Connect before operations. Inputs use camelCase. Prefer specific wrappers over zemax_eval.
+Connect before operations. Inputs use camelCase. Use only the listed tools.
 The catalog is CLR-free at import time; live operations require Windows, OpticStudio, a valid
 ZOS-API license, and a configured backend session.
+Failures include error.code, stage, message, hint and reference. Check state before retrying.
 """
 
 
@@ -40,7 +42,7 @@ def create_server(session: Any | None = None) -> MCPServer[Any]:
             if session is None:
                 active_session.close()
 
-    server: MCPServer[Any] = MCPServer(
+    server: MCPServer[Any] = DiagnosticServer(
         lifespan=lifespan,
         name="zemax-mcp",
         title="Zemax OpticStudio MCP",

@@ -75,10 +75,10 @@ def test_camera_batch_a() -> None:
             assert b._ownership.name == "OWNED"
             app = b._application
             assert app is not None and app.IsValidLicenseForAPI
-            original = (
-                Path(app.SamplesDir) / "Sequential/Objectives/Double Gauss 28 degree field.zos"
-            )
-            path = Path(folder) / "scratch.zos"
+            from tests.live_analysis import double_gauss
+
+            original = double_gauss(Path(app.SamplesDir))
+            path = Path(folder) / ("scratch" + original.suffix)
             fingerprint = hashlib.sha256(original.read_bytes()).hexdigest()
             shutil.copyfile(original, path)
             b.open_file(str(path))

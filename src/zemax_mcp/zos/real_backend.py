@@ -18,8 +18,10 @@ from .loader import LoadedZOSAPI, load_zosapi
 from .protocol import ApplicationOwnership, ConnectionMode
 from .subsystems import (
     authoring,
+    camera26,
     camera_analysis,
     diagnostics,
+    enterprise,
     expansion,
     merit_builders,
     operand_docs,
@@ -388,6 +390,8 @@ class RealZOSBackend:
             raise BackendError(operation, "recovery failed; disconnect without saving")
         if normalized not in {
             *authoring.SPECS,
+            *camera26.SPECS,
+            *enterprise.SPECS,
             "restore",
             "snapshot_cleanup",
             "status",
@@ -427,6 +431,8 @@ class RealZOSBackend:
             "multistart_optimize",
             "merit_value",
             # Scratch-only analyses and exports do not invalidate an optimizer checkpoint.
+            *camera26.SPECS,
+            *enterprise.SPECS,
             "snapshot",
             "restore",
             "snapshot_cleanup",

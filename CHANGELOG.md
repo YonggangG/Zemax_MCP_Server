@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.1+os26] - 2026-12-29 (GitHub v0.6.1)
+
+- Removed the nonfunctional `zemax_eval` placeholder. All 235 remaining tool contracts are unchanged.
+
+## [0.6.0+os26] - 2026-12-29 (local Enterprise build)
+
+- Added ten [2026 diagnostics and analyses](docs/os26.md), including STAR material properties and camera sampling.
+- Added bounded, structured errors and strict predispatch validation against existing advertised schemas.
+- Discover version-suffixed Program Files installations. Include Pillow by default.
+- Corrected false cemented-element rejection in uniform thermal studies. Tests accept both ZOS and ZMX Double Gauss samples.
+
 ## [0.5.0] - 2026-12-21
 
 Includes `zemax_design_report`: 16 sections, scaled vector layout, inline SVG and optional studies.

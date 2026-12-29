@@ -3,7 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from zemax_mcp.capabilities import (
+    ENTERPRISE_EVIDENCE,
     LIVE_BATCH1_EVIDENCE,
     LIVE_BATCH2_EVIDENCE,
     LIVE_BATCH3_EVIDENCE,
@@ -254,17 +257,32 @@ def test_optimization_evidence() -> None:
     assert tools["zemax_forbes_merit_function"]["weight_sum"] == 1.0
 
 
+def test_enterprise_evidence() -> None:
+    data = json.loads((ROOT / ENTERPRISE_EVIDENCE.artifact_path).read_text(encoding="utf8"))
+    assert data["version"] == "260814" and data["unchanged"] and data["disconnected"]
+    assert data["temporary_files_removed"] and data["catalogSize"] == len(TOOL_CATALOG)
+    assert set(data["tools"]) == ENTERPRISE_EVIDENCE.tools and len(data["tools"]) == 10
+    assert data["tools"]["zemax_runtime_health"]["starEnabled"]
+    assert data["negative"]["get_surface"] == "INDEX" and len(data["negative"]) == 17
+    assert data["negative"]["eval"] == "UNKNOWN_TOOL"
+    assert len(data["designParameterStatus"]) == 38
+    assert set(data["designParameterStatus"].values()) == {"ok"}
+    assert data["tools"]["zemax_surface_footprint"]["vignettedAtS2"] > 0
+
+
 def test_capability_counts_are_derived_and_truthful() -> None:
     manifest = catalog_manifest()
     capabilities = manifest["capabilities"]
     evidence = manifest["evidence"]
 
-    assert len(TOOL_CATALOG) == 226
-    assert capabilities["productionHandlerCount"] == 225
+    assert len(TOOL_CATALOG) == 235
+    assert capabilities["productionHandlerCount"] == 235
     assert capabilities["scaffoldedRemainderCount"] == 0
-    assert capabilities["unsupportedCount"] == 1
+    assert capabilities["unsupportedCount"] == 0
+    assert capabilities["unsupportedTools"] == []
     all_live = (
-        EXPECTED_LIVE_CORE_TOOLS
+        ENTERPRISE_EVIDENCE.tools
+        | EXPECTED_LIVE_CORE_TOOLS
         | EXPECTED_LIVE_BATCH1_TOOLS
         | EXPECTED_LIVE_BATCH2_TOOLS
         | EXPECTED_LIVE_BATCH3_TOOLS
@@ -338,7 +356,8 @@ def test_derived_handlers_match_real_backend_dispatch_composition() -> None:
 
 def test_no_tool_claims_live_without_evidence_or_production_without_handler() -> None:
     all_live = (
-        EXPECTED_LIVE_CORE_TOOLS
+        ENTERPRISE_EVIDENCE.tools
+        | EXPECTED_LIVE_CORE_TOOLS
         | EXPECTED_LIVE_BATCH1_TOOLS
         | EXPECTED_LIVE_BATCH2_TOOLS
         | EXPECTED_LIVE_BATCH3_TOOLS
@@ -383,13 +402,12 @@ def test_no_tool_claims_live_without_evidence_or_production_without_handler() ->
             assert spec.evidence_status == "none"
 
 
-def test_eval_is_unsupported_and_never_advertised_live_or_offline_ready() -> None:
-    spec = get_tool_spec("zemax_eval")
-    assert spec.implementation_status == "unsupported"
-    assert spec.capability_status == "unsupported"
-    assert spec.evidence_status == "none"
-    assert spec.unsupported_reason
-    assert spec.dispatch_operation not in PRODUCTION_HANDLER_OPERATIONS
+def test_eval_is_absent_and_operand_evaluation_still_supported() -> None:
+    with pytest.raises(KeyError, match="unknown Zemax MCP tool"):
+        get_tool_spec("zemax_eval")
+    assert "eval" not in PRODUCTION_HANDLER_OPERATIONS
+    assert get_tool_spec("zemax_evaluate_operand").capability_status == "production"
+    assert "advanced" not in catalog_manifest()["categories"]
 
 
 def test_checked_in_report_is_generated_from_source_and_checkable(tmp_path: Path) -> None:

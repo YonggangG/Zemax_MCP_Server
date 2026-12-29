@@ -12,12 +12,16 @@ from typing import Any
 import pytest
 
 
+def double_gauss(samples: Path) -> Path:
+    """Prefer the historic ZOS, but 26 R1.04 also ships this fixture as ZMX."""
+    src = samples / "Sequential" / "Objectives" / "Double Gauss 28 degree field.zos"
+    return src if src.is_file() else src.with_suffix(".zmx")
+
+
 async def load_double_gauss(call: Any, root: Path) -> None:
     info = await call("info")
-    src = (
-        Path(info["samples_dir"]) / "Sequential" / "Objectives" / "Double Gauss 28 degree field.zos"
-    )
-    dst = root / "objective.zos"
+    src = double_gauss(Path(info["samples_dir"]))
+    dst = root / ("objective" + src.suffix)
     if not dst.exists():
         shutil.copyfile(src, dst)
     await call("open_file", filePath=str(dst))

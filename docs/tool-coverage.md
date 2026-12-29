@@ -18,7 +18,7 @@ The manifest is intended to include:
 
 Each tool entry includes its name, description, category, backend operation, input schema, source provenance, and `implementationStatus`.
 
-The [v0.5.0 handbook](tool-reference.md) covers 226 registered tools: advanced (1), advanced-analysis (21), analysis (36), configuration (11), glass (9), lifecycle (19), merit (12), non-sequential (31), optimization (15), sequential (31), settings (26), tolerancing (12), xdat (2). 5 prompts, 5 resources. Check the generated report before distribution.
+The [local 0.6.1+os26 handbook](tool-reference.md) covers 235 registered tools: advanced-analysis (25), analysis (40), configuration (11), glass (10), lifecycle (20), merit (12), non-sequential (31), optimization (15), sequential (31), settings (26), tolerancing (12), xdat (2). 5 prompts, 5 resources. Check the generated report before distribution.
 
 ## Status model
 
@@ -75,4 +75,4 @@ live-verified: <generated>
 unsupported: <generated>
 ```
 
-The current source-derived counts are `live-verified: 225`, `offline-implemented: 0`, `scaffolded: 0`, and `unsupported: 1`. The [eight camera diagnostics](camera-diagnostics.md) have two separate standalone checklists within `tests/batch5_checklist.json`. The [97-tool standalone run](../live-test-report.md) adds five [sanitized result files](live-inventory/) to the earlier 47 records by tool. Verification covers the specific scenarios in each record, not all modes or parameter combinations. Global Search was verified for a bounded run, cancellation and reopening a saved solution, not convergence.
+The current source-derived counts are `live-verified: 235` (mixed releases, see [2026 scope](os26.md)), `offline-implemented: 0`, `scaffolded: 0`, and `unsupported: 0`. The [eight camera diagnostics](camera-diagnostics.md) have two separate standalone checklists within `tests/batch5_checklist.json`. The [97-tool standalone run](../live-test-report.md) adds five [sanitized result files](live-inventory/) to the earlier 47 records by tool. Verification covers the specific scenarios in each record, not all modes or parameter combinations. Global Search was verified for a bounded run, cancellation and reopening a saved solution, not convergence.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
@@ -124,6 +125,16 @@ def known_install_dirs(env: Mapping[str, str] | None = None) -> tuple[Path, ...]
     candidates: list[Path] = []
     for root in roots:
         if root:
+            # 2026 installs beside, not inside, the legacy unsuffixed directory.
+            releases = []
+            for folder in Path(root).glob("Ansys Zemax OpticStudio 20* R*"):
+                match = re.fullmatch(
+                    r"Ansys Zemax OpticStudio (20[0-9]{2}) R([1-9])(?:[.]([0-9]{1,3}))?",
+                    folder.name,
+                )
+                if match and folder.is_dir():
+                    releases.append((tuple(map(int, match.groups("0"))), folder))
+            candidates.extend(folder for _, folder in sorted(releases, reverse=True))
             candidates.extend(Path(root) / suffix for suffix in suffixes)
     return tuple(candidates)
 

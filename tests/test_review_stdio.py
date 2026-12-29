@@ -40,12 +40,11 @@ async def smoke(tmp: Path) -> None:
         try:
             info = await call("info")
             assert info["edition"] not in ("Unknown", "Invalid")
-            p = tmp / "copy.zos"
-            shutil.copyfile(
-                Path(info["samples_dir"])
-                / "Sequential/Objectives/Double Gauss 28 degree field.zos",
-                p,
-            )
+            from tests.live_analysis import double_gauss
+
+            sample = double_gauss(Path(info["samples_dir"]))
+            p = tmp / ("copy" + sample.suffix)
+            shutil.copyfile(sample, p)
             original = p.read_bytes()
             await call("open_file", filePath=str(p))
             await call("set_ray_aiming", rayAiming="Real")

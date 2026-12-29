@@ -1,0 +1,365 @@
+{
+  "batch10": {
+    "disconnected": true,
+    "temporary_files_removed": true,
+    "tools": {
+      "zemax_nsc_geometric_mtf": {
+        "coherent_power": 3.0000000000000004,
+        "endpoint": 0.75,
+        "paired_zrd_formats": [
+          "UncompressedFullData",
+          "CompressedBasicData",
+          "CompressedFullData"
+        ],
+        "sagittal_endpoints": [
+          0.6955771036591433,
+          0.7458118441616742
+        ],
+        "samples": 300,
+        "viewer_sums": [
+          1199.9999999999998,
+          399.9999999999999,
+          799.9999999999998
+        ]
+      },
+      "zemax_nsc_get_face_properties": {
+        "editable": true,
+        "faces": [
+          0,
+          1,
+          2
+        ],
+        "scatter_model": "None"
+      },
+      "zemax_nsc_list_object_types": {
+        "detectors": 5,
+        "objects": 124,
+        "rgb_cells": 256,
+        "sources": 20,
+        "temperature_k": 5000.0
+      },
+      "zemax_nsc_set_face_properties": {
+        "coating": "AR",
+        "restored": true,
+        "transmitted_power": 2.836387606040378,
+        "unchanged_neighbors": 2
+      },
+      "zemax_nsc_single_ray_trace": {
+        "end": [
+          0.125,
+          0.0,
+          10.0
+        ],
+        "hit_object": 2,
+        "segments": 2,
+        "status": "Terminated",
+        "wavelength_um": 0.55
+      }
+    },
+    "version": "260814"
+  },
+  "batch11": {
+    "disconnected": true,
+    "temporary_files_removed": true,
+    "tools": {
+      "zemax_create_zprj": {
+        "archive_file_count": 5,
+        "compression": true,
+        "size_bytes": 170421,
+        "source_unchanged": true
+      },
+      "zemax_export_cad": {
+        "format": "STEP",
+        "geometry_entities": {
+          "ADVANCED_FACE": 4,
+          "CLOSED_SHELL": 1,
+          "MANIFOLD_SOLID_BREP": 1
+        },
+        "rays": 0,
+        "source_unchanged": true,
+        "surfaces": [
+          1,
+          2
+        ]
+      },
+      "zemax_export_layout": {
+        "format": "PNG",
+        "height": 480,
+        "nonwhite_pixels": 16847,
+        "source_unchanged": true,
+        "width": 800
+      },
+      "zemax_restore_zprj": {
+        "matching_local_dependencies": 3,
+        "original_still_active": true,
+        "restored_file_count": 6,
+        "restored_radius": 42.5,
+        "restored_thickness": 6.25
+      }
+    },
+    "version": "260814"
+  },
+  "batch6": {
+    "disconnected": true,
+    "temporary_files_removed": true,
+    "tools": {
+      "zemax_huygens_mtf_vs_field": {
+        "on_axis": [
+          0.942384986142476,
+          0.8620295761580232
+        ],
+        "reference": [
+          0.942384986142476,
+          0.8620295761580232
+        ]
+      },
+      "zemax_line_edge_spread": {
+        "max_integration_error": 0.0010391041741805163
+      },
+      "zemax_mtf_map": {
+        "center": 0.7709369691014842,
+        "fixed": 0.7630970330221162
+      },
+      "zemax_psf_cross_section": {
+        "max_slice_error": 4.6334040649977566e-05
+      },
+      "zemax_rms_vs_field": {
+        "center_um": 8.296761523544395,
+        "edge_um": 9.978487973417783
+      },
+      "zemax_rms_vs_focus": {
+        "minimum_um": 7.732534281381009,
+        "shift_mm": -0.3999999999999999
+      },
+      "zemax_zernike_coefficients": {
+        "fit_rms_waves": 2.88e-05,
+        "z4": -0.03922082
+      },
+      "zemax_zernike_vs_field": {
+        "on_axis_z4": -0.039221
+      }
+    },
+    "version": "260814"
+  },
+  "batch7": {
+    "disconnected": true,
+    "temporary_files_removed": true,
+    "tools": {
+      "zemax_get_environment": {
+        "adjusted": true,
+        "pressure_atm": 0.0,
+        "temperature_c": 35.0
+      },
+      "zemax_get_sag": {
+        "alternate": 99.86983055916821,
+        "plane": 0.0,
+        "sphere": 0.13016944083326845
+      },
+      "zemax_get_surface_aperture": {
+        "initial_type": "None",
+        "picked_up": false
+      },
+      "zemax_get_surface_tilt_decenter": {
+        "after_mode": "Explicit",
+        "after_order": "Decenter_Tilt",
+        "after_y": 0.35,
+        "before_order": "Decenter_Tilt",
+        "before_y": -0.2,
+        "coordinate_return": "None"
+      },
+      "zemax_set_environment": {
+        "n_initial": 1.5168000345005883,
+        "n_vacuum": 1.517242167480176,
+        "restored": true,
+        "temp_conflict_rejected": true
+      },
+      "zemax_set_surface_aperture": {
+        "CircularAperture": {
+          "decenter_x": 0.15,
+          "decenter_y": -0.25,
+          "maximum_radius": 4.8,
+          "minimum_radius": 0.2
+        },
+        "RectangularAperture": {
+          "decenter_x": 0.15,
+          "decenter_y": -0.25,
+          "x_half_width": 4.0,
+          "y_half_width": 3.0
+        },
+        "restored": true
+      },
+      "zemax_set_surface_tilt_decenter": {
+        "downstream_origin": [
+          0.6240541359990444,
+          -1.470674148101534,
+          51.97136886989751
+        ],
+        "origin": [
+          0.4,
+          -0.2,
+          5.0
+        ],
+        "restored": true
+      },
+      "zemax_surface_map": {
+        "sag": {
+          "at_x_2_5_mm": 0.06253911140409654,
+          "units": "mm",
+          "valid_samples": 797
+        },
+        "saved_lens_unchanged": true,
+        "tangentialCurvature": {
+          "at_x_2_5_mm": 0.019999999693690457,
+          "units": "1/mm",
+          "valid_samples": 797
+        },
+        "xSlope": {
+          "at_x_2_5_mm": 0.05006261768356193,
+          "units": "dimensionless",
+          "valid_samples": 797
+        }
+      }
+    },
+    "version": "260814"
+  },
+  "native_files": {
+    "disconnected": true,
+    "temporary_files_removed": true,
+    "tools": {
+      "zemax_generate_critical_rayset": {
+        "chief_targets_verified": 9,
+        "format": "CRS",
+        "rays": 45,
+        "source_unchanged": true
+      },
+      "zemax_project_conversion_preflight": {
+        "conversion_performed": false,
+        "files_by_folder": {
+          "ABgData": 1,
+          "Coatings": 1,
+          "GlassCat": 1,
+          "Project": 2
+        },
+        "potential_shared_name_conflicts": 3,
+        "source_unchanged": true
+      }
+    },
+    "version": "260814"
+  },
+  "native_nsc": {
+    "disconnected": true,
+    "temporary_files_removed": true,
+    "tools": {
+      "zemax_convert_to_nsc_group": {
+        "group_surface": 2,
+        "material": "N-BK7",
+        "max_direction_error": 1.1102230246251565e-16,
+        "max_position_error_mm": 8.881784197001252e-16,
+        "no_overwrite": true,
+        "object_types": [
+          "StandardLens"
+        ],
+        "reopened_oblique_ray": [
+          0.008372633394210682,
+          -0.015070740109400127,
+          0.0,
+          -0.025465078880084913,
+          0.04583714198360705,
+          0.9986242968065644
+        ],
+        "reopened_ray_count": 3,
+        "source_unchanged": true,
+        "surface_count": 6
+      },
+      "zemax_lightning_trace": {
+        "active_detector_unchanged": true,
+        "measurements": [
+          {
+            "centroid_mm": [
+              0.75,
+              -0.5000000000000001
+            ],
+            "relative_grid_l1": 0.05540815894930373,
+            "sampling": 16,
+            "total_flux_w": 1.996459909243044
+          },
+          {
+            "centroid_mm": [
+              0.7499999999999996,
+              -0.4999999999999998
+            ],
+            "relative_grid_l1": 0.05540008342902503,
+            "sampling": 64,
+            "total_flux_w": 1.9964676091245441
+          }
+        ],
+        "reference_flux_w": 2.0,
+        "reference_rays": 32768,
+        "shape": [
+          48,
+          64
+        ]
+      }
+    },
+    "version": "260814"
+  },
+  "simulation": {
+    "disconnected": true,
+    "temporary_files_removed": true,
+    "tools": {
+      "zemax_image_simulation": {
+        "edition": "EnterpriseEdition",
+        "overwrite_rejected": true,
+        "runs": [
+          {
+            "dimensions": [
+              120,
+              100
+            ],
+            "green_blue_mm": 11.829477438956639,
+            "pitch_mm": 0.4,
+            "rgb_centroids_xy": [
+              [
+                59.5,
+                34.25730180806676
+              ],
+              [
+                43.706777316735824,
+                55.051867219917014
+              ],
+              [
+                73.28047091412742,
+                53.81094182825485
+              ]
+            ]
+          },
+          {
+            "dimensions": [
+              160,
+              128
+            ],
+            "green_blue_mm": 11.824789637911369,
+            "pitch_mm": 0.32,
+            "rgb_centroids_xy": [
+              [
+                79.5,
+                44.40619469026549
+              ],
+              [
+                59.766947275144,
+                70.44882587505538
+              ],
+              [
+                96.71941489361703,
+                68.84308510638297
+              ]
+            ]
+          }
+        ],
+        "source_unchanged": true,
+        "temporary_image_removed": true
+      }
+    },
+    "version": "260814"
+  }
+}

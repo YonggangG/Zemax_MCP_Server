@@ -139,15 +139,15 @@ def test_scaffolded_wrapper_reports_precise_reason_without_dispatch() -> None:
     assert session.calls == []
 
 
-def test_eval_wrapper_is_intentionally_unsupported() -> None:
+def test_unsupported_wrapper_does_not_dispatch() -> None:
     spec = ToolSpec(
-        name="zemax_eval",
-        description="Eval.",
-        category="escape-hatch",
+        name="zemax_test_placeholder",
+        description="Test fixture only.",
+        category="test",
         input_schema={"type": "object", "properties": {}},
         implementation_status="unsupported",
         capability_status="unsupported",
-        unsupported_reason="Arbitrary backend evaluation is not exposed.",
+        unsupported_reason="This test operation has no handler.",
     )
     session = Session()
     with pytest.raises(NotImplementedError, match="unsupported"):

@@ -74,8 +74,10 @@ def _exercise(tmp_path: Path) -> None:
         app = b._application
         assert app is not None
         assert app.IsValidLicenseForAPI
-        original = Path(app.SamplesDir) / "Sequential/Objectives/Double Gauss 28 degree field.zos"
-        p = tmp_path / "copy.zos"
+        from tests.live_analysis import double_gauss
+
+        original = double_gauss(Path(app.SamplesDir))
+        p = tmp_path / ("copy" + original.suffix)
         shutil.copyfile(original, p)
         data = p.read_bytes()
         b.open_file(str(p))

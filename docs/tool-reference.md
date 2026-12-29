@@ -1,9 +1,11 @@
-# Zemax MCP v0.5.0 — tool reference for optical engineers
+# Zemax MCP v0.6.1+os26 — tool reference for optical engineers
 
-**226 names · 225 executable tools · 13 categories · Windows x64**  
+**235 names · 235 executable tools · 12 categories · Windows x64**
+
+[Local Enterprise release notes](os26.md) · [Local manifest](../tool-coverage.json). The following upstream links describe the baseline only.
 [Installation and upgrade](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.5.0/docs/releases/v0.5.0.md) · [Machine-readable contracts](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.5.0/tool-coverage.json) · [Live measurements](https://github.com/YonggangG/Zemax_MCP_Server/blob/v0.5.0/live-test-report.md)
 
-Use the tool name as the MCP `name` and the JSON block below its entry as **arguments**, not as a command to paste into PowerShell. In a chat client, you can instead describe the optical question and name the tool. The examples are independent; they are not a script to run from top to bottom. The one disabled name has a rejection example and a supported alternative.
+Use the tool name as the MCP `name` and the JSON block below its entry as **arguments**, not as a command to paste into PowerShell. In a chat client, you can instead describe the optical question and name the tool. The examples are independent; they are not a script to run from top to bottom.
 
 ## Find a tool
 
@@ -21,7 +23,7 @@ Use the tool name as the MCP `name` and the JSON block below its entry as **argu
 | [Optimization](#optimization) | 14 |
 | [Tolerancing](#tolerancing) | 12 |
 | [Non-sequential optics](#non-sequential-optics) | 31 |
-| [Disabled compatibility entry](#disabled-compatibility-entry) | 1 |
+| [2026 Enterprise additions](#2026-enterprise-additions) | 10 |
 
 [Practical workflows](#practical-workflows) · [Native API coverage and future work](#native-api-coverage-and-future-work)
 
@@ -33,7 +35,7 @@ Use the tool name as the MCP `name` and the JSON block below its entry as **argu
 - **Coordinates:** the Lens Data Editor (LDE) uses 0 for the object and starts physical surfaces at 1. Only use negative or zero image selectors where documented. NSC objects, configured fields, wavelengths and editor rows normally start at 1. Normalized field `hx,hy` is not a field row or angle. `px,py` is normalized pupil position; `(0,0)` denotes the pupil center. Do not confuse normalized coordinates with direct-ray direction cosines.
 - **Units:** read system units first. Wavelength values are in µm, not nm. A wavelength number selects a row; zero can select the primary wavelength or a polychromatic calculation depending on the tool. In a millimeter system multiply a radius in lens units by 1,000 for µm. A planar LDE radius can be reported as `1e20` rather than JSON infinity. Confirm the MTF frequency units and field normalization before comparing plots.
 - **Files:** replace `C:\Optics\Trial` with a private, existing local directory. Use trusted input copies, new output names and matching sidecars or dependencies where needed. Ordinary saves can overwrite files. Use an empty destination for restoration and a new subfolder of the system temporary directory where required. A standalone `.zos` need not contain every dependency. Never share lens data, license details or raw workstation logs in an issue.
-- **Evidence:** recorded scenarios use OpticStudio 2025 R1.01, build 250115. They do not certify all parameter combinations, languages, editions or GUI modes. Several numerical reports require English headings. Select a dedicated wrapper rather than assuming any native analysis identifier works. The technical limits below apply even when a client shows more permissive parameter descriptions.
+- **Evidence:** the ten new scenarios use 2026 R1.04, build 260814; earlier records use 2025 R1.01, build 250115. They do not certify all parameter combinations, languages, editions or GUI modes. Several numerical reports require English headings. Select a dedicated wrapper rather than assuming any native analysis identifier works. The technical limits below apply even when a client shows more permissive parameter descriptions.
 
 ## Practical workflows
 
@@ -4341,28 +4343,6 @@ Use the full database path and an optional native ray filter to scan wavelengths
 
 [Back to the index](#find-a-tool)
 
-## Disabled compatibility entry
-
-[eval](#zemax_eval)
-
-### zemax_eval
-
-**Disabled — expected rejection.** Arbitrary code evaluation is not supported in this release.
-
-This compatibility name has no executable backend. The harmless empty input below illustrates the required key and must be rejected; do not send scripts. To obtain focal length without inserting a merit row, use `zemax_evaluate_operand` with `{"operandType":"EFFL"}` instead.
-
-| Argument | Type | Use · default | Meaning / limits |
-| --- | --- | --- | --- |
-| `code` | string | **Required** | Backend-specific expression or statement |
-
-**Rejection example**
-
-```json
-{"code": ""}
-```
-
-[Back to the index](#find-a-tool)
-
 ## Camera, authoring and engineering additions
 
 Owned standalone only. See [validation and scope](releases/v0.5.0.md). For authoring, use a private workspace, preview first, then repeat the exact request with apply=true and its single-use confirmation within 300 seconds. The new candidateId is not promoted. Fold export instead accepts an optional new request.filePath (.zos), never a checkpoint.
@@ -4636,7 +4616,182 @@ Spot circles use the nominal first dark radius 1.22 λ times real working F/#, c
 
 The primary wavelength plots are diagnostics. MTF vs field samples configured field positions; focus uses 11 planes. Spot diagrams use a geometric pupil grid, not a reconstruction from RMS. Results without a spec are UNKNOWN. Set `baselineId` to a private compatible checkpoint for margin comparison. Set `thermal` to the thermal-study request and/or `tolerance` to the thickness-yield request; repeat the identical `spec` inside each. Studies are opt-in and can take minutes. If absent they are labeled not requested. Unsupported requested studies or invalid baseline abort publication. Inspect `unavailable` for missing diagnostic panels. Nominal verdict covers only the supplied specification, never manufacturing approval.
 
+## 2026 Enterprise additions
+
+These read-only operations need an active optical system. Use owned standalone mode. Camera analyses run on a sequential copy in focal mm mode. The ray tools use the configured normalization and require active fields with zero explicit vignetting factors. See [validation notes](os26.md) and the exact server schema for bounds. The runtime health check, STAR status and material lookup read metadata or catalog values without editing the system.
+
+### zemax_chief_ray_angles
+
+Trace real central pupil rays to a flat sensor. Local incidence and signed X/Y slopes in degrees, image coordinates in mm. Owned standalone.
+
+Field indices are one-based. Uses real normalized (Px,Py)=(0,0) and a flat Standard sensor. Incidence is atan2(hypot(L,M),abs(N)); X/Y slopes use atan(L/N), atan(M/N). Signed slopes reference local +Z, not global coordinates. Rays that fail or vignette have no reported angle. Use Real ray aiming where the physical stop center matters.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `fields` | array | Optional | Configured field rows; omit for all (limit 12).; minimum 1; maxItems 12; minItems 1 |
+| `wavelength` | integer | Optional | Configured wavelength number. Omit for the primary.; minimum 1 |
+
+**Example arguments**
+
+```json
+{}
+```
+
+### zemax_design_metrics
+
+Read 1-12 native DesignParameterId values with units on a copy. Supply extraValue for frequency or energy radius, in native units. Not field-specific.
+
+Each metrics item has an id (38 choices in tools/list). Add extraValue for spatial frequency or radius only. Units and extraUnits come from the native requirements editor. Empty units denote no reported unit. A missing or nonfinite value is null with its own status, not a pass. Do not substitute X/Y for S/T or assume a particular field weighting.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `metrics` | array | Required | maxItems 12; minItems 1 |
+
+**Example arguments**
+
+```json
+{"metrics":[{"id":"effective_focal_length"},{"id":"F_number"},{"id":"mtfx_at_spatial_frequency","extraValue":10},{"id":"diffraction_encircled_energy_at_radius","extraValue":10},{"id":"psf_fwhm_x"}]}
+```
+
+### zemax_focus_spectrum
+
+Compare native chromatic focal shift at 1-5 normalized pupil zones. Includes extrema in mm per zone. At least two distinct wavelengths.
+
+FocalShiftDiagram reset for each pupil zone, including paraxial zone 0. Uses the signed native series in lens mm against wavelength in micrometers; peak-to-valley is the span of sampled shifts. This is not best polychromatic focus. Requires two distinct wavelengths and English analysis labels.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `zones` | array | `[0,0.7]` | minimum 0; maximum 1; maxItems 5; minItems 1 |
+
+**Example arguments**
+
+```json
+{"zones":[0,0.7]}
+```
+
+### zemax_geometric_mtf_map
+
+Native geometric average MTF over a 7 by 5 angular field, no diffraction. Field 1 must be on axis. Specify full widths in degrees and cycles/mm.
+
+Rows are increasing Y, columns increasing X. Wavelength is monochromatic. Average tangent/sagittal, native sample size 64, RemoveVignetting enabled, no polarization or scatter. Full extent in degrees. Check valid_mask before using a cell; no extrapolation or diffraction correction.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `frequency` | number | Required | minimum 0.01; maximum 1000 |
+| `height` | number | Required | maximum 120; exclusiveMinimum 0 |
+| `wavelength` | integer | Optional | Configured wavelength number. Omit for the primary.; minimum 1 |
+| `width` | number | Required | maximum 120; exclusiveMinimum 0 |
+
+**Example arguments**
+
+```json
+{"width":4,"height":3,"frequency":20}
+```
+
+### zemax_rms_spectrum
+
+Native RMS spot radius in um vs wavelength at the selected field. Centroid, Gauss quadrature. Existing focus, focal mm system.
+
+RMSLambdaDiagram, centroid RMS spot radius in micrometers at existing focus. Gauss quadrature, no polarization or diffraction-limit curve. Native wavelength samples in micrometers, not the configured wavelength row indices. Requires two distinct wavelengths and English analysis labels.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `field` | integer | `1` | minimum 1 |
+
+**Example arguments**
+
+```json
+{"field":2}
+```
+
+### zemax_runtime_health
+
+Read OpticStudio version, API license/STAR flags, dependency versions and system state. No serial, paths or model text.
+
+Reads IZOSAPI_Application and IOpticalSystem, including IsSTARModuleEnabled. Counts include other systems owned by the application. Package versions describe installed distributions, not a full dependency self-test. No serial or file path. Requires an open system.
+
+**Example arguments**
+
+```json
+{}
+```
+
+### zemax_sensor_mtf
+
+Native optical FFT S/T MTF at half Nyquist and Nyquist plus first MTF50/10 crossings. No extrapolation or detector MTF.
+
+FFT 128 x 128, existing focus, cycles/mm. Square pixels: Nyquist = 500/pixelPitchUm. First downward crossing and linear interpolation on native frequency samples; no extrapolation. Values above the native frequency domain are null. Optical MTF only, not detector, Bayer, ISP or measured camera SFR.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `fields` | array | Optional | Configured field rows; omit for all (limit 12).; minimum 1; maxItems 12; minItems 1 |
+| `pixelPitchUm` | number | Required | minimum 0.25; maximum 100 |
+| `wavelength` | integer | `0` | 0 = polychromatic or a configured wavelength.; minimum 0 |
+
+**Example arguments**
+
+```json
+{"pixelPitchUm":5}
+```
+
+### zemax_star_material
+
+Get STAR relative-to-air index and dn/dT per degree C; fixed environmental air at 20 C, both pressures 1 atm. Not a whole-lens thermal simulation.
+
+Temperatures refer to the material. GetDNDT uses deltaT=1 C; the ambient temperature stays at 20 C. Use installed names and check vendor validity ranges. A zero returned for an unknown material is rejected. No new FEA state is created.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `catalog` | string | `"SCHOTT"` |  |
+| `material` | string | Required |  |
+| `temperaturesC` | array | `[20]` | minimum -80; maximum 120; maxItems 16; minItems 1 |
+| `wavelengthUm` | number | `0.5875618` | minimum 0.4; maximum 0.7 |
+
+**Example arguments**
+
+```json
+{"material":"N-BK7","temperaturesC":[19,20,21,50]}
+```
+
+### zemax_star_status
+
+Inspect STAR FEA import, application and point counts by surface. No paths or changes. Requires enabled STAR and a sequential lens.
+
+Physical surfaces exclude object and image. Checks deformation, temperature, stress and direct-index metadata on the active lens without imports, fit updates or filename disclosure. Requires the STAR flag. The live fixture had no FEA payload.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `surfaceNumber` | integer | Optional | Physical LDE surface; omit for all (up to 64).; minimum 1 |
+
+**Example arguments**
+
+```json
+{}
+```
+
+### zemax_surface_footprint
+
+Sample a disk in normalized pupil coordinates to one LDE surface. XY bounds and ray failures by field. Not a full clearance test.
+
+The sampled disk is a square grid of step 1/rings clipped to unit radius. Discard ray errors and vignettes, reporting counts separately by code. Up to 1024 requested points with includePoints. XY coordinates are local to the target, not global or a mechanical aperture margin. No estimate of absolute irradiance.
+
+| Argument | Type | Use / default | Meaning or limits |
+| --- | --- | --- | --- |
+| `fields` | array | Optional | Configured field rows; omit for all (limit 12).; minimum 1; maxItems 12; minItems 1 |
+| `includePoints` | boolean | `false` |  |
+| `rings` | integer | `5` | minimum 1; maximum 12 |
+| `surfaceNumber` | integer | Required | Physical surface or image.; minimum 1 |
+| `wavelength` | integer | Optional | Configured wavelength number. Omit for the primary.; minimum 1 |
+
+**Example arguments**
+
+```json
+{"surfaceNumber":3,"rings":5,"includePoints":true}
+```
+
 ## Native API coverage and future work
+
+The coverage survey below is the upstream 2025 baseline. The 2026 additions above now address sampled footprints, flat-sensor chief rays, RMSLambdaDiagram and GeometricMtfMap, not the full families.
 
 ### What the counts mean
 

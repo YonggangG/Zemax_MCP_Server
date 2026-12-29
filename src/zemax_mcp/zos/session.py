@@ -7,6 +7,7 @@ from threading import RLock
 from typing import Any
 
 from zemax_mcp.config import RuntimeConfig
+from zemax_mcp.diagnostic_errors import summary
 from zemax_mcp.errors import SessionClosedError, SessionError
 
 from .executor import ZOSExecutor
@@ -87,7 +88,7 @@ class ZOSSession:
                     LifecycleState.FAULTED,
                     mode=selected_mode,
                     instance_id=selected_instance,
-                    error=str(exc),
+                    error=summary(exc),
                 )
                 raise
             ownership = ApplicationOwnership(str(metadata.get("ownership", "none")))
@@ -122,7 +123,7 @@ class ZOSSession:
                 try:
                     self._executor.submit(self._run_multistart, params)
                 except Exception as exc:
-                    self._job.update(state="failed", running=False, error=str(exc))
+                    self._job.update(state="failed", running=False, error=summary(exc))
                     raise
                 return started
             return self._executor.call(self._dispatch_on_worker, operation, params)
@@ -132,7 +133,7 @@ class ZOSSession:
             result = self._dispatch_on_worker("multistart_optimize", {**params, "job": self._job})
             self._job.update(running=False, **result)
         except Exception as exc:
-            self._job.update(state="failed", running=False, error=str(exc))
+            self._job.update(state="failed", running=False, error=summary(exc))
 
     def _dispatch_on_worker(self, operation: str, params: dict[str, Any]) -> Any:
         return self._get_backend_on_worker().dispatch(operation, **params)
@@ -158,7 +159,7 @@ class ZOSSession:
             try:
                 backend_status = self._executor.call(self._dispatch_on_worker, "status", {})
             except Exception as exc:
-                result["backend_error"] = str(exc)
+                result["backend_error"] = summary(exc)
             else:
                 if isinstance(backend_status, Mapping):
                     backend_data = dict(backend_status)
@@ -208,7 +209,7 @@ class ZOSSession:
                 if self._backend is not None:
                     result = self._executor.call(self._backend.disconnect, save=save)
             except Exception as exc:
-                self._state.transition(LifecycleState.FAULTED, error=str(exc))
+                self._state.transition(LifecycleState.FAULTED, error=summary(exc))
                 raise
             else:
                 self._state.reset_connection()

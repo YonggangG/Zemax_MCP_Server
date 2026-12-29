@@ -4,15 +4,14 @@ A Windows-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 
 `zemax-mcp` exposes sequential, non-sequential, analysis, optimization, glass, tolerancing, configuration, and lifecycle operations to MCP clients such as Cherry Studio, Claude Desktop, Claude Code, and other clients that can launch a local stdio server.
 
-> **[v0.5.0 · Windows release and upgrade guide](docs/releases/v0.5.0.md)** · **[Tool reference: examples for all 226 names](docs/tool-reference.md)**
+> **[Download v0.6.1](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.6.1)** · **[Uninstall and upgrade](#uninstall-and-upgrade)** · **[235 tools](docs/tool-reference.md)**
 >
-> v0.5.0: 225 executable tools have recorded live scenarios on OpticStudio 2025 R1.01. `zemax_eval` is disabled. Verification is per tool, not every option, release or connection mode. See [camera diagnostics](docs/camera-diagnostics.md), [expanded workflows](docs/expansion-guide.md) and [native utilities](docs/native-tools.md). Project-to-file conversion is inspection only.
-
-> **Python 3.15.3 is not supported.** Use 64-bit CPython 3.11 (recommended) or 3.12 on Windows. See [Python compatibility](#python-compatibility).
+> Developed with **Ansys Zemax OpticStudio 2026 R1.04 Enterprise** on Windows x64. The package and CLI report **0.6.1+os26**. Feature availability depends on your installation and license.
 
 ## Contents
 
-- [What changed in v0.5.0](#what-changed-in-v050)
+- [What changed in v0.6.1](#what-changed-in-v061)
+- [Uninstall and upgrade](#uninstall-and-upgrade)
 - [Tool reference and examples](docs/tool-reference.md)
 - [Current MCP surface](#current-mcp-surface)
 - [Prerequisites](#prerequisites)
@@ -30,11 +29,15 @@ The package separates the public JSON/MCP surface from the proprietary .NET runt
 
 The public interface is maintained in the checked-in tool registry and capability manifest. Each tool has an explicit implementation and evidence status so users can distinguish live-verified behavior from offline-tested or scaffolded functionality.
 
-## What changed in v0.5.0
+## What changed in v0.6.1
 
-`zemax_design_report` writes a private offline HTML review with embedded charts and optional tolerance, thermal and baseline analysis. See [report options](docs/tool-reference.md#zemax_design_report).
+Developed with **Ansys Zemax OpticStudio 2026 R1.04 Enterprise**. GitHub tag: **v0.6.1**. Python package: **0.6.1+os26**.
 
-Compared with v0.4.0: 11 additional tools and two new resources. Adds camera review and DFM policies, Huygens width measurements, verified prescription and merit candidates, centered optomechanics, CAD tables, reflection screening, plane fold and scan operations, and directional tolerance reports. See [scope](docs/releases/v0.5.0.md).
+- Ten new tools cover runtime health, design metrics, STAR material properties and other engineering workflows.
+- The disabled `zemax_eval` placeholder was removed. Clients now discover **235 tools**, up from 226 in v0.5.0.
+- Improved discovery of versioned OpticStudio installations and error reporting. Pillow is now installed by default.
+
+See [2026 validation and license requirements](docs/os26.md). Evidence for older tools spans multiple OpticStudio releases.
 
 ## Current MCP surface
 
@@ -42,16 +45,16 @@ The source-derived catalog currently contains:
 
 | Surface or status | Count |
 | --- | ---: |
-| Registered tools | **226** |
+| Registered tools | **235** |
 | MCP resources | **5** |
 | MCP prompts | **5** |
-| Production handlers | **225** |
-| Live-verified tools | **225** |
+| Production handlers | **235** |
+| Live-verified tools (across recorded releases) | **235** |
 | Offline-implemented tools | **0** |
 | Scaffolded tools | **0** |
-| Unsupported tools | **1** |
+| Unsupported tools | **0** |
 
-The manifest tracks evidence per tool, not per option or file type. The intentionally unsupported tool is `zemax_eval`.
+The manifest tracks evidence per tool, not per option or file type. All registered tools have a backend or lifecycle handler. Arbitrary code evaluation is not available.
 
 Capability statuses mean:
 
@@ -133,12 +136,6 @@ Use `zemax_review` or paste this Cherry Studio recipe with the inline specificat
 - A compatible .NET runtime for Python.NET, normally the Windows .NET Framework runtime available on supported OpticStudio workstations.
 - Git, if cloning the repository instead of downloading a ZIP archive.
 
-### Python compatibility
-
-Both the v0.5.0 wheel and the source project require `>=3.11,<3.13`. On Linux, the wheel ran `zemax-mcp version` under CPython 3.15.3, but `uv sync --frozen --python 3.15.3` rejected the interpreter. The version command does not exercise Python.NET or ZOS-API. The supplied [Windows test report](docs/engineering-v050-live.json) covers OpticStudio scenarios, not 3.15.3 compatibility.
-
-If 3.15.3 is your default Python, keep it. Run `uv python install 3.11`, then run `uv sync --frozen --no-dev --extra all --python 3.11` in the checkout. Verify the project interpreter with `.\.venv\Scripts\python.exe --version`.
-
 Confirm that the commands are available:
 
 ```powershell
@@ -159,52 +156,44 @@ Live operations additionally require:
 
 This package does not include, grant, emulate, or bypass OpticStudio or ZOS-API licensing.
 
+## Uninstall and upgrade
+
+**First installation?** Skip to [Download from GitHub](#download-from-github). Otherwise, save your optical work, disconnect the session, disable the server in your MCP client and quit the client. Back up your client configuration, custom files and designs. **Do not uninstall OpticStudio.**
+
+Use **only the method matching the old installation** in PowerShell:
+
+- **Source checkout or ZIP with uv:** In the old project directory, run `uv pip uninstall --python .\.venv\Scripts\python.exe zemax-mcp`. Keep the old folder as a backup and install in a fresh directory. Do not launch the old `uv run` command again: it can reinstall the previous version.
+- **pip or wheel:** Activate the old environment, check its location with `python -m pip show zemax-mcp`, then run `python -m pip uninstall zemax-mcp`. Deactivate that environment before creating a new one.
+- **uv tool:** Check `uv tool list`, then run `uv tool uninstall zemax-mcp`.
+
+After installing, update the existing MCP entry to point to the new folder or executable. Replace any old OpticStudio paths, restart the client and refresh its tools. Check for **235 tools**. After connecting, call `zemax_runtime_health` with `{}` to check the loaded OpticStudio version and license.
+
 ## Download from GitHub
 
-[YonggangG/Zemax_MCP_Server](https://github.com/YonggangG/Zemax_MCP_Server) · [Releases](https://github.com/YonggangG/Zemax_MCP_Server/releases) · [Report an issue](https://github.com/YonggangG/Zemax_MCP_Server/issues)
+### Source installation (recommended)
 
-For the 226-tool version, use [v0.5.0](https://github.com/YonggangG/Zemax_MCP_Server/tree/c674e52c8e353a7ed2369ad9cbc30c4337be80d9) rather than `main`, which can change after publication. The [tool reference](docs/tool-reference.md) is also installed as `zemax_mcp/tool-reference.md` by the wheel.
-
-### Option 1: Clone with Git
-
-Install Git and `uv` first, then verify that both commands are available:
+With Git and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, open PowerShell in a fresh parent directory:
 
 ```powershell
-winget install --id Git.Git --exact --source winget
-winget install --id astral-sh.uv --exact --source winget
-git --version
-uv --version
-git clone https://github.com/YonggangG/Zemax_MCP_Server.git
+git clone --branch v0.6.1 https://github.com/YonggangG/Zemax_MCP_Server.git
 cd Zemax_MCP_Server
-git switch --detach c674e52c8e353a7ed2369ad9cbc30c4337be80d9
 ```
 
-If either command is still unavailable after installation, close and reopen PowerShell before continuing.
+Alternatively, extract the [v0.6.1 source ZIP](https://github.com/YonggangG/Zemax_MCP_Server/archive/refs/tags/v0.6.1.zip) and open PowerShell in the directory containing `pyproject.toml`. Continue to [Install and validate](#install-and-validate).
 
-To move an existing clean clone to this fixed release, stop the server and back up your installation first. Preserve local edits before switching:
+### Wheel installation (alternative)
+
+Download the wheel and SHA256SUMS.txt from [v0.6.1](https://github.com/YonggangG/Zemax_MCP_Server/releases/tag/v0.6.1). From the download directory, compare the first command’s hash with the wheel entry before continuing:
 
 ```powershell
-git status --short
-git fetch origin main
-git switch --detach c674e52c8e353a7ed2369ad9cbc30c4337be80d9
-uv sync --frozen --no-dev --python 3.11
+Get-FileHash .\zemax_mcp-0.6.1+os26-py3-none-any.whl -Algorithm SHA256
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install ".\zemax_mcp-0.6.1+os26-py3-none-any.whl"
+.\.venv\Scripts\zemax-mcp.exe version
+.\.venv\Scripts\zemax-mcp.exe doctor
 ```
 
-A release checkout is detached intentionally; do not use `git pull` there. Developers following the moving `main` branch can use `git pull --ff-only` only on a clean, non-diverged `main`. For safer upgrades and rollback, use a separate installation as described above.
-
-### Option 2: Download the source ZIP
-
-Download the fixed v0.5.0 source tree from:
-
-<https://github.com/YonggangG/Zemax_MCP_Server/archive/c674e52c8e353a7ed2369ad9cbc30c4337be80d9.zip>
-
-Extract the ZIP, open PowerShell in the extracted directory, and follow the installation instructions below.
-
-### Option 3: Use a GitHub Release
-
-If you already have the v0.5.0 wheel, see the [Windows installation and upgrade guide](docs/releases/v0.5.0.md) for the wheel, locked source installation, checksum verification and rollback.
-
-The repository source is the normal choice for development and for the checked-in MCP client examples. The `dist/` folder is generated build output and is **not** the GitHub source repository. Do not upload an old local `dist/` blindly; rebuild and inspect release artifacts before publishing them.
+Expect `zemax-mcp 0.6.1+os26`. Skip the source setup below. In your [MCP client](#configure-mcp-clients), use the absolute path to `.venv\Scripts\zemax-mcp.exe` as the command and only `serve` as its argument.
 
 ## Install and validate
 
@@ -214,8 +203,6 @@ From the repository root:
 
 ```powershell
 uv sync --frozen --no-dev --python 3.11
-# Install Pillow for Image Simulation and layout PNG export.
-uv pip install --python .venv\Scripts\python.exe "Pillow>=11,<13"
 uv run --frozen --no-dev zemax-mcp version
 uv run zemax-mcp doctor
 uv run zemax-mcp report --check
@@ -306,17 +293,15 @@ Ready-to-edit templates are in [`examples/`](examples/):
 
 ### Cherry Studio
 
-For a source checkout, enter each argument on its own line. Replace the project and OpticStudio paths with your own. After enabling the server, check for **Connected**, version **0.5.0**, and **Tools (226)**. This confirms MCP discovery, not a live OpticStudio connection.
-
-In recent versions of Cherry Studio, open **Extensions → MCP** or search for **MCP** in **Settings**. Add a local stdio server:
+In **Settings → MCP Servers**, add a local command/stdio server:
 
 - **Name:** `zemax`
 - **Type/transport:** `stdio` or local command
 - **Command:** `uv`
-- **Arguments:** `--directory`, `C:\Zemax_MCP_Server`, `run`, `zemax-mcp`, `serve`
-- **Environment:** enter the variables from the `env` section below
+- **Arguments:** `--directory`, `C:\path\to\Zemax_MCP_Server`, `run`, `zemax-mcp`, `serve`
+- **Environment:** at minimum, choose the intended connection mode
 
-Equivalent JSON configuration:
+Equivalent JSON-shaped configuration:
 
 ```json
 {
@@ -325,7 +310,7 @@ Equivalent JSON configuration:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\Zemax_MCP_Server",
+        "C:\\path\\to\\Zemax_MCP_Server",
         "run",
         "zemax-mcp",
         "serve"
@@ -333,21 +318,18 @@ Equivalent JSON configuration:
       "env": {
         "ZEMAX_MCP_CONNECTION_MODE": "standalone",
         "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll",
-        "ZEMAX_MCP_WORKSPACE": "C:\\ZemaxWork\\MCP_Recovery",
-        "PYTHONUTF8": "1",
-        "PYTHONUNBUFFERED": "1"
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll"
       }
     }
   }
 }
 ```
 
-If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\Zemax_MCP_Server\\.venv\\Scripts\\zemax-mcp.exe` path and set `args` to `["serve"]`.
+If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\path\\to\\Zemax_MCP_Server\\.venv\\Scripts\\zemax-mcp.exe` path and set `args` to `["serve"]`.
 
-> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Check the checkout directory, OpticStudio version, DLL location, and writable recovery workspace on your computer.
+> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
 
-Save and enable the entry. For v0.5.0, expect 226 tools after restart, including `zemax_quick_adjust` and `zemax_image_simulation`. A connected MCP client alone does not establish a licensed OpticStudio connection.
+Save and enable the entry. For v0.6.1 expect 235 tools including `zemax_runtime_health` after restart. A connected MCP client alone does not establish a licensed OpticStudio connection.
 
 ### Claude Desktop
 
@@ -366,7 +348,7 @@ Add the server under `mcpServers`:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\Zemax_MCP_Server",
+        "C:\\path\\to\\Zemax_MCP_Server",
         "run",
         "zemax-mcp",
         "serve"
@@ -374,17 +356,14 @@ Add the server under `mcpServers`:
       "env": {
         "ZEMAX_MCP_CONNECTION_MODE": "standalone",
         "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll",
-        "ZEMAX_MCP_WORKSPACE": "C:\\ZemaxWork\\MCP_Recovery",
-        "PYTHONUTF8": "1",
-        "PYTHONUNBUFFERED": "1"
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll"
       }
     }
   }
 }
 ```
 
-> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Check the checkout directory, OpticStudio version, DLL location, and writable recovery workspace on your computer.
+> **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
 
 Alternatively, set `command` to the absolute `.venv\Scripts\zemax-mcp.exe` path and set `args` to `["serve"]`.
 

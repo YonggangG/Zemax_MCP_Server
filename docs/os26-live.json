@@ -1,0 +1,197 @@
+{
+  "catalogSize": 235,
+  "designParameterStatus": {
+    "F_number": "ok",
+    "back_focal_distance": "ok",
+    "bounding_box_volume": "ok",
+    "bounding_box_x": "ok",
+    "bounding_box_y": "ok",
+    "bounding_box_z": "ok",
+    "diffraction_encircled_energy_at_radius": "ok",
+    "effective_focal_length": "ok",
+    "entrance_pupil_diameter": "ok",
+    "entrance_pupil_position": "ok",
+    "exit_pupil_diameter": "ok",
+    "exit_pupil_position": "ok",
+    "fov_full_radial": "ok",
+    "fov_full_x": "ok",
+    "fov_full_y": "ok",
+    "fov_half_radial": "ok",
+    "fov_half_x": "ok",
+    "fov_half_y": "ok",
+    "geo_spot_size": "ok",
+    "geometric_encircled_energy_at_radius": "ok",
+    "grid_distortion": "ok",
+    "image_plane_diameter": "ok",
+    "mtfx_at_spatial_frequency": "ok",
+    "mtfy_at_spatial_frequency": "ok",
+    "object_space_NA": "ok",
+    "operational_pressure": "ok",
+    "operational_temperature": "ok",
+    "paraxial_magnification": "ok",
+    "physical_stop_diameter": "ok",
+    "psf_fwhm_x": "ok",
+    "psf_fwhm_y": "ok",
+    "pv_wavefront_error": "ok",
+    "rms_spot_size": "ok",
+    "rms_wavefront_error": "ok",
+    "wavelength_maximum": "ok",
+    "wavelength_minimum": "ok",
+    "wavelength_primary": "ok",
+    "working_F_number": "ok"
+  },
+  "disconnected": true,
+  "negative": {
+    "chief_ray_angles": "SYSTEM_MODE",
+    "create_zprj": "PROJECT_REQUIRED",
+    "design_metrics": "INVALID_ARGUMENT",
+    "eval": "UNKNOWN_TOOL",
+    "export_layout": "OUTPUT_EXISTS",
+    "fft_mtf": "INVALID_ARGUMENT",
+    "generate_critical_rayset": "PRECONDITION",
+    "get_extra_data": "PRECONDITION",
+    "get_surface": "INDEX",
+    "get_system": "NO_SYSTEM",
+    "nsc_get_object": "SYSTEM_MODE",
+    "sensor_mtf": "INDEX",
+    "set_environment": "PRECONDITION",
+    "set_surface": "INVALID_ARGUMENT",
+    "star_material": "MATERIAL",
+    "star_status": "INDEX",
+    "thermal_study": "PRECONDITION"
+  },
+  "temporary_files_removed": true,
+  "thermalEflMm": [
+    65.3035590536402,
+    65.30243635236484
+  ],
+  "tools": {
+    "zemax_chief_ray_angles": {
+      "edgeDeg": 2.8703473182054524,
+      "onAxisDeg": 0.0
+    },
+    "zemax_design_metrics": [
+      {
+        "id": "effective_focal_length",
+        "name": "Effective Focal Length",
+        "status": "ok",
+        "units": "mm",
+        "value": 65.3035590536402
+      },
+      {
+        "id": "F_number",
+        "name": "F-Number",
+        "status": "ok",
+        "units": "",
+        "value": 10.883926508940034
+      },
+      {
+        "extraName": "Frequency",
+        "extraUnits": "mm\u207b\u00b9",
+        "extraValue": 10,
+        "id": "mtfx_at_spatial_frequency",
+        "name": "MTF (X) at Spatial Frequency",
+        "status": "ok",
+        "units": "",
+        "value": 0.8976149949106855
+      },
+      {
+        "extraName": "Radius",
+        "extraUnits": "\u00b5m",
+        "extraValue": 10,
+        "id": "diffraction_encircled_energy_at_radius",
+        "name": "Diffraction Encircled Energy at Radius",
+        "status": "ok",
+        "units": "",
+        "value": 0.8183780171204975
+      },
+      {
+        "id": "psf_fwhm_x",
+        "name": "PSF FWHM (X)",
+        "status": "ok",
+        "units": "\u00b5m",
+        "value": 6.442033173839636
+      }
+    ],
+    "zemax_focus_spectrum": {
+      "peakToValleyMm": [
+        0.13560912564825092,
+        0.13749308314996972
+      ],
+      "samples": 121
+    },
+    "zemax_geometric_mtf_map": {
+      "center": 0.8216482837837618,
+      "corner": 0.7956638793694168,
+      "frequency": 20,
+      "shape": [
+        5,
+        7
+      ]
+    },
+    "zemax_rms_spectrum": {
+      "field": 2,
+      "maxRadiusUm": 5.402318220999198,
+      "minRadiusUm": 3.255917164847669,
+      "samples": 16
+    },
+    "zemax_runtime_health": {
+      "build": "260814",
+      "edition": "EnterpriseEdition",
+      "hasDesignParameters": true,
+      "needsSave": false,
+      "openAnalyses": 0,
+      "ownership": "owned",
+      "packages": {
+        "mcp": "2.2.0",
+        "numpy": "2.4.6",
+        "pillow": "12.3.0",
+        "pythonnet": "3.1.0",
+        "scipy": null
+      },
+      "project": false,
+      "serverVersion": "0.6.1+os26",
+      "starEnabled": true,
+      "subscription": true,
+      "systemMode": "Sequential",
+      "systems": 2,
+      "validApiLicense": true,
+      "version": [
+        26,
+        1,
+        4
+      ]
+    },
+    "zemax_sensor_mtf": {
+      "nyquist": 100,
+      "onAxisT": {
+        "atHalfNyquist": 0.44781774250836404,
+        "atNyquist": 0.16513875201681205,
+        "maxNativeFrequency": 190.0,
+        "mtf10": 118.7807008620514,
+        "mtf50": 44.670743949015524
+      },
+      "outOfBandIsNull": true,
+      "specValue": 0.16514005034137286
+    },
+    "zemax_star_material": {
+      "dnDtPerC": 1.3853648126449514e-06,
+      "finiteDifferencePerC": 1.3853604083902127e-06,
+      "indexRelativeToAir": 1.5168000345005883,
+      "temperatureC": 20
+    },
+    "zemax_star_status": {
+      "loadedFEA": false,
+      "surfaces": 6,
+      "updateMode": "Normal"
+    },
+    "zemax_surface_footprint": {
+      "accepted": 81,
+      "maxRadiusMm": 2.7091785331855758,
+      "surface": 3,
+      "vignettedAtS2": 72
+    }
+  },
+  "unchanged": true,
+  "version": "260814"
+}

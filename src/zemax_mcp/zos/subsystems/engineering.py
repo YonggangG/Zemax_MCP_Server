@@ -324,7 +324,9 @@ def thermal(s: Any, api: Callable[[], Any], owner: Any, q: Thermal) -> Data:
         )
         if row.Material:
             require(
-                j not in overrides and j - 1 not in glass_rates,
+                # Both radii of the preceding element are in glass_rates.
+                # Only a shared vertex (not an intervening air space) is cemented.
+                j not in overrides and (j == 1 or not s.LDE.GetSurfaceAt(j - 1).Material),
                 "no cemented elements or glass gap overrides",
             )
             g = records.get(str(row.Material))

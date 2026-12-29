@@ -26,12 +26,7 @@ PRODUCTION_LIFECYCLE_OPERATIONS = frozenset(
 PRODUCTION_BACKEND_OPERATIONS = production_operation_names() - {"status"}
 PRODUCTION_HANDLER_OPERATIONS = PRODUCTION_LIFECYCLE_OPERATIONS | PRODUCTION_BACKEND_OPERATIONS
 
-UNSUPPORTED_TOOLS: dict[str, str] = {
-    "zemax_eval": (
-        "Arbitrary backend evaluation is intentionally unsupported; the production backend "
-        "only exposes explicit, reviewed ZOS-API operations."
-    )
-}
+UNSUPPORTED_TOOLS: dict[str, str] = {}
 
 SCAFFOLDED_REASONS: dict[str, str] = {}
 
@@ -432,7 +427,38 @@ LIVE_INVENTORY_EVIDENCE = tuple(
     for group, names in _INVENTORY_TOOLS.items()
 )
 
+ENTERPRISE_EVIDENCE = LiveEvidenceRecord(
+    identifier="opticstudio-2026-r1.04-stdio-enterprise-2026-12-29",
+    tested_on="2026-12-29",
+    tools=frozenset(
+        {
+            "zemax_runtime_health",
+            "zemax_design_metrics",
+            "zemax_star_status",
+            "zemax_star_material",
+            "zemax_chief_ray_angles",
+            "zemax_surface_footprint",
+            "zemax_sensor_mtf",
+            "zemax_rms_spectrum",
+            "zemax_focus_spectrum",
+            "zemax_geometric_mtf_map",
+        }
+    ),
+    environment={
+        "connectionMode": "standalone",
+        "opticStudio": "Ansys Zemax OpticStudio 2026 R1.04",
+        "edition": "EnterpriseEdition",
+        "transport": "stdio",
+        "python": "3.11.18 x64",
+        "os": "Windows x64",
+        "build": "260814",
+    },
+    report_path="docs/os26.md",
+    artifact_path="docs/os26-live.json",
+)
+
 LIVE_EVIDENCE_RECORDS = (
+    ENTERPRISE_EVIDENCE,
     LIVE_CORE_EVIDENCE,
     LIVE_BATCH1_EVIDENCE,
     LIVE_BATCH2_EVIDENCE,

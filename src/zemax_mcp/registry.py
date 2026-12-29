@@ -13,7 +13,7 @@ from typing import Any
 from .capabilities import LIVE_EVIDENCE_RECORDS, derive_tool_capability
 from .contracts import ToolSpec, compatibility_manifest
 from .version import __version__
-from .zos.subsystems import authoring, design_report
+from .zos.subsystems import authoring, camera26, design_report, enterprise
 from .zos.subsystems.candidates import Budget
 from .zos.subsystems.expansion import MODULES
 from .zos.subsystems.review_models import Spec, schema
@@ -1890,16 +1890,6 @@ _SPECS: list[ToolSpec] = [
         ("filePath",),
         provenance=(UNION,),
     ),
-    # Deliberately gated generic escape hatch
-    _spec(
-        "zemax_eval",
-        "Advanced backend-defined diagnostic/evaluation escape hatch; disabled unless "
-        "explicitly allowed.",
-        "advanced",
-        {"code": _string("Backend-specific expression or statement")},
-        ("code",),
-        provenance=(WEBWORN,),
-    ),
 ]
 
 _SID = {"type": "string", "pattern": "^[a-f0-9]{64}$"}
@@ -1988,7 +1978,14 @@ _SPECS.append(
 for _module in (*MODULES, authoring, design_report):
     for _name, (_description, _category, _properties, _required) in _module.SPECS.items():
         _SPECS.append(
-            _spec("zemax_" + _name, _description, _category, _properties, _required, _CAMERA)
+            _spec(
+                "zemax_" + _name,
+                _description,
+                _category,
+                _properties,
+                _required,
+                ("ZOS-API-2026-R1.04",) if _module in (camera26, enterprise) else _CAMERA,
+            )
         )
 
 # Guard compatibility guarantees at import time.
