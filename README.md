@@ -468,6 +468,9 @@ Environment variables are the stable way to configure desktop stdio clients:
 | `ZEMAX_MCP_GLASSCAT_DIR` | Explicit Glasscat search root(s), separated by the Windows path separator | unset |
 | `ZEMAX_MCP_ZEMAX_ROOT` | Zemax root whose `Glasscat` subdirectory should be searched | unset |
 | `ZEMAX_MCP_ALLOW_DESTRUCTIVE` | Must be `1` in addition to explicit tool confirmation for destructive Design Lockdown | unset |
+| `ZEMAX_MCP_WORKSPACE` | Existing, private, writable local folder for recovery checkpoints and optional history. Create it first, e.g. `C:\ZemaxWork\MCP_Recovery`. History requires `ZEMAX_MCP_HISTORY=1`. | unset |
+| `PYTHONUTF8` | Set to `1` to enable Python UTF-8 mode so non-ASCII text does not depend on the Windows locale. | unset (Python decides) |
+| `PYTHONUNBUFFERED` | Set to `1` to send Python’s stdout and stderr output immediately, without waiting for buffers to fill. | unset (standard buffering) |
 
 Discovery checks explicit configuration first, followed by common Windows registry entries and known Program Files locations. If discovery fails, set `ZEMAX_MCP_ZOSAPI_PATH` explicitly.
 
