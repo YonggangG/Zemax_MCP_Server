@@ -327,6 +327,8 @@ The examples use [Claude Desktop](#claude-desktop) by default. The same prompts 
 
 Use absolute Windows paths. For stdio, MCP JSON-RPC owns standard input/output; diagnostics must not be inserted into stdout. Avoid wrapping the server in PowerShell, `cmd /c`, or a pipeline unless the client specifically requires a shell.
 
+The JSON examples assume the project is in `C:\Zemax_MCP_Server`. Adjust the project and OpticStudio paths for your system and set `ZEMAX_MCP_WORKSPACE` to a writable folder.
+
 Ready-to-edit templates are in [`examples/`](examples/):
 
 - [`examples/claude-desktop.json`](examples/claude-desktop.json)
@@ -351,7 +353,7 @@ Add the server under `mcpServers`:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\path\\to\\Zemax_MCP_Server",
+        "C:\\Zemax_MCP_Server",
         "run",
         "zemax-mcp",
         "serve"
@@ -359,7 +361,10 @@ Add the server under `mcpServers`:
       "env": {
         "ZEMAX_MCP_CONNECTION_MODE": "standalone",
         "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll"
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll",
+        "ZEMAX_MCP_WORKSPACE": "C:\\ZemaxWork\\MCP_Recovery",
+        "PYTHONUTF8": "1",
+        "PYTHONUNBUFFERED": "1"
       }
     }
   }
@@ -379,7 +384,7 @@ In **Settings → MCP Servers**, add a local command/stdio server:
 - **Name:** `zemax`
 - **Type/transport:** `stdio` or local command
 - **Command:** `uv`
-- **Arguments:** `--directory`, `C:\path\to\Zemax_MCP_Server`, `run`, `zemax-mcp`, `serve`
+- **Arguments:** `--directory`, `C:\Zemax_MCP_Server`, `run`, `zemax-mcp`, `serve`
 - **Environment:** at minimum, choose the intended connection mode
 
 Equivalent JSON-shaped configuration:
@@ -391,7 +396,7 @@ Equivalent JSON-shaped configuration:
       "command": "uv",
       "args": [
         "--directory",
-        "C:\\path\\to\\Zemax_MCP_Server",
+        "C:\\Zemax_MCP_Server",
         "run",
         "zemax-mcp",
         "serve"
@@ -399,14 +404,17 @@ Equivalent JSON-shaped configuration:
       "env": {
         "ZEMAX_MCP_CONNECTION_MODE": "standalone",
         "ZEMAX_MCP_INSTALL_DIR": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04",
-        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll"
+        "ZEMAX_MCP_ZOSAPI_PATH": "C:\\Program Files\\Ansys Zemax OpticStudio 2026 R1.04\\ZOSAPI.dll",
+        "ZEMAX_MCP_WORKSPACE": "C:\\ZemaxWork\\MCP_Recovery",
+        "PYTHONUTF8": "1",
+        "PYTHONUNBUFFERED": "1"
       }
     }
   }
 }
 ```
 
-If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\path\\to\\Zemax_MCP_Server\\.venv\\Scripts\\zemax-mcp.exe` path and set `args` to `["serve"]`.
+If Cherry Studio cannot resolve `uv`, set `command` to the absolute `C:\\Zemax_MCP_Server\\.venv\\Scripts\\zemax-mcp.exe` path and set `args` to `["serve"]`.
 
 > **Verify the paths before saving:** `ZEMAX_MCP_INSTALL_DIR` and `ZEMAX_MCP_ZOSAPI_PATH` are examples for one workstation. Confirm the OpticStudio version, Windows user name, and DLL location on your computer, then replace these values as needed.
 
