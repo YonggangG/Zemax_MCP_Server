@@ -8,6 +8,8 @@ A Windows-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 >
 > Developed with **Ansys Zemax OpticStudio 2026 R1.04 Enterprise** on Windows x64. The package and CLI report **0.6.1+os26**. Feature availability depends on your installation and license.
 
+> **Python 3.15 (including 3.15.3) is not supported.** Use 64-bit Python 3.11 (recommended) or 3.12. [Keep your default Python and use 3.11 for Zemax MCP](#python-compatibility).
+
 ## Contents
 
 - [What changed in v0.6.1](#what-changed-in-v061)
@@ -15,6 +17,8 @@ A Windows-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 
 - [Tool reference and examples](docs/tool-reference.md)
 - [Current MCP surface](#current-mcp-surface)
 - [Prerequisites](#prerequisites)
+  - [Python compatibility](#python-compatibility)
+  - [Pillow installation and verification](#pillow-installation-and-verification)
 - [Download from GitHub](#download-from-github)
 - [Install and validate](#install-and-validate)
 - [Run the server](#run-the-server)
@@ -144,6 +148,20 @@ git --version
 uv --version
 ```
 
+### Python compatibility
+
+The v0.6.1 wheel and source project both require Python `>=3.11,<3.13`. In an earlier Linux check, the v0.5.0 wheel printed its version on Python 3.15.3, but `uv sync` rejected that interpreter. The version command does not exercise Python.NET or ZOS-API.
+
+If Python 3.15 is your default, **keep it installed**. For a source installation, open PowerShell in the downloaded project folder and select Python 3.11 for this project only:
+
+```powershell
+uv python install 3.11
+uv sync --frozen --no-dev --python 3.11
+.\.venv\Scripts\python.exe --version
+```
+
+The last command should print `Python 3.11.x`, even if `python --version` still shows 3.15. For a [wheel installation](#wheel-installation-alternative), use the Windows launcher with `py -3.11` after installing 64-bit Python 3.11.
+
 ### Live OpticStudio use
 
 Live operations additionally require:
@@ -203,6 +221,7 @@ From the repository root:
 
 ```powershell
 uv sync --frozen --no-dev --python 3.11
+.\.venv\Scripts\python.exe -c "import PIL; print(PIL.__version__)"
 uv run --frozen --no-dev zemax-mcp version
 uv run zemax-mcp doctor
 uv run zemax-mcp report --check
@@ -215,6 +234,28 @@ uv run zemax-mcp serve
 ```
 
 The server waits for an MCP client on standard input/output. It may appear idle when started directly in a terminal; that is normal.
+
+### Pillow installation and verification
+
+Image Simulation and layout PNG export use **Pillow** (imported as `PIL`). Unlike earlier versions, v0.6.1 installs Pillow automatically with both the wheel and the standard source setup. No separate images extra is required.
+
+Before starting the server, run this in the folder containing the server’s `.venv`:
+
+```powershell
+.\.venv\Scripts\python.exe -c "import PIL; print(PIL.__version__)"
+```
+
+If it prints a version in the range `>=11,<13`, no further installation is needed. If you see `No module named 'PIL'`, stop the server and run **one** of these commands in that same folder:
+
+```powershell
+# uv-managed installation
+uv pip install --python .\.venv\Scripts\python.exe "Pillow>=11,<13"
+
+# Alternatively, for a pip-managed installation
+.\.venv\Scripts\python.exe -m pip install "Pillow>=11,<13"
+```
+
+Repeat the import check and restart the MCP client. Installing Pillow into your system Python will not fix a missing package in the server’s virtual environment.
 
 ### Development installation
 
